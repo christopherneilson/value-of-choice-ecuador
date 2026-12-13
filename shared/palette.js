@@ -5,6 +5,12 @@
 // colours here (band 3 was deferred acceptance's teal, band 4 the benchmark's green); they no longer do.
 
 export const RULE = { dc: "#7b3294", da: "#21918c", sic: "#5ec962" };
+// The same rules as text, or as the colour of a small control: each reads at 4.5:1 or better on white,
+// which the teal (3.8:1) and the green (2.1:1) do not. The hues themselves stay on maps, fills and lines.
+export const RULE_TEXT = { dc: "#7b3294", da: "#17706c", sic: "#2f7d32" };
+// Anything that is not a rule (a primary button, an accent, a highlight) is ink, never a rule hue.
+export const INK = "#1a1a1a";
+// shared/tokens.css carries the same values for stylesheets; tools/verify_site.py checks they agree.
 export const UNPLACED = "#e41a1c";
 export const BAND_FILL = ["#f2f2f2", "#cfcfcf", "#a3a3a3", "#6e6e6e", "#383838"];
 export const SCHOOL_STROKE = "#1f1f1f";

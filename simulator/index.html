@@ -15,8 +15,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <!-- og:end -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="../shared/tokens.css">
 <style>
-:root{--ink:#1a1a1a;--mut:#666;--line:#e3e3e3;--bg:#fff;--dc:#7b3294;--da:#21918c;--sic:#5ec962;--grey:#b8b8b8}
 *{box-sizing:border-box}body{font:15px/1.55 -apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);margin:0;background:var(--bg)}
 a{color:inherit}
 header{padding:18px 22px 10px;max-width:1240px;margin:0 auto;position:relative}
@@ -34,7 +34,7 @@ aside{display:flex;flex-direction:column;gap:14px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{font:inherit;font-size:13px;padding:7px 11px;border:1px solid #ccc;background:#fafafa;border-radius:8px;cursor:pointer}
 .seg button.on{color:#fff;border-color:transparent}
-.seg button.on[data-rule=dc]{background:var(--dc)}.seg button.on[data-rule=da]{background:var(--da)}.seg button.on[data-rule=sic]{background:var(--sic);color:#123}
+.seg button.on[data-rule=dc]{background:var(--dc-text)}.seg button.on[data-rule=da]{background:var(--da-text)}.seg button.on[data-rule=sic]{background:var(--sic);color:#123}
 .seg button.on[data-grade]{background:var(--ink)}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{text-align:right;padding:4px 4px;border-bottom:1px solid #f0f0f0}th:first-child,td:first-child{text-align:left}

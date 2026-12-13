@@ -3,7 +3,7 @@
 import { haversineKm, buildMarket } from "../engine/engine.js";
 import { runApplication } from "../shared/applyrun.js";
 import { t, nf, init as i18nInit, mountToggle, getLang } from "../shared/i18n.js";
-import { RULE, SCHOOL_STROKE, bandFill, bandWords, bandShort, bandScale } from "../shared/palette.js";
+import { RULE, RULE_TEXT, SCHOOL_STROKE, bandFill, bandWords, bandShort, bandScale } from "../shared/palette.js";
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -427,7 +427,7 @@ function renderResult() {
     const j = r.out[rule][0], rk = rankOf(r, j);
     const id = j < 0 ? "—" : r.out.ids[j];
     const km = j < 0 ? "" : `${nf(r.out.km[j], 2)} km`;
-    return `<div style="border-color:${C[rule]}"><div class=rl style="color:${C[rule]}">${ruleName(rule)}</div>` +
+    return `<div style="border-color:${C[rule]}"><div class=rl style="color:${RULE_TEXT[rule]}">${ruleName(rule)}</div>` +
       `<div class=sc>${id}</div><div class=ch>${choiceLabel(rk)}</div><div class=km>${km}</div></div>`;
   }).join("");
 
@@ -452,7 +452,7 @@ function renderResult() {
   const odds = ["dc", "da"].map(rule => {
     const rows = tally(r, rule).map(([k, c]) =>
       `<div class=row><span>${choiceLabel(k)}</span><span class=bar><i style="width:${100 * c / DRAWS}%;background:${C[rule]}"></i></span><span class=val>${nf(100 * c / DRAWS, 0)}%</span></div>`).join("");
-    return `<div style="margin-top:8px"><div class=sub style="color:${C[rule]}">${ruleName(rule)}</div><div class=odds>${rows}</div></div>`;
+    return `<div style="margin-top:8px"><div class=sub style="color:${RULE_TEXT[rule]}">${ruleName(rule)}</div><div class=odds>${rows}</div></div>`;
   }).join("");
 
   $("#result").innerHTML = `<div class=res>${cards}</div><p class=verdict>${verdict}</p>` +

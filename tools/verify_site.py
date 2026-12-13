@@ -106,6 +106,32 @@ def dist_text(km):
     return f"{round(km * 100) * 10} m" if km < 1 else f"{km:.1f} km"
 
 
+# WCAG contrast of each matched, rendered element's text colour (or SVG fill) against the first opaque
+# background behind it; white when there is none.
+CONTRAST_JS = r"""([sel, prop]) => {
+  const parse = c => { const m = /rgba?\(([^)]+)\)/.exec(c || ""); if (!m) return null;
+    const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
+  const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+  return [...document.querySelectorAll(sel)].filter(e => e.getClientRects().length).map(el => {
+    const fg = parse(getComputedStyle(el)[prop]);
+    let bg = null;
+    for (let n = el; n && !bg; n = n.parentElement) { const c = parse(getComputedStyle(n).backgroundColor); if (c && c.a > 0.5) bg = c; }
+    bg = bg || { r: 255, g: 255, b: 255 };
+    const a = lum(fg), b = lum(bg);
+    return Math.round(100 * (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) / 100;
+  });
+}"""
+
+
+def check_contrast(pg, where, sel, what, prop="color", floor=4.5):
+    r = pg.evaluate(CONTRAST_JS, [sel, prop])
+    check(bool(r) and min(r) >= floor, f"{where:26s} contrast {floor}:1 or better: {what} ({r})")
+
+
+HAND_PAGES = ["story/", "apply/", "simulator/", "gains/", "ladder/", "planner/", "toy/", "survey/", "calibration/", "downloads/"]
+
+
 def logic_checks(pg, base, want):
     """Wherever a sentence describes a number the engine computes beside it, the two must agree."""
     run = lambda page: not want or page in want
@@ -262,6 +288,40 @@ def logic_checks(pg, base, want):
               f"{'apply/':26s} an arrow key on the nudge pad moves the home west and keeps focus there")
         check(pg.evaluate("() => [...document.querySelectorAll('#nearby tbody tr')].every(tr => / of 5$/.test(tr.children[1].textContent))"),
               f"{'apply/':26s} every nearby school states its band in words")
+
+    if run("design"):
+        # one set of colours: every hand-written page links shared/tokens.css, and the stylesheet's values
+        # are the ones shared/palette.js gives the scripts
+        unlinked = [p for p in HAND_PAGES if "shared/tokens.css" not in pg.request.get(base + p).text()]
+        check(not unlinked, f"{'design':26s} every hand-written page links shared/tokens.css" + (f" (not: {unlinked})" if unlinked else ""))
+        pg.goto(f"{base}story/?lang=en", wait_until="load")
+        drift = pg.evaluate("""async (base) => {
+            const P = await import(base + 'shared/palette.js'), css = getComputedStyle(document.documentElement);
+            const v = n => css.getPropertyValue(n).trim().toLowerCase();
+            const pairs = [['--dc', P.RULE.dc], ['--da', P.RULE.da], ['--sic', P.RULE.sic], ['--dc-text', P.RULE_TEXT.dc],
+                           ['--da-text', P.RULE_TEXT.da], ['--sic-text', P.RULE_TEXT.sic], ['--ink', P.INK], ['--accent', P.INK]];
+            return pairs.filter(([n, js]) => v(n) !== js.toLowerCase()).map(([n, js]) => n + ' ' + v(n) + ' / ' + js);
+        }""", base)
+        check(not drift, f"{'design':26s} shared/tokens.css and shared/palette.js hold the same colours" + (f" ({drift})" if drift else ""))
+
+        # F26: no white text on the deferred-acceptance teal and no teal text, so nothing below 4.5:1
+        check_contrast(pg, "story/", ".cta", "the closing links")
+        pg.goto(f"{base}?lang=en", wait_until="load")
+        pg.wait_for_function("() => window.VOC && window.VOC.hero", timeout=60000)
+        pg.click("#herobar [data-rule=da]")
+        check_contrast(pg, "/", "#herobar button.on", "the hero's active deferred-acceptance button")
+        pg.goto(f"{base}apply/?{APPLY_HOME}&list=S45,S48&seed=11&lang=en", wait_until="load")
+        pg.wait_for_function("() => window.VOC && window.VOC.ready && window.VOC.result && !window.VOC.busy", timeout=120000)
+        check_contrast(pg, "apply/", "#submit", "the hand-in button")
+        check_contrast(pg, "apply/", "#c_result .rl, #c_result .sub", "the result's rule names")
+        pg.goto(f"{base}simulator/?grade=2&rule=dc&family=16&lang=en", wait_until="load")
+        pg.wait_for_function("() => /Family 16/.test(document.querySelector('#family').textContent)", timeout=120000)
+        check_contrast(pg, "simulator/", "#family td[style*=font-weight]", "the family card's rule names")
+        for r in ["dc", "da", "sic"]:
+            pg.click(f"#rules [data-rule={r}]")
+            check_contrast(pg, "simulator/", "#rules button.on", f"the active {r} rule button")
+        pg.goto(f"{base}toy/?lang=en", wait_until="load")
+        check_contrast(pg, "toy/", ".res h2 span", "the toy's rule headings")
 
 
 def main():

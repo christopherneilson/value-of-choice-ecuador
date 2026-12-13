@@ -1,8 +1,9 @@
 // hero.js — the landing page's opening picture: the same synthetic market under both rules, cross-fading.
 // It ships a precomputed 9 KB draw (tools/make_hero.mjs), not the engine, so the front door stays light.
 import { t, nf } from "./shared/i18n.js";
+import { RULE, RULE_TEXT } from "./shared/palette.js";
 
-const W = 330, H = 330, C = { dc: "#7b3294", da: "#21918c" }, GREY = "#cdcdcd";
+const W = 330, H = 330, C = { dc: RULE.dc, da: RULE.da }, GREY = "#cdcdcd";
 const $ = s => document.querySelector(s);
 const esc = n => String(n);
 let D, rule = "dc", timer = null;
@@ -50,7 +51,7 @@ function paint() {
   document.querySelectorAll("#herobar [data-rule]").forEach(b => {
     const on = b.dataset.rule === rule;
     b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
-    b.style.color = on ? C[b.dataset.rule] : "";
+    b.style.color = on ? RULE_TEXT[b.dataset.rule] : "";   // a rule as text takes its 4.5:1 shade
   });
   const o = D[rule], got = o.c.filter(x => x > 0).length;
   $("#herostat").innerHTML = t("hero.stat", "<b>{p}%</b> are placed in a school the family asked for",

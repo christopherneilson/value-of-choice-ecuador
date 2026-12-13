@@ -2,7 +2,7 @@
 import { buildMarket, simulate, familyCard } from "../engine/engine.js";
 import { deriveMarket } from "./market.js";
 import { t, nf, init as i18nInit, mountToggle, getLang } from "../shared/i18n.js";
-import { RULE, UNPLACED, SCHOOL_STROKE, bandFill, bandWords, bandScale } from "../shared/palette.js";
+import { RULE, RULE_TEXT, UNPLACED, SCHOOL_STROKE, bandFill, bandWords, bandScale } from "../shared/palette.js";
 
 const GRADE_EN = { 2: "Preschool 1", 3: "Preschool 2", 4: "Primary 1" };
 const gradeName = g => t(`grade.${g}`, GRADE_EN[g]);
@@ -197,7 +197,7 @@ function renderFamily(m, res) {
   const outRows = ["dc", "da", "sic"].map(r => {
     const o = f.outcomes[r];
     const where = o.school === null ? t("fam.unassigned", "unassigned") : (o.rank === 1 ? t("fam.first", "first choice") : o.rank ? t("fam.choice", "choice #{r}", { r: o.rank }) : t("fam.unlisted", "unlisted school"));
-    return `<tr><td style="color:${RULE_EN[r].color};font-weight:600">${ruleName(r)}</td><td>${o.school ?? "—"}</td><td>${where}</td><td>${o.school === null ? "—" : fmt(o.km, 2) + " km"}</td><td>${o.school === null ? "—" : (o.lossKm < 0.005 ? "0" : "−" + fmt(o.lossKm, 2))}</td></tr>`;
+    return `<tr><td style="color:${RULE_TEXT[r]};font-weight:600">${ruleName(r)}</td><td>${o.school ?? "—"}</td><td>${where}</td><td>${o.school === null ? "—" : fmt(o.km, 2) + " km"}</td><td>${o.school === null ? "—" : (o.lossKm < 0.005 ? "0" : "−" + fmt(o.lossKm, 2))}</td></tr>`;
   }).join("");
   card.innerHTML = `
     <div class=sub>${t("fam.head", "<b>Family {i}</b> · nearest school {s} at {km} km · knows {M} schools · listed {K}", { i: i + 1, s: f.nearest.school, km: fmt(f.nearest.km, 2), M: f.M, K: f.K })}${f.sib ? t("fam.sib", " · sibling at {s}", { s: f.sib }) : ""}</div>

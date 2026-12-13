@@ -1,0 +1,14 @@
+/* tokens.css — the site's colours, in one place. Every hand-written page links it before its own styles;
+   shared/palette.js holds the same values for scripts, and tools/verify_site.py fails if the two drift.
+
+   A rule hue means that rule and nothing else: the families it places, the lines it draws, fills.
+   As text, or as the colour of a small control, a rule takes its -text shade, which reads at 4.5:1 or
+   better on white: the deferred-acceptance teal manages 3.8:1 and the benchmark green 2.1:1.
+   Anything that is not a rule (a primary button, an accent, a highlight) is ink. */
+:root{
+  --ink:#1a1a1a;--mut:#666;--line:#e3e3e3;--bg:#fff;
+  --dc:#7b3294;--da:#21918c;--sic:#5ec962;
+  --dc-text:#7b3294;--da-text:#17706c;--sic-text:#2f7d32;
+  --accent:#1a1a1a;
+  --good:#1a7f37;--bad:#b42318;
+}

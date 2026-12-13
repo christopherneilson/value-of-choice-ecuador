@@ -2,7 +2,7 @@
 import { buildMarket } from "../engine/engine.js";
 import { runJobs } from "../shared/simjobs.js";
 import { t, nf, init as i18nInit, mountToggle, getLang } from "../shared/i18n.js";
-import { RULE, UNPLACED, SCHOOL_STROKE, bandFill, bandScale } from "../shared/palette.js";
+import { RULE, RULE_TEXT, UNPLACED, SCHOOL_STROKE, bandFill, bandScale } from "../shared/palette.js";
 
 const $ = s => document.querySelector(s);
 const C = { dc: RULE.dc, da: RULE.da, sic: RULE.sic, near: "#4a4a4a", away: "#e6791f", grey: "#d9d9d9" };
@@ -127,7 +127,7 @@ function chartSweep() {
   const ticks = [1.5, 1.0, 0.75, 0.6].map(k => `<text x="${x(k)}" y="${H - 8}" font-size="10" text-anchor="middle" fill="#666">×${nf(k, k === 1 ? 0 : k === 0.75 ? 2 : 1)}</text>`).join("");
   const grid = [0, 50, 100].map(v => `<line x1="${L0}" x2="${W - R0}" y1="${y(v)}" y2="${y(v)}" stroke="#eee"></line><text x="${L0 - 4}" y="${y(v) + 3}" font-size="10" text-anchor="end" fill="#666">${v}</text>`).join("");
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${t("story.chart.aria", "First-choice share and share of the gap closed as seats shrink")}">${grid}${line(first, C.da)}${line(rec, "#333")}${ticks}
-  <text x="${L0}" y="10" font-size="10" fill="${C.da}">${t("story.chart.first", "DA: % in first choice")}</text><text x="${L0 + 140}" y="10" font-size="10" fill="#333">${t("story.chart.rec", "% of the gap DA closes")}</text></svg>`;
+  <text x="${L0}" y="10" font-size="10" fill="${RULE_TEXT.da}">${t("story.chart.first", "DA: % in first choice")}</text><text x="${L0 + 140}" y="10" font-size="10" fill="#333">${t("story.chart.rec", "% of the gap DA closes")}</text></svg>`;
 }
 
 const STEPS = {
