@@ -65,6 +65,12 @@ function paint() {
     { r: t(`rule.${rule}`, rule === "dc" ? "Distance rule" : "Deferred acceptance") }));
 }
 
+function note() {
+  $("#heronote").innerHTML = t("hero.note",
+    "One lottery draw of the synthetic Manta, all three entry grades. The paper's own figures for the same two shares are {a}% and {b}%.",
+    { a: nf(D.paper.dc, 0), b: nf(D.paper.da, 0) });
+}
+
 function setRule(r, stop) {
   rule = r;
   if (stop && timer) { clearInterval(timer); timer = null; }
@@ -75,13 +81,11 @@ async function main() {
   const host = $("#hero");
   if (!host) return;
   D = await fetch("data/hero_lines.json").then(r => r.json());
-  $("#heronote").innerHTML = t("hero.note",
-    "One lottery draw of the synthetic Manta, all three entry grades. The paper's own figures for the same two shares are {a}% and {b}%.",
-    { a: nf(D.paper.dc, 0), b: nf(D.paper.da, 0) });
+  note();
   render();
   host.hidden = false;
   $("#herobar").addEventListener("click", e => { const b = e.target.closest("[data-rule]"); if (b) setRule(b.dataset.rule, true); });
-  window.addEventListener("langchange", paint);
+  window.addEventListener("langchange", () => { note(); paint(); });   // the note follows a language switch too
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
     timer = setInterval(() => setRule(rule === "dc" ? "da" : "dc", false), 3600);
   else setRule("da", true);

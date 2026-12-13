@@ -1,4 +1,4 @@
-name: engine tests, syntax and link check
+name: engine tests, syntax, links and translations
 
 on:
   push:
@@ -19,3 +19,5 @@ jobs:
         run: node tools/check_syntax.mjs
       - name: Local links resolve
         run: node tools/check_links.mjs
+      - name: The Spanish translates the English on the page now
+        run: node tools/check_i18n.mjs

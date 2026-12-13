@@ -1,27 +1,38 @@
-// apply.js — you apply to school in Manta: drop a home, rank the schools around it, and be assigned
-// alongside the synthetic families under both rules. Lotteries run in the simulator's worker.
+// apply.js — you apply to school in Manta: put your home on the map, rank the schools around it, and be
+// assigned alongside the synthetic families under both rules. Lotteries run in the simulator's worker.
 import { haversineKm, buildMarket } from "../engine/engine.js";
 import { runApplication } from "../shared/applyrun.js";
 import { t, nf, init as i18nInit, mountToggle, getLang } from "../shared/i18n.js";
+import { RULE, SCHOOL_STROKE, bandFill, bandWords, bandShort, bandScale } from "../shared/palette.js";
 
 const $ = s => document.querySelector(s);
-const BANDS = ["#440154", "#3b528b", "#21918c", "#5ec962", "#fde725"];
-const C = { dc: "#7b3294", da: "#21918c" };
+const $$ = s => [...document.querySelectorAll(s)];
+const C = { dc: RULE.dc, da: RULE.da };
+// How each rule's offer is drawn from your home; the legend is drawn from the same table.
+const LINE = { dc: { color: RULE.dc, weight: 3.5, opacity: 0.85, dashArray: "5 4" },
+               da: { color: RULE.da, weight: 3.5, opacity: 0.85, dashArray: null } };
 const GRADE_EN = { 2: "Preschool 1", 3: "Preschool 2", 4: "Primary 1" };
 const gradeName = g => t(`grade.${g}`, GRADE_EN[g]);
+const ruleName = r => t(`rule.${r}`, r === "dc" ? "Distance rule" : "Deferred acceptance");
 const ORD_EN = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"];
 const ordinal = k => t(`ap.ord.${k}`, ORD_EN[k] ?? `${k + 1}th`);
 const DRAWS = 25;
 
-const state = { grade: 2, home: null, truth: [], submitted: null, sib: null, seed: 11, aware: "est", showAll: false, res: null, truthful: null };
+const state = { grade: 2, home: null, homeNote: null, moving: false, truth: [], submitted: null, sib: null, seed: 11,
+                aware: "est", showAll: false, res: null, truthful: null, stale: false };
 let schoolsJson = null, cells = null;
 const appsJson = {}, mainMarkets = {};
-let map, schoolLayer, homeLayer, lineLayer, worker = null, jobId = 0, running = false;
+let map, cellLayer, schoolLayer, homeLayer, lineLayer, worker = null, jobId = 0;
+let busy = 0;          // lotteries in flight; while any run, nothing can be handed in twice
+let version = 0;       // bumped by every change to the application, so a late result knows it is out of date
+let homeHtml = "";     // what #homeinfo last said: a screen reader hears it again only when it changes
 const pending = new Map();
 
 // ------------------------------------------------------------------------------- worker
 function startWorker() {
-  window.VOC = { get worker() { return !!worker; }, get result() { return state.res; } };
+  window.VOC = { get worker() { return !!worker; }, get result() { return state.res; }, get home() { return state.home; },
+                 get moving() { return state.moving; }, get stale() { return state.stale; }, get busy() { return busy > 0; },
+                 get map() { return map; } };   // for tests and debugging
   if (typeof Worker === "undefined" || new URLSearchParams(location.search).get("worker") === "0") return;
   try {
     worker = new Worker(new URL("../simulator/sim.worker.js", import.meta.url), { type: "module" });
@@ -49,8 +60,8 @@ async function loadGrade(g) {
   if (worker) worker.postMessage({ type: "load", grade: g, schools: schoolsJson, apps: appsJson[g] });
 }
 
-function runApply(list, seed) {
-  const q = { grade: state.grade, aware: state.aware === "all" ? null : (appsJson[state.grade].aware ?? 1.5),
+function runApply(list, seed, aware = state.aware) {
+  const q = { grade: state.grade, aware: aware === "all" ? null : (appsJson[state.grade].aware ?? 1.5),
               sxi: 1, seps: 1, sgam: 1, seats: 1, draws: DRAWS, seed,
               visitor: { lat: state.home.lat, lon: state.home.lon, list, sib: state.sib } };
   if (!worker) return Promise.resolve(runApplication(mainMarket(state.grade), q));
@@ -64,6 +75,7 @@ const kmTo = s => haversineKm(state.home.lat, state.home.lon, s.lat, s.lon);
 const sorted = () => avail().map(s => ({ s, km: kmTo(s) })).sort((a, b) => a.km - b.km);
 const seatsOf = s => s.grades[String(state.grade)].seats;
 const bandOf = s => s.grades[String(state.grade)].xi_band;
+const sameList = (a, b) => !!a && !!b && a.length === b.length && a.every((x, i) => x === b[i]);
 
 // A home "somewhere typical": a cell of the published density grid, picked in proportion to the
 // households it holds, then a uniform point inside that 300 m cell.
@@ -76,28 +88,79 @@ function typicalHome() {
            lon: c.lon + (Math.random() - 0.5) * 2 * half / Math.cos(c.lat * Math.PI / 180) };
 }
 
+// -------------------------------------------------------------------- where a home can be
+// A home can only be where applicant families live: inside a cell of the published density grid, the
+// 300 m squares around its centres (with 15 m of slack for the slivers between neighbouring squares).
+// A point anywhere else, in the bay or on the airport, moves to the nearest point of the nearest cell,
+// and the page says how far it moved.
+const M_PER_DEG = 111320;
+const cellM = () => cells.meta.cell_m;
+function cellBox(c, slack = 15) {
+  const h = (cellM() / 2 + slack) / M_PER_DEG, w = h / Math.cos(c.lat * Math.PI / 180);
+  return { s: c.lat - h, n: c.lat + h, w: c.lon - w, e: c.lon + w };
+}
+const inBox = (b, p) => p.lat >= b.s && p.lat <= b.n && p.lon >= b.w && p.lon <= b.e;
+const inGrid = p => cells.grids["0"].some(c => inBox(cellBox(c), p));
+const round5 = p => ({ lat: +p.lat.toFixed(5), lon: +p.lon.toFixed(5) });
+function snapHome(p) {
+  if (inGrid(p)) return { home: round5(p), km: 0 };
+  let best = null, bestKm = Infinity;
+  for (const c of cells.grids["0"]) {
+    const b = cellBox(c, -20);                    // land 20 m inside the square, not on its edge
+    const q = { lat: Math.min(b.n, Math.max(b.s, p.lat)), lon: Math.min(b.e, Math.max(b.w, p.lon)) };
+    const km = haversineKm(p.lat, p.lon, q.lat, q.lon);
+    if (km < bestKm) { bestKm = km; best = q; }
+  }
+  return { home: round5(best), km: bestKm };
+}
+function cellNear(lat, lon) {
+  let best = null, bestKm = Infinity;
+  for (const c of cells.grids["0"]) { const km = haversineKm(lat, lon, c.lat, c.lon); if (km < bestKm) { bestKm = km; best = c; } }
+  return best;
+}
+
 // ---------------------------------------------------------------------------------- map
 function initMap() {
   map = L.map("map", { preferCanvas: true, zoomControl: true });
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
-  lineLayer = L.layerGroup().addTo(map); schoolLayer = L.layerGroup().addTo(map); homeLayer = L.layerGroup().addTo(map);
-  const pts = avail().map(s => [s.lat, s.lon]);
-  map.fitBounds(L.latLngBounds(pts).pad(0.08));
-  map.on("click", e => setHome({ lat: +e.latlng.lat.toFixed(5), lon: +e.latlng.lng.toFixed(5) }));
-  drawSchools();
+  cellLayer = L.layerGroup().addTo(map); lineLayer = L.layerGroup().addTo(map);
+  schoolLayer = L.layerGroup().addTo(map); homeLayer = L.layerGroup().addTo(map);
+  map.fitBounds(L.latLngBounds(avail().map(s => [s.lat, s.lon])).pad(0.08));
+  // Only the first click places a home. After that the map is for looking and for picking schools, and
+  // moving the home takes "Move my home", so a stray click can no longer throw an application away.
+  map.on("click", e => {
+    if (!state.home || state.moving) return placeHome({ lat: e.latlng.lat, lon: e.latlng.lng });
+    state.homeNote = () => t("ap.s1.locked", "Clicking the map leaves your home where it is. To move it, use “Move my home”.");
+    renderHome();
+  });
+  drawCells(); drawSchools();
+}
+
+// The squares a home can be in, shown faintly only while the visitor is choosing where to live.
+function drawCells() {
+  if (!cellLayer) return;
+  cellLayer.clearLayers();
+  if (state.home && !state.moving) return;
+  for (const c of cells.grids["0"]) {
+    const b = cellBox(c, 0);
+    L.rectangle([[b.s, b.w], [b.n, b.e]], { stroke: false, fillColor: "#1a1a1a", fillOpacity: 0.09, interactive: false }).addTo(cellLayer);
+  }
 }
 
 function drawSchools() {
+  if (!schoolLayer) return;
   schoolLayer.clearLayers();
-  const seatsWord = t("sim.tip.seats", "seats"), bandWord = t("sim.tip.band", "desirability band");
-  const listedWord = t("ap.tip.listed", "on your list"), addWord = t("ap.tip.add", "click to add to your list");
+  const placing = !state.home || state.moving, seatsWord = t("sim.tip.seats", "seats");
+  const hint = on => placing ? t("ap.tip.live", "click to live near here")
+    : on ? t("ap.tip.listed", "on your list") : t("ap.tip.add", "click to add to your list");
   for (const s of avail()) {
-    const on = state.truth.includes(s.id);
+    const on = state.truth.includes(s.id), r = 4 + Math.sqrt(seatsOf(s)) * 1.1;
     const km = state.home ? ` · ${nf(kmTo(s), 2)} km` : "";
-    L.circleMarker([s.lat, s.lon], { radius: 4 + Math.sqrt(seatsOf(s)) * 1.1, color: on ? "#111" : "#333", weight: on ? 3 : 1.2,
-                                     fillColor: BANDS[bandOf(s) - 1], fillOpacity: 0.85, bubblingMouseEvents: false })
-      .bindTooltip(`<b>${s.id}</b> · ${s.canton}${km}<br>${seatsOf(s)} ${seatsWord} · ${bandWord} ${bandOf(s)}/5<br><i>${on ? listedWord : addWord}</i>`, { direction: "top" })
-      .on("click", () => (state.home ? toggle(s.id) : null))
+    // a school on the list wears a second, outer ring, which reads on every shade of the band
+    if (on) L.circleMarker([s.lat, s.lon], { radius: r + 4, color: "#111", weight: 2.5, fill: false, interactive: false }).addTo(schoolLayer);
+    L.circleMarker([s.lat, s.lon], { radius: r, color: SCHOOL_STROKE, weight: 1.2, fillColor: bandFill(bandOf(s)), fillOpacity: 0.95, bubblingMouseEvents: false })
+      .bindTooltip(`<b>${s.id}</b> · ${s.canton}${km}<br>${seatsOf(s)} ${seatsWord} · ${bandWords(t, bandOf(s))}<br><i>${hint(on)}</i>`, { direction: "top" })
+      .on("click", () => (placing ? placeHome({ lat: s.lat, lon: s.lon }) : toggle(s.id)))
       .addTo(schoolLayer);
   }
 }
@@ -105,59 +168,154 @@ function drawSchools() {
 function drawHome() {
   homeLayer.clearLayers();
   if (!state.home) return;
-  L.circleMarker([state.home.lat, state.home.lon], { radius: 7, color: "#111", weight: 3, fillColor: "#fff", fillOpacity: 1, interactive: false }).addTo(homeLayer);
+  const ll = [state.home.lat, state.home.lon];        // a bullseye, which no school marker resembles
+  L.circleMarker(ll, { radius: 8, color: "#111", weight: 3, fillColor: "#fff", fillOpacity: 1, interactive: false }).addTo(homeLayer);
+  L.circleMarker(ll, { radius: 2.5, stroke: false, fillColor: "#111", fillOpacity: 1, interactive: false }).addTo(homeLayer);
 }
 
 function drawLines() {
   lineLayer.clearLayers();
   const r = state.res;
-  if (!r) return;
-  for (const [rule, dash] of [["dc", "5 4"], ["da", null]]) {
+  if (!r || state.stale) return;
+  for (const rule of ["dc", "da"]) {
     const j = r.out[rule][0];
     if (j < 0) continue;
     const s = byId(r.out.ids[j]);
-    L.polyline([[state.home.lat, state.home.lon], [s.lat, s.lon]],
-      { color: C[rule], weight: 3.5, opacity: 0.85, dashArray: dash, interactive: false }).addTo(lineLayer);
+    L.polyline([[state.home.lat, state.home.lon], [s.lat, s.lon]], { ...LINE[rule], interactive: false }).addTo(lineLayer);
   }
 }
 
-// ---------------------------------------------------------------------------- the list
-function setHome(h) {
-  state.home = h;
-  clearResult();
-  $("#clearhome").hidden = false;
-  $("#c_home").classList.add("done");
-  for (const id of ["c_grade", "c_list"]) $("#" + id).classList.remove("off");
-  drawHome(); drawSchools(); renderHome(); renderList();
-  if (map) map.panTo([h.lat, h.lon]);
+function renderLegend() {
+  const line = rule => `<svg width="24" height="10" aria-hidden="true" style="vertical-align:0;margin-right:5px"><line x1="1" y1="5" x2="23" y2="5" stroke="${LINE[rule].color}" stroke-width="3"` +
+    (LINE[rule].dashArray ? ` stroke-dasharray="${LINE[rule].dashArray}"` : "") + `></line></svg>`;
+  $("#legend").innerHTML =
+    `<span><i style="background:radial-gradient(circle,#111 0 2px,#fff 2.5px);border:2px solid #111;width:12px;height:12px"></i>${t("ap.legend.home", "your home")}</span>` +
+    `<span>${bandScale(t)}</span>` +
+    `<span><i style="background:${bandFill(3)};border:1px solid ${SCHOOL_STROKE};box-shadow:0 0 0 2px #fff,0 0 0 4px #111;margin:0 9px 0 4px"></i>${t("ap.legend.listed", "a school on your list")}</span>` +
+    `<span>${line("dc")}${t("ap.legend.dc", "line to the distance rule's offer")}</span>` +
+    `<span>${line("da")}${t("ap.legend.da", "line to deferred acceptance's offer")}</span>`;
 }
 
+// ------------------------------------------------------------------------------ the home
+// `note` is a function, not a string, so it is written in whichever language is current when shown.
+function setHome(h, { note = null } = {}) {
+  state.home = h; state.homeNote = note; state.moving = false;
+  changed();
+  $("#c_home").classList.add("done");
+  for (const id of ["c_grade", "c_list"]) $("#" + id).classList.remove("off");
+  drawCells(); drawHome(); drawSchools(); renderHomeControls(); renderList();
+  if (map) map.panTo([h.lat, h.lon]);
+}
+const snappedNote = km => t("ap.s1.snapped", "No applicant families live exactly there, so your home is at the nearest place where they do, {km} km away.", { km: nf(km, 2) });
+function placeHome(p) {
+  const { home, km } = snapHome(p);
+  setHome(home, { note: km > 0 ? () => snappedNote(km) : null });
+}
+function homeNear(s) {
+  const c = cellNear(s.lat, s.lon);
+  setHome(round5(c), { note: () => t("ap.s1.near.note", "Your home is in the square nearest {s} where applicant families live, {km} km from it.",
+    { s: s.id, km: nf(haversineKm(c.lat, c.lon, s.lat, s.lon), 2) }) });
+}
+const DIRS = { n: [1, 0], s: [-1, 0], e: [0, 1], w: [0, -1] }, DIR_EN = { n: "north", s: "south", e: "east", w: "west" };
+const dirName = d => t(`ap.dir.${d}`, DIR_EN[d]);
+// One cell in a compass direction: the keyboard's way of choosing exactly where to live. The grid leaves
+// out squares with too few households, so where the next square is missing the home goes on to the
+// nearest square that way (within 45 degrees and 2 km), and stays put only at the edge of the city.
+function nudge(d) {
+  if (!state.home) return;
+  const [dy, dx] = DIRS[d], h = state.home, cosl = Math.cos(h.lat * Math.PI / 180), step = cellM() / M_PER_DEG;
+  const p = { lat: h.lat + dy * step, lon: h.lon + dx * step / cosl };
+  if (inGrid(p)) return setHome(round5(p), { note: () => t("ap.s1.nudged", "Your home moved {m} m {d}.", { m: nf(cellM(), 0), d: dirName(d) }) });
+  let best = null, bestM = Infinity;
+  for (const c of cells.grids["0"]) {
+    const y = (c.lat - h.lat) * M_PER_DEG, x = (c.lon - h.lon) * M_PER_DEG * cosl;
+    const along = y * dy + x * dx, across = Math.abs(y * dx - x * dy);
+    if (along < cellM() / 2 || across > along) continue;
+    const m = Math.hypot(x, y);
+    if (m < bestM) { bestM = m; best = c; }
+  }
+  if (best && bestM <= 2000)
+    return setHome(round5(best), { note: () => t("ap.s1.nudged.gap", "No applicant families live {m} m {d}, so your home moved on to the next square where they do, {km} km away.", { m: nf(cellM(), 0), d: dirName(d), km: nf(bestM / 1000, 2) }) });
+  state.homeNote = () => t("ap.s1.nudge.none", "No applicant families live further {d}, so your home stayed where it was.", { d: dirName(d) });
+  renderHome();
+}
+function setMoving(on) {
+  state.moving = on;
+  drawCells(); drawSchools(); renderHomeControls(); renderHome();
+}
+
+function renderHome() {
+  let html;
+  if (state.moving) html = t("ap.s1.moving", "Click the map where your new home should be: one of the shaded squares, where applicant families live. Esc cancels.");
+  else if (!state.home) html = t("ap.s1.none", "No home yet. Click a shaded square on the map, choose a school to live near, or take a typical home.");
+  else {
+    const n = sorted()[0];
+    html = t("ap.s1.set", "Your home is set. The nearest school offering {grade} is <b>{s}</b>, {km} km away.",
+      { grade: gradeName(state.grade), s: n.s.id, km: nf(n.km, 2) }) + (state.homeNote ? `<span class=homenote>${state.homeNote()}</span>` : "");
+  }
+  if (html !== homeHtml) { $("#homeinfo").innerHTML = html; homeHtml = html; }
+}
+
+function renderHomeControls() {
+  const has = !!state.home;
+  $("#clearhome").hidden = !has; $("#movehome").hidden = !has; $("#nudge").hidden = !has;
+  const mv = $("#movehome");
+  mv.textContent = state.moving ? t("ap.s1.move.cancel", "Cancel moving") : t("ap.s1.move", "Move my home");
+  mv.setAttribute("aria-pressed", String(state.moving));
+  $("#map").classList.toggle("placing", state.moving || !has);
+  const m = nf(cellM(), 0);
+  $("#nudgelab").textContent = t("ap.s1.nudge", "Nudge it {m} m", { m });
+  for (const b of $$("#nudge [data-dir]")) {
+    const lab = t("ap.s1.nudge.btn", "Move my home {m} m {d}", { m, d: dirName(b.dataset.dir) });
+    b.setAttribute("aria-label", lab); b.title = lab;
+  }
+}
+
+function fillNear() {
+  const sel = $("#nearsel"), keep = sel.value;
+  const list = avail().slice().sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
+  sel.innerHTML = `<option value="">${t("ap.s1.near.pick", "choose a school")}</option>` +
+    list.map(s => `<option value="${s.id}">${s.id} · ${s.canton}</option>`).join("");
+  if (list.some(s => s.id === keep)) sel.value = keep;
+}
+
+// ---------------------------------------------------------------------------- the list
 function toggle(id) {
   const k = state.truth.indexOf(id);
   if (k >= 0) state.truth.splice(k, 1); else state.truth.push(id);
   if (state.sib && !state.truth.includes(state.sib)) state.sib = null;
-  clearResult(); drawSchools(); renderList();
+  changed(); drawSchools(); renderList();
 }
 function move(id, dir) {
   const k = state.truth.indexOf(id), j = k + dir;
   if (k < 0 || j < 0 || j >= state.truth.length) return;
   [state.truth[k], state.truth[j]] = [state.truth[j], state.truth[k]];
-  clearResult(); renderList();
+  changed(); renderList();
 }
-
-function renderHome() {
-  if (!state.home) { $("#homeinfo").textContent = t("ap.s1.none", "No home yet. Click anywhere on the map, or take a typical one."); return; }
-  const n = sorted()[0];
-  $("#homeinfo").innerHTML = t("ap.s1.set", "Your home is set. The nearest school offering {grade} is <b>{s}</b>, {km} km away.",
-    { grade: gradeName(state.grade), s: n.s.id, km: nf(n.km, 2) });
+// After a re-render, keyboard focus goes back to where the visitor was working, not to the page top.
+function refocusMine(id, act) {
+  const want = $(`#mine [data-id="${id}"][data-act="${act}"]`), alt = $(`#mine [data-id="${id}"][data-act="${act === "up" ? "down" : "up"}"]`);
+  (want && !want.disabled ? want : alt && !alt.disabled ? alt : $(`#mine [data-id="${id}"][data-act="rm"]`))?.focus();
+}
+function removeFromList(id) {
+  const k = state.truth.indexOf(id);
+  toggle(id);
+  const rms = $$("#mine [data-act=rm]");
+  (rms[k] ?? rms[k - 1] ?? $("#nearby [data-add]") ?? $("#pickrandom")).focus();
+}
+function addFromTable(b) {
+  const k = $$("#nearby [data-add]").indexOf(b);
+  toggle(b.dataset.add);
+  const adds = $$("#nearby [data-add]");
+  (adds[k] ?? adds[k - 1] ?? $("#submit")).focus();
 }
 
 function renderList() {
   renderHome();
   if (!state.home) {                      // nothing is measurable from a home that does not exist yet
     $("#mine").innerHTML = `<div class=empty>${t("ap.s3.nohome", "Put your home on the map first.")}</div>`;
-    $("#nearby").innerHTML = ""; $("#sibwrap").innerHTML = "";
-    $("#submit").disabled = true; $("#submitnote").textContent = "";
+    $("#nearby").innerHTML = ""; $("#sibwrap").innerHTML = ""; $("#submitnote").textContent = "";
+    syncButtons();
     return;
   }
   const ol = $("#mine");
@@ -167,11 +325,13 @@ function renderList() {
     li.innerHTML = `<span class=n>${k + 1}.</span><span>${id}${state.sib === id ? " " + t("ap.sibtag", "(sibling)") : ""}</span>` +
       `<span class=km>${nf(kmTo(byId(id)), 2)} km</span><span class=act></span>`;
     const act = li.querySelector(".act");
-    for (const [lab, aria, fn, off] of [["↑", t("ap.up", "move up"), () => move(id, -1), k === 0],
-                                        ["↓", t("ap.down", "move down"), () => move(id, 1), k === state.truth.length - 1],
-                                        ["×", t("ap.remove", "remove"), () => toggle(id), false]]) {
+    for (const [key, lab, aria, fn, off] of [
+      ["up", "↑", t("ap.up", "move up"), () => { move(id, -1); refocusMine(id, "up"); }, k === 0],
+      ["down", "↓", t("ap.down", "move down"), () => { move(id, 1); refocusMine(id, "down"); }, k === state.truth.length - 1],
+      ["rm", "×", t("ap.remove", "remove"), () => removeFromList(id), false]]) {
       const b = document.createElement("button");
       b.className = "btn"; b.textContent = lab; b.title = aria; b.setAttribute("aria-label", `${aria}: ${id}`); b.disabled = off;
+      b.dataset.act = key; b.dataset.id = id;
       b.style.padding = "2px 6px"; b.addEventListener("click", fn); act.appendChild(b);
     }
     ol.appendChild(li);
@@ -179,8 +339,9 @@ function renderList() {
 
   const rows = sorted().filter(x => !state.truth.includes(x.s.id));
   const shown = state.showAll ? rows : rows.slice(0, 8);
-  $("#nearby").innerHTML = `<table><thead><tr><th data-i18n="ap.th.school">School</th><th data-i18n="ap.th.km">km</th><th data-i18n="ap.th.seats">seats</th><th></th></tr></thead><tbody>` +
-    shown.map(x => `<tr><td><span class=band style="background:${BANDS[bandOf(x.s) - 1]}"></span>${x.s.id}</td><td>${nf(x.km, 2)}</td><td>${seatsOf(x.s)}</td>` +
+  $("#nearby").innerHTML = `<table><thead><tr><th>${t("ap.th.school", "School")}</th><th>${t("ap.th.band", "band")}</th><th>${t("ap.th.km", "km")}</th><th>${t("ap.th.seats", "seats")}</th><th></th></tr></thead><tbody>` +
+    shown.map(x => `<tr><td>${x.s.id}</td><td class=bandc><span class=band aria-hidden=true style="background:${bandFill(bandOf(x.s))}"></span>${bandShort(t, bandOf(x.s))}</td>` +
+      `<td>${nf(x.km, 2)}</td><td>${seatsOf(x.s)}</td>` +
       `<td class=act><button class=btn data-add="${x.s.id}" aria-label="${t("ap.add", "add")}: ${x.s.id}">${t("ap.add", "add")}</button></td></tr>`).join("") +
     `</tbody></table>`;
   $("#showall").textContent = state.showAll ? t("ap.s3.fewer", "show fewer") : t("ap.s3.all", "show all");
@@ -191,39 +352,57 @@ function renderList() {
       state.truth.map(id => `<option value="${id}"${state.sib === id ? " selected" : ""}>${id}</option>`).join("") +
       `</select> <span>${t("ap.sib.note", "Siblings outrank everyone else at that school.")}</span>` : "";
 
-  $("#submit").disabled = !state.home || !state.truth.length || running;
   $("#submitnote").textContent = state.truth.length
     ? t("ap.s3.note", "You will be assigned with {n} other families competing for the same seats.", { n: nf(appsJson[state.grade] ? appsJson[state.grade].applicants.length : 0) })
     : "";
   $("#c_list").classList.toggle("done", state.truth.length > 0);
+  syncButtons();
 }
 
 // -------------------------------------------------------------------------------- run
+function syncButtons() {
+  for (const b of $$("#c_next button")) b.disabled = busy > 0;
+  $("#submit").disabled = busy > 0 || !state.home || !state.truth.length;
+}
 const setAwareLabel = () => { $("#awareness").textContent = state.aware === "all"
   ? t("ap.next.aware.off", "Back to what families really know") : t("ap.next.aware", "Let every family know every school"); };
 
 function clearResult() {
-  state.res = null; state.truthful = null; state.submitted = null; state.aware = "est";
-  $("#c_result").hidden = true; $("#c_next").hidden = true; $("#nextnote").innerHTML = "";
+  state.res = null; state.truthful = null; state.submitted = null; state.stale = false; state.aware = "est";
+  $("#c_result").hidden = true; $("#c_result").classList.remove("stale"); $("#stalenote").hidden = true;
+  $("#c_next").hidden = true; $("#nextnote").innerHTML = "";
   setAwareLabel();
   if (lineLayer) lineLayer.clearLayers();
 }
+// A change to the application leaves the last result on screen, greyed and marked out of date, until the
+// next hand-in: a change of mind never throws away what the visitor has already seen.
+function markStale() {
+  if (!state.res) return clearResult();
+  state.stale = true; state.truthful = null; state.aware = "est";
+  $("#c_result").classList.add("stale"); $("#stalenote").hidden = false;
+  $("#c_next").hidden = true; $("#nextnote").innerHTML = "";
+  setAwareLabel();
+  if (lineLayer) lineLayer.clearLayers();
+}
+function changed() { version++; markStale(); }
 
-async function submit(list, { keepTruthful = false } = {}) {
+async function submit(list) {
   if (!state.home || !state.truth.length) return;
-  running = true; $("#submit").disabled = true;
-  $("#c_result").hidden = false;
-  $("#result").innerHTML = `<div class=sub>${t("ap.running", "Running {n} lotteries against the whole market…", { n: DRAWS })}</div>`;
-  const submitted = list ?? state.truth;
-  const out = await runApply(submitted, state.seed);
-  state.submitted = submitted;
-  state.res = { out, truth: state.truth.slice(), submitted };
-  if (!keepTruthful) state.truthful = state.res;
-  running = false;
-  renderResult(); drawLines();
-  $("#c_next").hidden = false;
-  $("#submit").disabled = false;
-  writeUrl();
+  busy++; syncButtons();
+  try {
+    const v = version, truth = state.truth.slice(), submitted = (list ?? state.truth).slice(), seed = state.seed, aware = state.aware;
+    state.stale = false; $("#c_result").classList.remove("stale"); $("#stalenote").hidden = true;
+    $("#c_result").hidden = false;
+    $("#result").innerHTML = `<div class=sub>${t("ap.running", "Running {n} lotteries against the whole market…", { n: DRAWS })}</div>`;
+    const out = await runApply(submitted, seed, aware);
+    state.submitted = submitted;
+    state.res = { out, truth, submitted, seed, aware };
+    if (sameList(submitted, truth)) state.truthful = state.res;
+    renderResult(); drawLines();
+    $("#c_next").hidden = false;
+    if (v !== version) markStale();        // the application changed while the lotteries ran
+    else writeUrl();
+  } finally { busy--; syncButtons(); }
 }
 
 // Which of the visitor's true choices is column j? −1 = a school they did not list, −2 = unassigned.
@@ -248,14 +427,19 @@ function renderResult() {
     const j = r.out[rule][0], rk = rankOf(r, j);
     const id = j < 0 ? "—" : r.out.ids[j];
     const km = j < 0 ? "" : `${nf(r.out.km[j], 2)} km`;
-    return `<div style="border-color:${C[rule]}"><div class=rl style="color:${C[rule]}">${t(`rule.${rule}`, rule === "dc" ? "Distance rule" : "Deferred acceptance")}</div>` +
+    return `<div style="border-color:${C[rule]}"><div class=rl style="color:${C[rule]}">${ruleName(rule)}</div>` +
       `<div class=sc>${id}</div><div class=ch>${choiceLabel(rk)}</div><div class=km>${km}</div></div>`;
   }).join("");
 
   const rd = rankOf(r, r.out.dc[0]), ra = rankOf(r, r.out.da[0]);
   const better = (a, b) => (a < 0 ? 99 - a : a) - (b < 0 ? 99 - b : b);   // lower is better
   let verdict;
-  if (r.truth[0] === nearestId)
+  // A list that is not the visitor's real ranking gets its own verdict: the outcome is then explained by
+  // what was handed in, never by proximity, and both offers are still scored against the real ranking.
+  if (!sameList(r.submitted, r.truth))
+    verdict = t("ap.v.lied", "<b>You handed in a list that is not your real ranking.</b> Both offers are scored against what you actually want: the distance rule offered you {dc}, deferred acceptance {da}. Deferred acceptance follows the list it is handed, so in this configuration no list does better than the truth; the {n} draws below show what this list cost you.",
+      { dc: choiceLabel(rd), da: choiceLabel(ra), n: DRAWS });
+  else if (r.truth[0] === nearestId)
     verdict = t("ap.v.nearest", "Your first choice is the school next door, so the two rules have little to disagree about. <b>Put a school you would actually prefer at the top</b> and hand it in again.");
   else if (better(ra, rd) < 0)
     verdict = t("ap.v.dawins", "<b class=good>The distance rule never read your list.</b> It knows only where you live, so it offered you {dc}. Deferred acceptance read the same list and offered you {da}. That difference, across a whole market, is what the paper measures.",
@@ -268,43 +452,67 @@ function renderResult() {
   const odds = ["dc", "da"].map(rule => {
     const rows = tally(r, rule).map(([k, c]) =>
       `<div class=row><span>${choiceLabel(k)}</span><span class=bar><i style="width:${100 * c / DRAWS}%;background:${C[rule]}"></i></span><span class=val>${nf(100 * c / DRAWS, 0)}%</span></div>`).join("");
-    return `<div style="margin-top:8px"><div class=sub style="color:${C[rule]}">${t(`rule.${rule}`, rule === "dc" ? "Distance rule" : "Deferred acceptance")}</div><div class=odds>${rows}</div></div>`;
+    return `<div style="margin-top:8px"><div class=sub style="color:${C[rule]}">${ruleName(rule)}</div><div class=odds>${rows}</div></div>`;
   }).join("");
 
   $("#result").innerHTML = `<div class=res>${cards}</div><p class=verdict>${verdict}</p>` +
     `<div class=sub style="margin-top:10px">${t("ap.odds.h", "Across {n} independent lotteries", { n: DRAWS })}</div>${odds}` +
     `<p class=tiny style="margin-top:8px">${t("ap.odds.note", "Same list, same market, different lottery numbers. Your risk comes from the seats, not from the algorithm.")} ` +
     `<span class=src>${t("src.syn", "synthetic population")}</span></p>` +
-    (state.submitted !== state.res.truth && state.submitted.join() !== state.res.truth.join()
-      ? `<p class=note>${t("ap.lying.now", "You handed in <b>{sub}</b>. Your outcome is still scored against what you actually want, <b>{tru}</b>.", { sub: state.submitted.join(" › "), tru: state.res.truth.join(" › ") })}</p>` : "");
+    (!sameList(r.submitted, r.truth)
+      ? `<p class=note>${t("ap.lying.now", "You handed in <b>{sub}</b>. Your outcome is still scored against what you actually want, <b>{tru}</b>.", { sub: r.submitted.join(" › "), tru: r.truth.join(" › ") })}</p>` : "");
 }
 
 // ------------------------------------------------------------------------ what next
 function noteHtml(msg) { $("#nextnote").innerHTML = `<p class=note>${msg}</p>`; }
 
+// The truthful application at this seed and awareness, which every experiment is scored against. Each
+// comparison holds the lottery numbers fixed, so the only difference is the thing being tried.
+async function truthfulAt(seed, aware) {
+  const r = state.truthful;
+  if (r && r.seed === seed && r.aware === aware && sameList(r.truth, state.truth)) return r;
+  const out = await runApply(state.truth, seed, aware);
+  return { out, truth: state.truth.slice(), submitted: state.truth.slice(), seed, aware };
+}
+async function experiment(fn) {
+  if (busy || !state.res || state.stale) return;
+  busy++; syncButtons();
+  try { await fn(); } finally { busy--; syncButtons(); }
+}
+
 function wireNext() {
-  $("#again").addEventListener("click", () => { state.seed = 11 + Math.floor(Math.random() * 9000); submit(state.submitted, { keepTruthful: true }); noteHtml(t("ap.n.again", "New lottery numbers, same list and the same market.")); });
-  $("#swap").addEventListener("click", async () => {
+  $("#again").addEventListener("click", () => experiment(async () => {
+    state.seed = 11 + Math.floor(Math.random() * 9000);
+    await submit(state.submitted);
+    if (!state.stale) noteHtml(t("ap.n.again", "New lottery numbers, same list and the same market."));
+  }));
+  $("#swap").addEventListener("click", () => experiment(async () => {
     if (state.truth.length < 2) return noteHtml(t("ap.n.swap.need", "List at least two schools first."));
     const lie = state.truth.slice(); [lie[0], lie[1]] = [lie[1], lie[0]];
-    const truthful = state.truthful ?? state.res;
-    await submit(lie, { keepTruthful: true });
+    const truthful = await truthfulAt(state.seed, state.aware);
+    await submit(lie);
+    if (state.stale) return;
     const a = firstShare(truthful, "da"), b = firstShare(state.res, "da");
     const la = listedShare(truthful, "da"), lb = listedShare(state.res, "da");
     noteHtml(t("ap.n.swap", "You got your real first choice in {b}% of lotteries, against {a}% when you told the truth. And hedging bought you nothing: you landed in some school you had listed {lb}% of the time, against {la}%. Under deferred acceptance a school you rank lower is still yours if you can get it, so in this configuration there is no reason to put a safe school first. The {toy} shows why in three families.",
       { a: nf(100 * a, 0), b: nf(100 * b, 0), la: nf(100 * la, 0), lb: nf(100 * lb, 0), toy: `<a href="../toy/">${t("ap.n.toy", "toy market")}</a>` }));
-  });
-  $("#awareness").addEventListener("click", async () => {
-    const truthful = state.truthful ?? state.res;
+  }));
+  // The awareness experiment changes what the other families know and nothing else: it always hands in
+  // the real ranking, so a swap tried just before cannot pass for an effect of awareness.
+  $("#awareness").addEventListener("click", () => experiment(async () => {
+    const wasSwapped = !sameList(state.submitted, state.truth);
+    const before = await truthfulAt(state.seed, state.aware);
     state.aware = state.aware === "all" ? "est" : "all";
-    await submit(state.res.submitted, { keepTruthful: state.aware === "all" });
+    await submit(state.truth);
     setAwareLabel();
-    const a = firstShare(truthful, "da"), b = firstShare(state.res, "da");
-    noteHtml(state.aware === "all"
+    if (state.stale) return;
+    const a = firstShare(before, "da"), b = firstShare(state.res, "da");
+    const tail = wasSwapped ? " " + t("ap.n.aware.truth", "Your list is back to your real ranking, so the change is awareness alone.") : "";
+    noteHtml((state.aware === "all"
       ? t("ap.n.aware", "Every family now compares all the schools in the market instead of the few nearest, so the desirable ones draw more applications. Your chance of your first choice moved from {a}% to {b}%. Awareness is a different policy lever from acting on the preferences families already hold, and the {sim} lets you move it continuously.",
           { a: nf(100 * a, 0), b: nf(100 * b, 0), sim: `<a href="../simulator/">${t("ap.n.sim", "simulator")}</a>` })
-      : t("ap.n.aware.off", "Back to the estimated consideration sets: families compare only their nearest few schools."));
-  });
+      : t("ap.n.aware.off", "Back to the estimated consideration sets: families compare only their nearest few schools.")) + tail);
+  }));
 }
 
 // --------------------------------------------------------------------------- URL state
@@ -316,19 +524,19 @@ function writeUrl() {
   if (state.sib) u.searchParams.set("sib", state.sib); else u.searchParams.delete("sib");
   history.replaceState(null, "", u);
 }
+// A shared link is held to the same rules as a click: the home must be where applicant families live.
 function readUrl() {
   const q = new URLSearchParams(location.search);
   const g = +q.get("grade"); if ([2, 3, 4].includes(g)) state.grade = g;
   const lat = parseFloat(q.get("lat")), lon = parseFloat(q.get("lon"));
   const seed = parseInt(q.get("seed"), 10); if (Number.isFinite(seed)) state.seed = seed;
-  if (Number.isFinite(lat) && Number.isFinite(lon)) {
-    state.home = { lat, lon };
-    const ok = new Set(avail().map(s => s.id));
-    state.truth = (q.get("list") ?? "").split(",").filter(x => ok.has(x));
-    if (ok.has(q.get("sib")) && state.truth.includes(q.get("sib"))) state.sib = q.get("sib");
-    return true;
-  }
-  return false;
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  const { home, km } = snapHome({ lat, lon });
+  state.home = home;
+  const ok = new Set(avail().map(s => s.id));
+  state.truth = [...new Set((q.get("list") ?? "").split(",").filter(x => ok.has(x)))];
+  if (ok.has(q.get("sib")) && state.truth.includes(q.get("sib"))) state.sib = q.get("sib");
+  return { note: km > 0 ? () => snappedNote(km) : null };
 }
 
 // ------------------------------------------------------------------------------- wire
@@ -337,9 +545,9 @@ async function setGrade(g) {
   [...$("#grades").children].forEach(b => { const on = +b.dataset.grade === g; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
   state.truth = state.truth.filter(id => byId(id).grades[String(g)]);
   if (state.sib && !state.truth.includes(state.sib)) state.sib = null;
-  clearResult();
+  changed();
   await loadGrade(g);
-  drawSchools(); renderList(); renderGradeInfo();
+  drawSchools(); fillNear(); renderList(); renderGradeInfo();
 }
 
 function renderGradeInfo() {
@@ -357,23 +565,37 @@ async function main() {
   await loadGrade(state.grade);
   initMap();
   [...$("#grades").children].forEach(b => { const on = +b.dataset.grade === state.grade; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
-  renderGradeInfo();
+  renderGradeInfo(); fillNear(); renderHomeControls();
   $("#grades").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setGrade(+b.dataset.grade); });
   $("#pickrandom").addEventListener("click", () => { state.truth = []; state.sib = null; setHome(typicalHome()); });
-  $("#clearhome").addEventListener("click", () => { state.home = null; state.truth = []; state.sib = null; clearResult();
-    $("#clearhome").hidden = true; $("#c_home").classList.remove("done"); $("#c_grade").classList.add("off"); $("#c_list").classList.add("off");
-    drawHome(); drawSchools(); renderList(); });
+  $("#movehome").addEventListener("click", () => setMoving(!state.moving));
+  $("#neargo").addEventListener("click", () => { const s = byId($("#nearsel").value); if (s) homeNear(s); else $("#nearsel").focus(); });
+  $("#nudge").addEventListener("click", e => { const b = e.target.closest("[data-dir]"); if (b) nudge(b.dataset.dir); });
+  $("#nudge").addEventListener("keydown", e => {
+    const d = { ArrowUp: "n", ArrowDown: "s", ArrowLeft: "w", ArrowRight: "e" }[e.key];
+    if (d) { e.preventDefault(); nudge(d); }
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && state.moving) setMoving(false); });
+  $("#clearhome").addEventListener("click", () => {
+    state.home = null; state.homeNote = null; state.moving = false; state.truth = []; state.sib = null; version++; clearResult();
+    $("#c_home").classList.remove("done"); $("#c_grade").classList.add("off"); $("#c_list").classList.add("off");
+    drawCells(); drawHome(); drawSchools(); renderHomeControls(); renderList();
+  });
   $("#showall").addEventListener("click", () => { state.showAll = !state.showAll; renderList(); });
-  $("#nearby").addEventListener("click", e => { const b = e.target.closest("[data-add]"); if (b) toggle(b.dataset.add); });
-  $("#sibwrap").addEventListener("change", e => { if (e.target.id === "sibsel") { state.sib = e.target.value || null; clearResult(); renderList(); } });
+  $("#nearby").addEventListener("click", e => { const b = e.target.closest("[data-add]"); if (b) addFromTable(b); });
+  $("#sibwrap").addEventListener("change", e => { if (e.target.id === "sibsel") { state.sib = e.target.value || null; changed(); renderList(); } });
   $("#submit").addEventListener("click", () => submit(null));
   wireNext();
-  window.addEventListener("langchange", () => { drawSchools(); renderList(); renderGradeInfo(); setAwareLabel(); if (state.res) renderResult(); });
-  if (restored) { setHome(state.home); if (state.truth.length) submit(null); } else { renderList(); }
+  window.addEventListener("langchange", () => {
+    homeHtml = ""; drawSchools(); fillNear(); renderHomeControls(); renderList(); renderGradeInfo(); renderLegend(); setAwareLabel();
+    if (state.res) renderResult();
+  });
+  if (restored) { setHome(state.home, restored); if (state.truth.length) submit(null); } else { renderList(); }
   window.VOC.ready = true;
 }
 
 i18nInit(); mountToggle("#langtoggle");
+renderLegend();
 const TITLES = { en: "Apply to school in Manta — The Value of Choice", es: "Postula a una escuela en Manta — El valor de elegir" };
 if (getLang() === "es") document.title = TITLES.es;
 window.addEventListener("langchange", e => { document.title = TITLES[e.detail.lang] || TITLES.en; });

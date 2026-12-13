@@ -46,7 +46,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{text-align:right;padding:3px 4px;border-bottom:1px solid #f0f0f0}th:first-child,td:first-child{text-align:left}
 th{font-weight:600;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
 td.act{text-align:right;white-space:nowrap}
-.band{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+.band{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0;border:1px solid #1f1f1f}
+td.bandc{white-space:nowrap}
 .mine li{display:grid;grid-template-columns:18px 1fr auto auto;gap:6px;align-items:center;font-size:13px;padding:3px 0;border-bottom:1px solid #f3f3f3}
 .mine{list-style:none;margin:6px 0 0;padding:0;counter-reset:r}
 .mine .n{color:var(--mut);font-variant-numeric:tabular-nums}
@@ -72,6 +73,13 @@ td.act{text-align:right;white-space:nowrap}
 .legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px;color:#333}
 .legend span i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 footer{max-width:1240px;margin:0 auto;padding:0 22px 60px;font-size:12px;color:var(--mut)}
+#map.placing{cursor:crosshair}
+.picker{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:12px;color:var(--mut)}
+.picker select{font:inherit;font-size:12px;padding:4px 6px;border:1px solid #ccc;border-radius:8px;background:#fff;color:var(--ink);max-width:200px}
+.picker .pad{display:inline-flex;gap:4px}.picker .pad .btn{min-width:32px}
+.homenote{display:block;margin-top:4px;color:#333}
+#c_result.stale #result{opacity:.45;filter:grayscale(1)}
+.stalenote{border:1px solid var(--ink);color:var(--ink);margin:0 0 8px}
 @media (max-width:900px){.layout{grid-template-columns:1fr}#map{height:420px;position:static}.res{grid-template-columns:1fr}}
 </style></head><body>
 
@@ -88,9 +96,11 @@ footer{max-width:1240px;margin:0 auto;padding:0 22px 60px;font-size:12px;color:v
 
     <div class="card" id=c_home>
       <h2><span class=step>1</span> <span data-i18n="ap.s1">Where do you live?</span></h2>
-      <div id=homeinfo class=sub data-i18n="ap.s1.none">No home yet. Click anywhere on the map, or take a typical one.</div>
-      <div class=acts><button class=btn id=pickrandom data-i18n="ap.s1.random">Put me somewhere typical</button><button class=btn id=clearhome hidden data-i18n="ap.s1.clear">Start over</button></div>
-      <div class=tiny style="margin-top:6px" data-i18n="ap.s1.note">Typical homes are drawn inside the published density grid of applicant homes, so your neighbours are where families really live. Your application never leaves the browser: nothing you enter here is stored or sent anywhere. The page does remember your choice of language, and the map's background tiles are fetched from OpenStreetMap.</div>
+      <div id=homeinfo class=sub aria-live=polite><span data-i18n="ap.s1.none">No home yet. Click a shaded square on the map, choose a school to live near, or take a typical home.</span></div>
+      <div class=acts><button class=btn id=pickrandom data-i18n="ap.s1.random">Put me somewhere typical</button><button class=btn id=movehome hidden aria-pressed=false>Move my home</button><button class=btn id=clearhome hidden data-i18n="ap.s1.clear">Start over</button></div>
+      <div class=picker><label for=nearsel data-i18n="ap.s1.near">Or live near a school</label><select id=nearsel></select><button class=btn id=neargo data-i18n="ap.s1.near.go">Live there</button></div>
+      <div class=picker id=nudge hidden><span id=nudgelab>Nudge it 300 m</span><span class=pad role=group aria-labelledby=nudgelab><button class=btn data-dir=n>↑</button><button class=btn data-dir=s>↓</button><button class=btn data-dir=w>←</button><button class=btn data-dir=e>→</button></span></div>
+      <div class=tiny style="margin-top:6px" data-i18n="ap.s1.note">Your home can only go where applicant families live, in the published density grid of their homes, and typical homes are drawn from the same grid. Your application never leaves the browser: nothing you enter here is stored or sent anywhere. The page does remember your choice of language, and the map's background tiles are fetched from OpenStreetMap.</div>
     </div>
 
     <div class="card off" id=c_grade>
@@ -116,6 +126,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 22px 60px;font-size:12px;color:v
 
     <div class=card id=c_result hidden aria-live=polite>
       <h2 data-i18n="ap.res">What you were offered</h2>
+      <p class="note stalenote" id=stalenote hidden data-i18n="ap.stale">Your application has changed since this result. Hand it in again to see the new one.</p>
       <div id=result></div>
     </div>
 
@@ -131,12 +142,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 22px 60px;font-size:12px;color:v
 
     <div class=card>
       <h2 data-i18n="ap.legend">Legend</h2>
-      <div class=legend>
-        <span><i style="background:#fff;border:2px solid #111"></i><span data-i18n="ap.legend.home">your home</span></span>
-        <span><i style="background:#fde725;border:1px solid #222"></i><span data-i18n="ap.legend.school">school (size = seats, colour = desirability band)</span></span>
-        <span><i style="background:var(--dc)"></i><span data-i18n="rule.dc">Distance rule</span></span>
-        <span><i style="background:var(--da)"></i><span data-i18n="rule.da">Deferred acceptance</span></span>
-      </div>
+      <div class=legend id=legend></div>
     </div>
 
   </aside>
