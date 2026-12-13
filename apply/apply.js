@@ -405,6 +405,17 @@ async function submit(list) {
   } finally { busy--; syncButtons(); }
 }
 
+// On a phone the result card opens below the fold, so handing in takes the reader to it (at once under
+// reduced motion) and moves focus to its heading, where a screen reader picks up the result.
+function showResult() {
+  const card = $("#c_result");
+  if (card.hidden) return;
+  const top = card.getBoundingClientRect().top;
+  if (top < 0 || top > innerHeight * 0.6)
+    card.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  $("#reshead").focus({ preventScroll: true });
+}
+
 // Which of the visitor's true choices is column j? −1 = a school they did not list, −2 = unassigned.
 const rankOf = (r, j) => (j < 0 ? -2 : (k => (k < 0 ? -1 : k))(r.truth.indexOf(r.out.ids[j])));
 function choiceLabel(rk) {
@@ -584,7 +595,7 @@ async function main() {
   $("#showall").addEventListener("click", () => { state.showAll = !state.showAll; renderList(); });
   $("#nearby").addEventListener("click", e => { const b = e.target.closest("[data-add]"); if (b) addFromTable(b); });
   $("#sibwrap").addEventListener("change", e => { if (e.target.id === "sibsel") { state.sib = e.target.value || null; changed(); renderList(); } });
-  $("#submit").addEventListener("click", () => submit(null));
+  $("#submit").addEventListener("click", () => { submit(null); showResult(); });
   wireNext();
   window.addEventListener("langchange", () => {
     homeHtml = ""; drawSchools(); fillNear(); renderHomeControls(); renderList(); renderGradeInfo(); renderLegend(); setAwareLabel();

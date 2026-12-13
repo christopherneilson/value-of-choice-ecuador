@@ -440,6 +440,9 @@ const ES = {
   "land.updated": "Última actualización",
   "land.footer": "Las imágenes del apéndice tienen licencia abierta (Mapillary CC-BY-SA 4.0; Copernicus Sentinel-2) o son fotografías propias del proyecto con rostros difuminados; no se redistribuyen teselas propietarias de Street View ni satelitales. Consulta el apéndice para las notas completas de fuentes y licencias.",
   "sim.tip.seats": "cupos", "sim.tip.placed": "asignados",
+  // ---------------------------------------------------------------- added 13 Dec 2026 (design pass), pending native review
+  "story.legend.whogains": "Aceptación diferida, Inicial 1",
+  "story.r.whogains.map": "El mapa no es este hallazgo: muestra las familias de Inicial 1 de este modelo bajo la aceptación diferida, y el modelo no reproduce el gradiente {src1}",
 };
 
 // The English each landing-page translation was made from: a fingerprint (sha256 of the whitespace-

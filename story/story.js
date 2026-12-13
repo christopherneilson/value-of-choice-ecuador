@@ -113,7 +113,9 @@ function setHeadings() {
 }
 const src1 = () => `<span class=src>${t("src.engine", "engine, synthetic")}</span>`;
 const src2 = (all) => `<span class=src>${all ? t("src.paper.all", "paper, real data, all grades") : t("src.paper", "paper, real data")}</span>`;
-const big = (txt, col) => `<div class=big${col ? ` style="color:${col}"` : ""}>${txt}</div>`;
+// A headline is ink: the colour it is about sits beside it as a swatch, since the teal, orange and green
+// read at 2–4:1 as text on white.
+const big = (txt, col) => `<div class=big>${col ? `<i class=sw aria-hidden="true" style="background:${col}"></i>` : ""}${txt}</div>`;
 const sub = (txt) => `<div class=sub>${txt}</div>`;
 
 function chartSweep() {
@@ -173,8 +175,11 @@ const STEPS = {
   },
   whogains() {
     drawSchools(S.m.caps);
-    drawHomes(outcomeColor("da", S.res), null);
-    readout(big(t("story.r.whogains.h", "Progressive in Preschool 2"), C.da) +
+    // The gradient is the paper's, in Preschool 2. The map can only show this model's Preschool 1
+    // placements, which do not reproduce it, so the key and the readout say which grade is drawn.
+    drawHomes(outcomeColor("da", S.res, t("story.legend.whogains", "Deferred acceptance, Preschool 1")), null);
+    readout(big(t("story.r.whogains.h", "Progressive in Preschool 2")) +
+      sub(`<i>${t("story.r.whogains.map", "The map is not this finding: it shows this model’s Preschool 1 families under deferred acceptance, and the model does not reproduce the gradient {src1}", { src1: src1() })}</i>`) +
       sub(t("story.r.whogains.s", "Mean gain by neighbourhood-schooling quartile, lowest to highest — Preschool 2: <b>+0.49, +0.38, +0.34, +0.15</b> km, a lowest-minus-highest contrast of +0.34 km (95% interval +0.09 to +0.61 resampling census blocks; permutation p = 0.010). Preschool 1: <b>+0.79, +0.68, +0.68, +0.59</b> km, a contrast of +0.20 km that covers zero once resampling respects the block (−0.01 to +0.37; p = 0.075), so the paper reads no gradient there. In Preschool 1, 51.8% of families gain, by about 1.4 km each {src2}<br>The <a href='../gains/'>who-gains page</a> maps this family by family and puts the paper’s gradient beside what this model can reproduce.",
         { src2: src2() })));
   },

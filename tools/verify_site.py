@@ -129,6 +129,7 @@ def check_contrast(pg, where, sel, what, prop="color", floor=4.5):
     check(bool(r) and min(r) >= floor, f"{where:26s} contrast {floor}:1 or better: {what} ({r})")
 
 
+RGB = {"dc": "rgb(123, 50, 148)", "da": "rgb(33, 145, 140)", "sic": "rgb(94, 201, 98)"}
 HAND_PAGES = ["story/", "apply/", "simulator/", "gains/", "ladder/", "planner/", "toy/", "survey/", "calibration/", "downloads/"]
 
 
@@ -186,6 +187,11 @@ def logic_checks(pg, base, want):
             pg.evaluate(f"document.querySelector('[data-step={step}]').scrollIntoView({{block: 'center'}})")
             pg.wait_for_function(f"() => document.querySelector('#legend').innerText.startsWith({head!r})", timeout=15000)
             check(extra is None or extra in pg.inner_text("#legend"), f"{'story/':26s} the {step} step's key names {head!r}" + (f" and lists {extra!r}" if extra else ""))
+        # the who-gains finding is Preschool 2's, but the map draws this model's Preschool 1; both say so
+        pg.evaluate("document.querySelector('[data-step=whogains]').scrollIntoView({block: 'center'})")
+        pg.wait_for_function("() => document.querySelector('#legend').innerText.startsWith('Deferred acceptance, Preschool 1')", timeout=15000)
+        check("does not reproduce the gradient" in pg.inner_text("#readout"),
+              f"{'story/':26s} the who-gains map is keyed as Preschool 1 and the readout says it is not the gradient")
 
     if run("calibration"):
         pg.goto(f"{base}calibration/?lang=en", wait_until="load")
@@ -289,6 +295,28 @@ def logic_checks(pg, base, want):
         check(pg.evaluate("() => [...document.querySelectorAll('#nearby tbody tr')].every(tr => / of 5$/.test(tr.children[1].textContent))"),
               f"{'apply/':26s} every nearby school states its band in words")
 
+        # on a phone the result opens below the fold: handing in scrolls to it and focuses its heading,
+        # and the jump is immediate when the reader asks for reduced motion
+        pg.set_viewport_size({"width": 390, "height": 844})
+        for motion in ["no-preference", "reduce"]:
+            pg.emulate_media(reduced_motion=motion)
+            pg.goto(f"{base}apply/?{APPLY_HOME}&list=S45,S48&seed=11&lang=en", wait_until="load")
+            pg.wait_for_function(idle, timeout=120000)
+            below = pg.evaluate("""() => { const b = document.querySelector('#submit');
+                window.scrollTo(0, b.getBoundingClientRect().bottom + scrollY - innerHeight + 12);
+                return document.querySelector('#c_result').getBoundingClientRect().top > innerHeight * 0.6; }""")
+            pg.evaluate("() => document.querySelector('#submit').click()")
+            top_now = pg.evaluate("() => document.querySelector('#c_result').getBoundingClientRect().top")
+            if motion == "reduce":
+                ok = 0 <= top_now < 844 * 0.6
+            else:
+                pg.wait_for_function("() => { const t = document.querySelector('#c_result').getBoundingClientRect().top; return t >= 0 && t < innerHeight * 0.6; }", timeout=5000)
+                ok = True
+            check(below and ok and pg.evaluate("() => document.activeElement.id") == "reshead",
+                  f"{'apply/':26s} on a phone, handing in brings the result into view and focuses its heading ({motion})")
+        pg.emulate_media(reduced_motion="no-preference")
+        pg.set_viewport_size({"width": 1360, "height": 1000})
+
     if run("design"):
         # one set of colours: every hand-written page links shared/tokens.css, and the stylesheet's values
         # are the ones shared/palette.js gives the scripts
@@ -306,6 +334,13 @@ def logic_checks(pg, base, want):
 
         # F26: no white text on the deferred-acceptance teal and no teal text, so nothing below 4.5:1
         check_contrast(pg, "story/", ".cta", "the closing links")
+        # F27: a headline number is ink, with the hue it describes as a swatch beside it
+        pg.wait_for_function("() => window.VOC && window.VOC.story === true", timeout=120000)
+        pg.evaluate("document.querySelector('[data-step=da]').scrollIntoView({block: 'center'})")
+        pg.wait_for_function("() => document.querySelector('#legend').innerText.startsWith('Deferred acceptance')", timeout=15000)
+        check_contrast(pg, "story/", "#readout .big", "the deferred-acceptance step's headline")
+        check(pg.evaluate("() => getComputedStyle(document.querySelector('#readout .big .sw')).backgroundColor") == RGB["da"],
+              f"{'story/':26s} the headline's swatch carries the deferred-acceptance teal")
         pg.goto(f"{base}?lang=en", wait_until="load")
         pg.wait_for_function("() => window.VOC && window.VOC.hero", timeout=60000)
         pg.click("#herobar [data-rule=da]")
@@ -320,6 +355,8 @@ def logic_checks(pg, base, want):
         for r in ["dc", "da", "sic"]:
             pg.click(f"#rules [data-rule={r}]")
             check_contrast(pg, "simulator/", "#rules button.on", f"the active {r} rule button")
+            pg.wait_for_function(f"() => {{ const s = document.querySelector('#headline .sw'); return s && getComputedStyle(s).backgroundColor === {RGB[r]!r}; }}", timeout=60000)
+            check_contrast(pg, "simulator/", "#headline", f"the {r} headline number (its swatch carries the rule's hue)")
         pg.goto(f"{base}toy/?lang=en", wait_until="load")
         check_contrast(pg, "toy/", ".res h2 span", "the toy's rule headings")
 

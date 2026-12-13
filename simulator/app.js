@@ -89,8 +89,9 @@ function renderMetrics(m, res) {
     `<tr><td>${lab}</td><td class="${cur === "dc" ? "cur" : ""}">${fmt(a, d)}</td><td class="${cur === "da" ? "cur" : ""}">${fmt(b, d)}</td><td class="${cur === "sic" ? "cur" : ""}">${fmt(c, d)}</td></tr>`).join("");
   const R = r[cur];
   const seatsTot = Array.from(m.caps).reduce((s, c) => s + c, 0);
-  $("#headline").textContent = t("sim.headline", "{n}% in their first choice", { n: fmt(R.first, 0) });
-  $("#headline").style.color = RULE_EN[cur].color;
+  // the number is ink; the rule's hue is the swatch beside it (as text the teal and green fail 4.5:1)
+  $("#headline").innerHTML = `<i class=sw aria-hidden="true" style="background:${RULE[cur]}"></i>`;
+  $("#headline").append(t("sim.headline", "{n}% in their first choice", { n: fmt(R.first, 0) }));
   $("#headsub").textContent = t("sim.headsub", "{listed}% in a school they listed · mean {km} km to school · {n} families, {seats} seats · mean of {draws} lottery draws",
     { listed: fmt(R.listed, 0), km: fmt(R.km, 2), n: nf(m.n), seats: nf(seatsTot), draws: res.draws });
   let meanM = 0; for (let i = 0; i < m.n; i++) meanM += m.M[i]; meanM /= m.n;
