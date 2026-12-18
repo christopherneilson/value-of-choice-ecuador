@@ -2,6 +2,7 @@
 import { buildMarket, simulate, familyCard } from "../engine/engine.js";
 import { deriveMarket } from "./market.js";
 import { t, nf, init as i18nInit, mountToggle, getLang } from "../shared/i18n.js";
+import { RULE, UNPLACED, SCHOOL_STROKE, bandFill, bandWords, bandScale } from "../shared/palette.js";
 
 const GRADE_EN = { 2: "Preschool 1", 3: "Preschool 2", 4: "Primary 1" };
 const gradeName = g => t(`grade.${g}`, GRADE_EN[g]);
@@ -15,20 +16,26 @@ const PAPER = {
   4: { dc_listed: 26.29, da_listed: 46.81, da_first: 32.72, rec: "near zero (sensitive to conventions)", near: 54 },
 };
 const RULE_EN = {
-  dc: { name: "Distance rule", color: "#7b3294", info: "The status quo: each family is offered its nearest school with a seat; ties by one lottery per family. Families' stated preferences play no role." },
-  da: { name: "Deferred acceptance", color: "#21918c", info: "The deployed rule: families' reported lists, with the remaining schools appended in distance order; priorities sibling > reported > appended, one lottery per family–school pair." },
-  sic: { name: "Benchmark", color: "#5ec962", info: "Constrained-efficient benchmark: stable improvement cycles applied to the deferred-acceptance outcome — the most a priority-respecting mechanism can add." },
+  dc: { name: "Distance rule", color: RULE.dc, info: "The status quo: each family is offered its nearest school with a seat; ties by one lottery per family. Families' stated preferences play no role." },
+  da: { name: "Deferred acceptance", color: RULE.da, info: "The deployed rule: families' reported lists, with the remaining schools appended in distance order; priorities sibling > reported > appended, one lottery per family–school pair." },
+  sic: { name: "Benchmark", color: RULE.sic, info: "Constrained-efficient benchmark: stable improvement cycles applied to the deferred-acceptance outcome — the most a priority-respecting mechanism can add." },
 };
 const ruleName = r => t(`rule.${r}`, RULE_EN[r].name);
 const ruleInfo = r => t(`rule.${r}.info`, RULE_EN[r].info);
-const BAND_COLORS = ["#440154", "#3b528b", "#21918c", "#5ec962", "#fde725"];
 const AWARE_ALL = 9;   // slider position meaning "every school"
+// The "follow one family" card points at this family (1-based) in Preschool 1 under the default settings.
+// Its sentence is written from the family's own card once that scenario has run, so the copy cannot
+// drift from what the card shows; until then (or if the family stops illustrating the point) the card
+// keeps its claim-free fallback.
+const TRY_FAMILY = 16;
+const ORD_EN = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"];
+const ordinal = k => t(`ap.ord.${k}`, ORD_EN[k] ?? `${k + 1}th`);
 const $ = s => document.querySelector(s);
 
 const state = { grade: 2, rule: "da", draws: 10, seed: 7, seats: 1, sxi: 1, seps: 1, sgam: 1, aware: 1.5, lines: true, family: null };
 const markets = {}, loading = {}, schoolsJson = { ref: null };
 let map, schoolLayer, homeLayer, lineLayer, familyLayer, lastRes = null, lastMarket = null, busy = false, pending = false;
-let worker = null, jobId = 0, inflight = null;
+let worker = null, jobId = 0, inflight = null, tryFam = null;
 
 // Grades load on demand (the entry grade first; the others when chosen), and each is handed to the worker once.
 function loadGrade(g) {
@@ -99,21 +106,41 @@ function renderMetrics(m, res) {
   $("#ruleinfo").textContent = ruleInfo(cur);
 }
 
-function homeStyle(m, assign, i) {
-  const p = assign[i], col = RULE_EN[state.rule].color;
-  if (p < 0) return { fill: "#e41a1c", stroke: "#e41a1c", r: 2.6, op: 0.9 };
-  if (m.rol[i][0] === p) return { fill: col, stroke: col, r: 3, op: 0.85 };
-  if (m.rol[i].includes(p)) return { fill: col, stroke: col, r: 2.6, op: 0.4 };
-  return { fill: "#e0e0e0", stroke: "#bbb", r: 2.4, op: 0.85 };
+// How a family is drawn under a rule. The key under the map is written from the same table, so the two
+// cannot drift apart again.
+function homeStyles(rule) {
+  const col = RULE[rule];
+  return {
+    first: { fill: col, stroke: col, r: 3, op: 0.85, label: t("sim.legend.first", "family placed in its first choice") },
+    listed: { fill: col, stroke: col, r: 2.6, op: 0.4, label: t("sim.legend.listed", "placed in another listed school") },
+    unlisted: { fill: "#e0e0e0", stroke: "#bbb", r: 2.4, op: 0.85, label: t("sim.legend.unlisted", "placed in an unlisted school") },
+    unplaced: { fill: UNPLACED, stroke: UNPLACED, r: 2.6, op: 0.9, label: t("sim.legend.unplaced", "not placed") },
+  };
+}
+function homeKind(m, assign, i) {
+  const p = assign[i];
+  if (p < 0) return "unplaced";
+  if (m.rol[i][0] === p) return "first";
+  return m.rol[i].includes(p) ? "listed" : "unlisted";
+}
+// The key names the rule on the map and lists only what is drawn there, then the school scale.
+function renderLegend(st, used) {
+  const sw = s => `<i style="background:${s.fill};border:1px solid ${s.stroke};opacity:${s.op}"></i>`;
+  const link = `<svg width="22" height="10" aria-hidden="true" style="vertical-align:0;margin-right:5px"><line x1="1" y1="5" x2="21" y2="5" stroke="${RULE[state.rule]}" stroke-opacity="0.5" stroke-width="1.5"></line></svg>`;
+  $("#legend").innerHTML = `<span class=lg-h>${ruleName(state.rule)}</span>` +
+    ["first", "listed", "unlisted", "unplaced"].filter(k => used[k]).map(k => `<span>${sw(st[k])}${st[k].label}</span>`).join("") +
+    (state.lines ? `<span>${link}${t("sim.legend.links", "home → assigned school, a sample")}</span>` : "") +
+    `<span>${bandScale(t)}</span>`;
 }
 
 function renderMap(m, res) {
   const assign = res.last[state.rule];
   homeLayer.clearLayers(); lineLayer.clearLayers();
-  const col = RULE_EN[state.rule].color;
+  const col = RULE[state.rule], st = homeStyles(state.rule), used = {};
   const n = m.n, J = m.J;
   for (let i = 0; i < n; i++) {
-    const s = homeStyle(m, assign, i);
+    const k = homeKind(m, assign, i), s = st[k];
+    used[k] = (used[k] ?? 0) + 1;
     L.circleMarker([m.aLat[i], m.aLon[i]], { radius: s.r, color: s.stroke, weight: 1, fillColor: s.fill, fillOpacity: s.op, opacity: s.op, bubblingMouseEvents: false })
       .on("click", () => selectFamily(i)).addTo(homeLayer);
   }
@@ -127,15 +154,16 @@ function renderMap(m, res) {
   schoolLayer.clearLayers();
   const g = String(state.grade);
   const byId = new Map(schoolsJson.ref.schools.map(s => [s.id, s]));
-  const seatsWord = t("sim.tip.seats", "seats"), placedWord = t("sim.tip.placed", "placed"), bandWord = t("sim.tip.band", "desirability band");
+  const seatsWord = t("sim.tip.seats", "seats"), placedWord = t("sim.tip.placed", "placed");
   for (let j = 0; j < J; j++) {
     const s = byId.get(m.ids[j]); const band = s.grades[g].xi_band;
     const seats = m.caps[j];
     const filled = assign.reduce((c, p) => c + (p === j ? 1 : 0), 0);
-    L.circleMarker([m.sLat[j], m.sLon[j]], { radius: 4 + Math.sqrt(seats) * 1.1, color: "#222", weight: 1.5, fillColor: BAND_COLORS[band - 1], fillOpacity: 0.85 })
-      .bindTooltip(`<b>${s.id}</b> · ${s.canton}<br>${seats} ${seatsWord}, ${filled} ${placedWord}<br>${bandWord} ${band}/5`, { direction: "top" })
+    L.circleMarker([m.sLat[j], m.sLon[j]], { radius: 4 + Math.sqrt(seats) * 1.1, color: SCHOOL_STROKE, weight: 1.5, fillColor: bandFill(band), fillOpacity: 0.95 })
+      .bindTooltip(`<b>${s.id}</b> · ${s.canton}<br>${seats} ${seatsWord}, ${filled} ${placedWord}<br>${bandWords(t, band)}`, { direction: "top" })
       .addTo(schoolLayer);
   }
+  renderLegend(st, used);
   renderFamily(m, res);
 }
 
@@ -156,7 +184,9 @@ function renderFamily(m, res) {
     return;
   }
   const f = familyCard(m, i, res.last);
-  L.circleMarker([m.aLat[i], m.aLon[i]], { radius: 7, color: "#111", weight: 2.5, fillColor: "#fff", fillOpacity: 0.9, interactive: false }).addTo(familyLayer);
+  // a bullseye, which no school marker resembles (band 1 schools are near-white discs)
+  L.circleMarker([m.aLat[i], m.aLon[i]], { radius: 7, color: "#111", weight: 2.5, fillColor: "#fff", fillOpacity: 0.95, interactive: false }).addTo(familyLayer);
+  L.circleMarker([m.aLat[i], m.aLon[i]], { radius: 2.5, stroke: false, fillColor: "#111", fillOpacity: 1, interactive: false }).addTo(familyLayer);
   const first = m.rol[i][0];
   L.polyline([[m.aLat[i], m.aLon[i]], [m.sLat[first], m.sLon[first]]], { color: "#111", weight: 1.5, dashArray: "4 4", opacity: 0.9, interactive: false }).addTo(familyLayer);
   for (const r of ["dc", "da", "sic"]) {
@@ -196,7 +226,34 @@ function finishRun(d) {
   const m = inflight.m; inflight = null;
   try { finish(m, d.res); } finally { done(); }
 }
-function finish(m, res) { lastRes = res; lastMarket = m; renderMetrics(m, res); renderMap(m, res); }
+function finish(m, res) {
+  lastRes = res; lastMarket = m;
+  if (isDefaultRun(res)) { tryFam = familyCard(m, TRY_FAMILY - 1, res.last); renderTry(); }
+  renderMetrics(m, res); renderMap(m, res);
+}
+
+// The scenario the try card's link opens: Preschool 1, every slider at x1, estimated awareness, full draws.
+function isDefaultRun(res) {
+  return state.grade === 2 && state.seats === 1 && state.sxi === 1 && state.seps === 1 && state.sgam === 1 &&
+    state.aware === markets[2].baseAware && state.seed === 7 && res.draws === 10;
+}
+
+const distText = km => km < 1 ? `${nf(Math.round(km * 100) * 10, 0)} m` : `${nf(km, 1)} km`;
+function placedText(o) {
+  if (o.school === null) return t("sim.try4.none", "no school");
+  return `${o.school}, ` + (o.rank ? t("sim.try4.rank", "its {o} choice", { o: ordinal(o.rank - 1) }) : t("sim.try4.unl", "a school it did not list"));
+}
+function renderTry() {
+  const el = $("#tryfam"), f = tryFam;
+  if (!el || !f) return;
+  const first = f.list[0], dc = f.outcomes.dc, da = f.outcomes.da;
+  // Only say it if the card will show it: the first choice is not the nearest school, and deferred
+  // acceptance places the family higher on its own list than the distance rule does.
+  const rk = o => (o.school === null ? 99 : o.rank ?? 98);
+  if (!first || first.school === f.nearest.school || !(rk(da) < rk(dc))) return;
+  el.innerHTML = t("sim.try4.fam", "Click any dot, or <a href=\"?grade=2&rule=dc&family={i}\">open family {i}</a>, which lives {nkm} from {ns} but ranks {fs}, {fkm} away, first: the distance rule sends it to {dc}; deferred acceptance sends it to {da}.",
+    { i: TRY_FAMILY, nkm: distText(f.nearest.km), ns: f.nearest.school, fs: first.school, fkm: distText(first.km), dc: placedText(dc), da: placedText(da) });
+}
 function done() { busy = false; if (pending) { pending = false; run(); } }
 
 function initMap() {
@@ -245,7 +302,7 @@ function wire() {
   }
   $("#lines").addEventListener("change", e => { state.lines = e.target.checked; if (lastRes) renderMap(lastMarket, lastRes); });
   $("#reset").addEventListener("click", () => { for (const k of ["seats", "sxi", "seps", "sgam"]) { state[k] = 1; $("#" + k).value = 1; } state.aware = markets[state.grade].baseAware; $("#aware").value = state.aware; showSliders(); run(); });
-  window.addEventListener("langchange", () => { showSliders(); if (lastRes) { renderMetrics(lastMarket, lastRes); renderMap(lastMarket, lastRes); } });
+  window.addEventListener("langchange", () => { showSliders(); renderTry(); if (lastRes) { renderMetrics(lastMarket, lastRes); renderMap(lastMarket, lastRes); } });
   showSliders();
 }
 

@@ -44,6 +44,7 @@ header p{margin:0;color:#333;max-width:820px}
 #loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.7);border-radius:12px;font-size:14px;color:var(--mut);z-index:5}
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:#333}
 .legend span i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.legend .lg-h{font-weight:600}
 .cta{display:inline-block;margin-top:10px;font-size:15px;text-decoration:none;color:#fff;background:var(--da);border-radius:9px;padding:9px 14px}
 .cta.alt{background:#fff;color:var(--ink);border:1px solid #ccc}
 footer{max-width:1180px;margin:0 auto;padding:0 22px 60px;font-size:12px;color:var(--mut)}
@@ -74,7 +75,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 22px 60px;font-size:12px;color:v
 
     <section class=step data-step=nearest><div class=txt>
       <div class=k data-i18n="story.s1.k">Step 1</div>
-      <h2 data-i18n="story.s1.h">Most families want the nearest school. A quarter don't.</h2>
+      <h2 id=s1h data-i18n="story.s1.h">Most families want the nearest school. Not all of them do.</h2>
       <p data-i18n="story.s1.p1">Ask families to rank schools and most put the one next door first. That is why a distance rule looks nearly optimal. But more than a quarter rank a school that is not their nearest, and they are willing to travel for it — a median of 0.6 km further in the real data.</p>
       <p data-i18n="story.s1.p2">A distance rule cannot see this. It treats every extra metre as pure cost.</p>
     </div></section>
@@ -132,7 +133,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 22px 60px;font-size:12px;color:v
   <div class=graphic>
     <div style="position:relative;flex:1;display:flex"><div id=map style="flex:1"></div><div id=loading data-i18n="story.loading">Computing the scenarios…</div></div>
     <div id=readout></div>
-    <div class=legend><span><i style="background:#4a4a4a"></i><span data-i18n="story.legend.near">wants nearest school</span></span><span><i style="background:#e6791f"></i><span data-i18n="story.legend.away">wants another school</span></span><span><i style="background:#21918c"></i><span data-i18n="story.legend.first">placed in first choice</span></span><span><i style="background:#21918c;opacity:.4"></i><span data-i18n="story.legend.listed">another listed school</span></span><span><i style="background:#d9d9d9"></i><span data-i18n="story.legend.unlisted">unlisted school</span></span></div>
+    <div class=legend id=legend></div>
   </div>
 </div>
 

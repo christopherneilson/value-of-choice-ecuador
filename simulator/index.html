@@ -47,6 +47,8 @@ td.cur{font-weight:700}
 .slider input{grid-column:1/-1;width:100%}
 .legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px;color:#333}
 .legend span i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.legend .lg-h{font-weight:600}
+.mapcol{display:flex;flex-direction:column;gap:8px;min-width:0}
 .tiny{font-size:11px;color:var(--mut)}
 .btn{font:inherit;font-size:12px;padding:5px 9px;border:1px solid #ccc;background:#fafafa;border-radius:8px;cursor:pointer}
 label.chk{font-size:13px;display:flex;gap:6px;align-items:center}
@@ -65,7 +67,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 22px 60px;font-size:12px;color:v
 </header>
 
 <div class=layout>
-  <div id=map></div>
+  <div class=mapcol><div id=map></div><div class=legend id=legend></div></div>
   <aside>
     <div class=card>
       <h2 data-i18n="sim.grade">Grade</h2>
@@ -108,15 +110,6 @@ footer{max-width:1240px;margin:0 auto;padding:0 22px 60px;font-size:12px;color:v
       <form id=famform class=tiny style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><label for=famno data-i18n="fam.number">Family number</label><input type=number id=famno min=1 step=1 style="width:70px;font:inherit;font-size:12px;padding:3px 5px;border:1px solid #ccc;border-radius:6px"><button class=btn type=submit data-i18n="fam.go">Go</button></form>
       <div id=family aria-live=polite></div>
     </div>
-    <div class=card>
-      <h2 data-i18n="sim.legend">Legend</h2>
-      <div class=legend>
-        <span><i style="background:#333"></i><span data-i18n="sim.legend.first">family placed in its first choice</span></span>
-        <span><i style="background:#999"></i><span data-i18n="sim.legend.listed">placed in another listed school</span></span>
-        <span><i style="background:#ddd;border:1px solid #bbb"></i><span data-i18n="sim.legend.unlisted">placed in an unlisted school</span></span>
-        <span><i style="background:#fff;border:2px solid #444"></i><span data-i18n="sim.legend.school">school (size = seats, colour = desirability band)</span></span>
-      </div>
-    </div>
   </aside>
 </div>
 
@@ -124,7 +117,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 22px 60px;font-size:12px;color:v
   <div class=card><h2 data-i18n="sim.try1.h">Try: switch the rule</h2><p data-i18n="sim.try1.p">Go from the <a href="?grade=2&rule=dc">distance rule</a> to <a href="?grade=2&rule=da">deferred acceptance</a>. The share of families placed in a school they asked for jumps; the share placed in their first choice jumps more. Then switch to the <a href="?grade=2&rule=sic">benchmark</a> and notice how little changes — that gap is the value of the <em>algorithm</em>, and it is small.</p></div>
   <div class=card><h2 data-i18n="sim.try2.h">Try: tighten the seats</h2><p data-i18n="sim.try2.p">Drag seats below ×1 — or jump to <a href="?grade=2&rule=da&seats=0.6">seats ×0.6</a>. As congestion rises, the first-choice share under deferred acceptance falls and the gain over the distance rule shrinks. This is why <a href="?grade=4&rule=da">Primary 1</a>, the most congested grade, gains least in the paper.</p></div>
   <div class=card><h2 data-i18n="sim.try3.h">Try: make families alike</h2><p data-i18n="sim.try3.p">Turn idiosyncratic taste σ<sub>ε</sub> down to <a href="?grade=2&rule=da&seps=0.2">×0.2</a>: most families now want their nearest school, the distance rule nearly matches deferred acceptance, and the gain from choice shrinks from about 0.5 to 0.1 km per family. Turn it up to <a href="?grade=2&rule=da&seps=3">×3</a> and the gain triples. Now try σ<sub>ξ</sub> instead — making every school <a href="?grade=2&rule=dc&sxi=0">equally desirable</a> changes almost nothing, because families compare only a few nearby schools. The value of choice lives in what each family wants, not in a ranking of schools a planner could observe — the paper's imagery result, in one slider.</p></div>
-  <div class=card><h2 data-i18n="sim.try4.h">Try: follow one family</h2><p data-i18n="sim.try4.p">Click any dot, or <a href="?grade=2&rule=dc&family=16">open family 16</a>, which lives 170 m from a school but wants one 590 m away: the distance rule sends it to its fourth choice, deferred acceptance to its first. Each family's card shows its list, the school next door, and where each rule sends it — with the shortfall from its first choice in km-equivalent. Then <a href="?grade=2&rule=da&aware=0">make families know only their nearest school</a> and watch nearly everyone ask for it, or <a href="?grade=2&rule=da&aware=all">let every family know every school</a> and watch the value of choice grow as lists reach further.</p></div>
+  <div class=card><h2 data-i18n="sim.try4.h">Try: follow one family</h2><p><span id=tryfam data-i18n="sim.try4.fam0">Click any dot, or <a href="?grade=2&rule=dc&family=16">open family 16</a>.</span> <span data-i18n="sim.try4.p">Each family's card shows its list, the school next door, and where each rule sends it — with the shortfall from its first choice in km-equivalent. Then <a href="?grade=2&rule=da&aware=0">make families know only their nearest school</a> and watch nearly everyone ask for it, or <a href="?grade=2&rule=da&aware=all">let every family know every school</a> and watch the value of choice grow as lists reach further.</span></p></div>
 </div>
 
 <footer data-i18n="sim.footer">Families are synthetic: drawn from the paper's estimated demand model over the real schools, with homes sampled from a coarse density grid — no real applicant appears. School desirability is shown as a quintile band only.

@@ -2,10 +2,12 @@
 import { buildMarket } from "../engine/engine.js";
 import { runJobs } from "../shared/simjobs.js";
 import { t, nf, init as i18nInit, mountToggle, getLang } from "../shared/i18n.js";
+import { RULE, UNPLACED, SCHOOL_STROKE, bandFill, bandScale } from "../shared/palette.js";
 
 const $ = s => document.querySelector(s);
-const C = { dc: "#7b3294", da: "#21918c", sic: "#5ec962", near: "#4a4a4a", away: "#e6791f", grey: "#d9d9d9" };
-const BANDS = ["#440154", "#3b528b", "#21918c", "#5ec962", "#fde725"];
+const C = { dc: RULE.dc, da: RULE.da, sic: RULE.sic, near: "#4a4a4a", away: "#e6791f", grey: "#d9d9d9" };
+const RULE_EN = { dc: "Distance rule", da: "Deferred acceptance", sic: "Benchmark" };
+const ruleName = r => t(`rule.${r}`, RULE_EN[r]);
 const fmt = (x, d = 0) => nf(x, d);
 
 let map, schoolLayer, homeLayer, lineLayer, activeStep = "hero";
@@ -24,7 +26,6 @@ async function load() {
   S.res = out.base; S.congested = out.congested; S.alike = out.alike; S.diverse = out.diverse;
   S.sweep = KS.map(k => ({ k, r: out["sweep" + k] }));
   S.ready = true;
-  window.VOC = { story: true };
 }
 
 function initMap() {
@@ -42,16 +43,17 @@ function drawSchools(caps) {
   const m = S.m, byId = new Map(S.schools.schools.map(s => [s.id, s]));
   for (let j = 0; j < m.J; j++) {
     const band = byId.get(m.ids[j]).grades["2"].xi_band;
-    L.circleMarker([m.sLat[j], m.sLon[j]], { radius: 3.5 + Math.sqrt(caps[j]) * 0.9, color: "#222", weight: 1.2, fillColor: BANDS[band - 1], fillOpacity: 0.85, interactive: false }).addTo(schoolLayer);
+    L.circleMarker([m.sLat[j], m.sLon[j]], { radius: 3.5 + Math.sqrt(caps[j]) * 0.9, color: SCHOOL_STROKE, weight: 1.2, fillColor: bandFill(band), fillOpacity: 0.95, interactive: false }).addTo(schoolLayer);
   }
 }
 
 function drawHomes(colorOf, assign) {
   homeLayer.clearLayers(); lineLayer.clearLayers();
-  const m = S.m;
+  const m = S.m, used = new Map();
   for (let i = 0; i < m.n; i++) {
     const c = colorOf(i);
     if (!c) continue;
+    used.set(c, (used.get(c) ?? 0) + 1);
     L.circleMarker([m.aLat[i], m.aLon[i]], { radius: c.r ?? 2.6, color: c.fill, weight: 1, fillColor: c.fill, fillOpacity: c.op ?? 0.85, opacity: c.op ?? 0.85, interactive: false }).addTo(homeLayer);
   }
   if (assign) {
@@ -62,28 +64,53 @@ function drawHomes(colorOf, assign) {
       L.polyline([[m.aLat[i], m.aLon[i]], [m.sLat[p], m.sLon[p]]], { color: c ? c.fill : "#999", weight: 1, opacity: 0.3, interactive: false }).addTo(lineLayer);
     }
   }
+  renderLegend(colorOf, used);
 }
 
-function outcomeColor(rule, res) {
+// Each colouring carries its own key (`title`, `key`), so the legend under the map always describes the
+// step on screen: its rule by name, only the kinds of family it draws, and the school scale.
+function renderLegend(colorOf, used) {
+  const sw = s => `<i style="background:${s.fill};opacity:${s.op ?? 0.85}"></i>`;
+  $("#legend").innerHTML = (colorOf.title ? `<span class=lg-h>${colorOf.title}</span>` : "") +
+    (colorOf.key || []).filter(s => used.get(s)).map(s => `<span>${sw(s)}${s.label}</span>`).join("") +
+    `<span>${bandScale(t)}</span>`;
+}
+
+function outcomeColor(rule, res, title = ruleName(rule)) {
   const m = S.m, a = res.last[rule], col = C[rule];
-  return i => {
+  const st = { first: { fill: col, r: 3, label: t("story.legend.first", "placed in first choice") },
+               listed: { fill: col, op: 0.4, label: t("story.legend.listed", "another listed school") },
+               unlisted: { fill: C.grey, op: 0.9, label: t("story.legend.unlisted", "unlisted school") },
+               unplaced: { fill: UNPLACED, label: t("story.legend.unplaced", "not placed") } };
+  const f = i => {
     const p = a[i];
-    if (p < 0) return { fill: "#e41a1c" };
-    if (m.rol[i][0] === p) return { fill: col, r: 3 };
-    if (m.rol[i].includes(p)) return { fill: col, op: 0.4 };
-    return { fill: C.grey, op: 0.9 };
+    if (p < 0) return st.unplaced;
+    if (m.rol[i][0] === p) return st.first;
+    return m.rol[i].includes(p) ? st.listed : st.unlisted;
   };
+  f.title = title; f.key = [st.first, st.listed, st.unlisted, st.unplaced];
+  return f;
 }
 
 function nearestFirstColor() {
   const m = S.m, J = m.J;
-  return i => {
+  const st = { near: { fill: C.near, op: 0.55, r: 2.4, label: t("story.legend.near", "wants nearest school") },
+               away: { fill: C.away, r: 3.2, label: t("story.legend.away", "wants another school") } };
+  const f = i => {
     let jn = 0; for (let j = 1; j < J; j++) if (m.d[i * J + j] < m.d[i * J + jn]) jn = j;
-    return m.rol[i][0] === jn ? { fill: C.near, op: 0.55, r: 2.4 } : { fill: C.away, r: 3.2 };
+    return m.rol[i][0] === jn ? st.near : st.away;
   };
+  f.title = t("story.legend.families", "Families"); f.key = [st.near, st.away];
+  return f;
 }
 
 function readout(html) { $("#readout").innerHTML = html; }
+// Step 1's heading carries the same number as its readout, from the same run, so the two cannot disagree.
+const notNearestPct = () => fmt(100 * (1 - S.res.nearestFirst));
+function setHeadings() {
+  const h = $("#s1h");
+  if (h && S.res) h.textContent = t("story.s1.hn", "Most families want the nearest school. On this map, {p}% don't.", { p: notNearestPct() });
+}
 const src1 = () => `<span class=src>${t("src.engine", "engine, synthetic")}</span>`;
 const src2 = (all) => `<span class=src>${all ? t("src.paper.all", "paper, real data, all grades") : t("src.paper", "paper, real data")}</span>`;
 const big = (txt, col) => `<div class=big${col ? ` style="color:${col}"` : ""}>${txt}</div>`;
@@ -111,7 +138,7 @@ const STEPS = {
   nearest() {
     drawHomes(nearestFirstColor());
     const r = S.res;
-    readout(big(t("story.r.nearest.h", "{p}% want a school that is not their nearest", { p: fmt(100 * (1 - r.nearestFirst)) }), C.away) +
+    readout(big(t("story.r.nearest.h", "{p}% want a school that is not their nearest", { p: notNearestPct() }), C.away) +
       sub(t("story.r.nearest.s", "{near}% rank their nearest school first; the rest accept a median {extra} km more travel for their first choice {src1}<br>Paper: across grades more than a quarter of families choose a school more than 100 metres farther than their nearest, and pay a median 0.6 km for it {src2}. The 65% nearest-first figure for this grade is the authors' calculation from the application data, not a number the paper reports.",
         { near: fmt(100 * r.nearestFirst), extra: fmt(r.medianExtraKm, 2), src1: src1(), src2: src2() })));
   },
@@ -137,7 +164,7 @@ const STEPS = {
         { rec: fmt(S.res.recoveredShare, 1), src1: src1(), src2: src2() })));
   },
   congestion() {
-    drawHomes(outcomeColor("da", S.congested), S.congested.last.da);
+    drawHomes(outcomeColor("da", S.congested, t("story.legend.congested", "Deferred acceptance, seats ×0.6")), S.congested.last.da);
     drawSchools(Int32Array.from(S.m.caps, c => Math.round(c * 0.6)));
     const d = S.congested.rules.da;
     readout(big(t("story.r.congestion.h", "seats ×0.6: {p}% first choice, {rec}% of the gap closed", { p: fmt(d.first), rec: fmt(S.congested.recoveredShare) }), C.da) + chartSweep() +
@@ -152,7 +179,7 @@ const STEPS = {
         { src2: src2() })));
   },
   planner() {
-    drawHomes(outcomeColor("da", S.alike), S.alike.last.da);
+    drawHomes(outcomeColor("da", S.alike, t("story.legend.alike", "Deferred acceptance, families alike")), S.alike.last.da);
     const a = S.alike, dv = S.diverse, r = S.res;
     readout(big(t("story.r.planner.h", "What choice is worth depends on how much families differ")) +
       sub(t("story.r.planner.s", "Gain from acting on preferences, km-equivalent per family — families alike (σ<sub>ε</sub>×0.2): <b>{a}</b> · as estimated: <b>{b}</b> · very diverse (×3): <b>{c}</b>. Making every <em>school</em> identical instead changes almost nothing {src1}<br>Paper: even with ten imagery-derived attributes and learned image features, most of what makes a school desirable to a given family stays unexplained {src2}",
@@ -178,6 +205,6 @@ function wireScroll() {
 
 i18nInit(); mountToggle("#langtoggle");
 if (getLang() === "es") document.title = "Por qué importa elegir — El valor de elegir";
-window.addEventListener("langchange", e => { document.title = e.detail.lang === "es" ? "Por qué importa elegir — El valor de elegir" : "Why choice matters — The Value of Choice"; if (S.ready) STEPS[activeStep](); });
+window.addEventListener("langchange", e => { document.title = e.detail.lang === "es" ? "Por qué importa elegir — El valor de elegir" : "Why choice matters — The Value of Choice"; if (S.ready) { setHeadings(); STEPS[activeStep](); } });
 $("#readout").innerHTML = `<div class=sub>${t("story.loading", "Computing the scenarios…")}</div>`;
-load().then(() => { initMap(); wireScroll(); STEPS.hero(); $("#loading").hidden = true; }).catch(err => { $("#readout").textContent = t("load.fail", "Could not load data") + ": " + err; console.error(err); });
+load().then(() => { initMap(); setHeadings(); wireScroll(); STEPS.hero(); $("#loading").hidden = true; window.VOC = { story: true }; }).catch(err => { $("#readout").textContent = t("load.fail", "Could not load data") + ": " + err; console.error(err); });

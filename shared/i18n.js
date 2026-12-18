@@ -2,7 +2,9 @@
 //   static text : <el data-i18n="key">English</el>  → applyStatic() swaps innerHTML per language
 //   dynamic text: t("key", "English {x}", {x})       → Spanish override if present, else the English
 //   numbers     : nf(x, digits)                       → locale formatting (es: comma decimals)
-// Language: ?lang=es|en, else localStorage "voc.lang", else the browser's; mountToggle() adds EN/ES.
+// Language: ?lang=es|en (and remembered), else localStorage "voc.lang", else the browser's; mountToggle()
+// adds EN/ES. Links are never rewritten: the choice travels in storage, so switching back to English
+// holds on the next page instead of being overruled by a ?lang=es stamped into every link.
 // Spanish drafted 2026-09-04 (needs a native review before becoming the default); Ecuadorian grade
 // names: Inicial 1 (3 años), Inicial 2 (4 años), Primero de básica; "cupos" for seats.
 
@@ -34,11 +36,10 @@ const ES = {
   "sim.lines": "mostrar una muestra de enlaces hogar→escuela",
   "sim.play.note": "Las perillas multiplican las estimaciones del artículo (×1 = Tabla 9). Las utilidades se recomponen a partir de los gustos sorteados de cada familia, así que son las mismas familias las que se reasignan con gustos nuevos. El conocimiento fija cuántas de sus escuelas más cercanas compara cada familia antes de armar su lista (la encuesta sugiere que solo unas pocas); en el extremo derecho toda familia conoce todas las escuelas.",
   "sim.family": "Sigue a una familia",
-  "sim.legend": "Leyenda",
   "sim.legend.first": "familia asignada a su primera opción",
   "sim.legend.listed": "asignada a otra escuela de su lista",
   "sim.legend.unlisted": "asignada a una escuela fuera de su lista",
-  "sim.legend.school": "escuela (tamaño = cupos, color = banda de deseabilidad)",
+  "sim.legend.unplaced": "sin asignar", "sim.legend.links": "casa → escuela asignada, una muestra",
   "sim.try1.h": "Prueba: cambia la regla",
   "sim.try1.p": "Pasa de la <a href=\"?grade=2&rule=dc\">regla de distancia</a> a la <a href=\"?grade=2&rule=da\">aceptación diferida</a>. La proporción de familias asignadas a una escuela que pidieron sube; la proporción asignada a su primera opción sube más. Luego pasa a la <a href=\"?grade=2&rule=sic\">referencia</a> y nota lo poco que cambia: esa brecha es el valor del <em>algoritmo</em>, y es pequeña.",
   "sim.try2.h": "Prueba: reduce los cupos",
@@ -46,7 +47,10 @@ const ES = {
   "sim.try3.h": "Prueba: haz que las familias se parezcan",
   "sim.try3.p": "Baja el gusto idiosincrático σ<sub>ε</sub> a <a href=\"?grade=2&rule=da&seps=0.2\">×0,2</a>: ahora la mayoría quiere su escuela más cercana, la regla de distancia casi iguala a la aceptación diferida y la ganancia de elegir cae de cerca de 0,5 a 0,1 km por familia. Súbelo a <a href=\"?grade=2&rule=da&seps=3\">×3</a> y la ganancia se triplica. Prueba ahora con σ<sub>ξ</sub>: hacer que todas las escuelas sean <a href=\"?grade=2&rule=dc&sxi=0\">igual de deseables</a> casi no cambia nada, porque las familias solo comparan unas pocas escuelas cercanas. El valor de elegir está en lo que cada familia quiere, no en un ranking de escuelas que un planificador pudiera observar: el resultado del artículo con imágenes, en una sola perilla.",
   "sim.try4.h": "Prueba: sigue a una familia",
-  "sim.try4.p": "Haz clic en cualquier punto, o <a href=\"?grade=2&rule=dc&family=16\">abre la familia 16</a>, que vive a 170 m de una escuela pero quiere una a 590 m: la regla de distancia la manda a su cuarta opción; la aceptación diferida, a la primera. La ficha de cada familia muestra su lista, la escuela de al lado y adónde la envía cada regla, con la pérdida respecto de su primera opción en km equivalentes. Luego <a href=\"?grade=2&rule=da&aware=0\">haz que las familias conozcan solo sus escuelas más cercanas</a> y observa cómo casi todas la piden, o <a href=\"?grade=2&rule=da&aware=all\">deja que cada familia conozca todas las escuelas</a> y observa cómo crece el valor de elegir a medida que las listas llegan más lejos.",
+  "sim.try4.fam0": "Haz clic en cualquier punto, o <a href=\"?grade=2&rule=dc&family=16\">abre la familia 16</a>.",
+  "sim.try4.fam": "Haz clic en cualquier punto, o <a href=\"?grade=2&rule=dc&family={i}\">abre la familia {i}</a>, que vive a {nkm} de {ns} pero pone primero a {fs}, a {fkm}: la regla de distancia la manda a {dc}; la aceptación diferida, a {da}.",
+  "sim.try4.rank": "su {o} opción", "sim.try4.unl": "una escuela que no listó", "sim.try4.none": "ninguna escuela",
+  "sim.try4.p": "La ficha de cada familia muestra su lista, la escuela de al lado y adónde la envía cada regla, con la pérdida respecto de su primera opción en km equivalentes. Luego <a href=\"?grade=2&rule=da&aware=0\">haz que las familias conozcan solo sus escuelas más cercanas</a> y observa cómo casi todas la piden, o <a href=\"?grade=2&rule=da&aware=all\">deja que cada familia conozca todas las escuelas</a> y observa cómo crece el valor de elegir a medida que las listas llegan más lejos.",
   "sim.footer": "Las familias son sintéticas: generadas con el modelo de demanda estimado en el artículo sobre las escuelas reales, con hogares muestreados de una grilla de densidad gruesa; ninguna familia real aparece. La deseabilidad de cada escuela se muestra solo como banda de quintil. Las reglas siguen el diseño implementado: la aceptación diferida corre sobre la lista declarada con las demás escuelas añadidas en orden de distancia (prioridades: hermano, declarada, añadida; un sorteo por par familia–escuela); la regla de distancia asigna en orden de distancia con un sorteo por familia; la referencia aplica ciclos de mejora estable a la aceptación diferida (artículo, Proposición 2). Mapa base © colaboradores de <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>.",
   // dynamic
   "sim.headline": "{n}% en su primera opción",
@@ -82,7 +86,7 @@ const ES = {
   "story.s0.k": "El contexto", "story.s0.h": "Una ciudad, un nivel de ingreso, una pregunta",
   "story.s0.p1": "En 2021 Manta reemplazó una regla centralizada de asignación por otra. Antes, un algoritmo coordinado enviaba a cada niño a la escuela pública más cercana con cupo. Después, el mismo tipo de algoritmo —la aceptación diferida— asignó a los niños según las listas ordenadas que presentaron sus familias.",
   "story.s0.p2": "La coordinación no cambió. La digitalización no cambió. Lo que cambió fue el <em>objetivo</em>: proximidad o preferencias. Eso convierte a Manta en un lugar raro para preguntar cuánto vale, por sí solo, actuar sobre las preferencias de las familias.",
-  "story.s1.k": "Paso 1", "story.s1.h": "La mayoría de las familias quiere la escuela más cercana. Una cuarta parte, no.",
+  "story.s1.k": "Paso 1", "story.s1.h": "La mayoría de las familias quiere la escuela más cercana. No todas.", "story.s1.hn": "La mayoría de las familias quiere la escuela más cercana. En este mapa, el {p}% no.",
   "story.s1.p1": "Pide a las familias que ordenen escuelas y la mayoría pondrá primero la de al lado. Por eso una regla de distancia parece casi óptima. Pero más de una cuarta parte pone primero una escuela que no es la más cercana, y está dispuesta a viajar por ella: una mediana de 0,6 km más en los datos reales.",
   "story.s1.p2": "Una regla de distancia no puede ver esto. Trata cada metro adicional como puro costo.",
   "story.s2.k": "Paso 2", "story.s2.h": "Qué hace la regla de distancia con eso",
@@ -107,14 +111,14 @@ const ES = {
   "story.s8.p1": "El simulador te permite cambiar de regla, reducir los cupos y cambiar cómo se distribuyen los gustos de las familias, sobre la misma población sintética, con los números de datos reales del artículo al lado.",
   "story.cta.sim": "Abrir el simulador →", "story.cta.pdf": "Leer el artículo (PDF)",
   "story.legend.near": "quiere la escuela más cercana", "story.legend.away": "quiere otra escuela",
-  "story.legend.first": "asignada a su primera opción", "story.legend.listed": "otra escuela de su lista", "story.legend.unlisted": "escuela fuera de su lista",
+  "story.legend.first": "asignada a su primera opción", "story.legend.listed": "otra escuela de su lista", "story.legend.unlisted": "escuela fuera de su lista", "story.legend.unplaced": "sin asignar", "story.legend.families": "Familias", "story.legend.congested": "Aceptación diferida, cupos ×0,6", "story.legend.alike": "Aceptación diferida, familias parecidas",
   "story.footer": "Las familias son sintéticas (generadas con el modelo de demanda estimado en el artículo sobre las escuelas reales; hogares de una grilla de densidad gruesa; ninguna familia real aparece). La deseabilidad de cada escuela se muestra solo como banda de quintil. Los números de datos reales provienen del artículo <em>The Value of Choice in Centralized School Assignment</em> (Elacqua, Jacas, Krussig, Méndez y Neilson, 2026). Mapa base © colaboradores de <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>.",
   "story.loading": "Calculando los escenarios…",
   // dynamic readouts
   "story.r.hero.h": "55 escuelas · 1.098 familias",
   "story.r.hero.s": "Inicial 1, el nivel de ingreso. Escuelas según cupos y coloreadas por banda de deseabilidad; las familias son sintéticas, generadas con el modelo estimado en el artículo.",
   "story.r.nearest.h": "{p}% quiere una escuela que no es la más cercana",
-  "story.r.nearest.s": "El {near}% pone primero a su escuela más cercana; las demás aceptan una mediana de {extra} km más de viaje por su primera opción {src1}<br>Artículo: en todos los niveles, más de una cuarta parte de las familias elige una escuela distinta de la más cercana y paga una mediana de 0,6 km por ello {src2}. El 65% que pone primero a la más cercana en este nivel es un cálculo de los autores a partir de los datos de postulación, no una cifra del artículo.",
+  "story.r.nearest.s": "El {near}% pone primero a su escuela más cercana; las demás aceptan una mediana de {extra} km más de viaje por su primera opción {src1}<br>Artículo: en todos los niveles, más de una cuarta parte de las familias elige una escuela que queda a más de 100 metros más lejos que su escuela más cercana, y paga una mediana de 0,6 km por ello {src2}. El 65% que pone primero a la más cercana en este nivel es un cálculo de los autores a partir de los datos de postulación, no una cifra del artículo.",
   "story.r.distance.h": "{p}% obtiene su primera opción",
   "story.r.distance.s": "{listed}% queda en alguna escuela de su lista; {km} km promedio a la escuela {src1}<br>Artículo: bajo la regla de distancia el 42% de los postulantes obtuvo su primera opción y el 50% alguna escuela de su lista {src2}",
   "story.r.da.h": "{p}% obtiene su primera opción",
@@ -248,10 +252,24 @@ const ES = {
   "ap.h1": "Postula a una escuela en Manta",
   "ap.lede": "Pon tu casa en el mapa, mira las escuelas a su alrededor y entrega una lista ordenada. Luego te asignan junto a las familias sintéticas, compitiendo por los mismos cupos reales. Dos reglas corren sobre tu postulación: la regla de distancia que Manta usaba antes de la reforma y la aceptación diferida que adoptó. El argumento entero del artículo, desde donde estás parado.",
   "ap.s1": "¿Dónde vives?",
-  "ap.s1.none": "Todavía no hay casa. Haz clic en cualquier punto del mapa, o toma una típica.",
+  "ap.s1.none": "Todavía no hay casa. Haz clic en un cuadrado sombreado del mapa, elige una escuela cerca de la cual vivir o toma una casa típica.",
   "ap.s1.random": "Ponme en un lugar típico", "ap.s1.clear": "Empezar de nuevo",
-  "ap.s1.note": "Las casas típicas se generan dentro de la grilla de densidad publicada de hogares de postulantes, así que tus vecinos están donde las familias viven de verdad. Tu postulación nunca sale del navegador: nada de lo que escribes aquí se guarda ni se envía. La página sí recuerda tu elección de idioma, y los mosaicos del mapa se piden a OpenStreetMap.",
+  "ap.s1.note": "Tu casa solo puede ir donde viven familias postulantes, en la grilla de densidad publicada de sus hogares, y las casas típicas se toman de esa misma grilla. Tu postulación nunca sale del navegador: nada de lo que escribes aquí se guarda ni se envía. La página sí recuerda tu elección de idioma, y los mosaicos del mapa se piden a OpenStreetMap.",
   "ap.s1.set": "Tu casa está puesta. La escuela más cercana que ofrece {grade} es <b>{s}</b>, a {km} km.",
+  "ap.s1.moving": "Haz clic en el mapa donde debe quedar tu nueva casa: uno de los cuadrados sombreados, donde viven familias postulantes. Esc cancela.", "ap.s1.move": "Mover mi casa",
+  "ap.s1.move.cancel": "Cancelar el cambio", "ap.s1.locked": "Hacer clic en el mapa deja tu casa donde está. Para moverla, usa «Mover mi casa».",
+  "ap.s1.snapped": "Ninguna familia postulante vive justo ahí, así que tu casa quedó en el lugar más cercano donde sí viven, a {km} km.", "ap.s1.near": "O vive cerca de una escuela",
+  "ap.s1.near.pick": "elige una escuela", "ap.s1.near.go": "Vivir ahí",
+  "ap.s1.near.note": "Tu casa quedó en el cuadrado más cercano a {s} donde viven familias postulantes, a {km} km de ella.", "ap.s1.nudge": "Muévela {m} m",
+  "ap.s1.nudge.btn": "Mover mi casa {m} m {d}", "ap.dir.n": "al norte",
+  "ap.dir.s": "al sur", "ap.dir.e": "al este",
+  "ap.dir.w": "al oeste", "ap.s1.nudged": "Tu casa se movió {m} m {d}.",
+  "ap.s1.nudge.none": "No viven familias postulantes más {d}, así que tu casa se quedó donde estaba.", "ap.s1.nudged.gap": "No viven familias postulantes {m} m {d}, así que tu casa pasó al siguiente cuadrado donde sí viven, a {km} km.", "ap.tip.live": "haz clic para vivir cerca de aquí",
+  "ap.stale": "Tu postulación cambió desde este resultado. Entrégala de nuevo para ver el nuevo.", "ap.n.aware.truth": "Tu lista volvió a tu orden real, así que el cambio se debe solo a cuánto conocen las familias.",
+  "ap.th.band": "banda", "ap.legend.listed": "una escuela de tu lista",
+  "ap.legend.dc": "línea a la oferta de la regla de distancia", "ap.legend.da": "línea a la oferta de la aceptación diferida",
+  "leg.band.of": "banda de deseabilidad {b} de 5", "leg.band.short": "{b} de 5",
+  "leg.band.school": "escuela (tamaño = cupos), banda de deseabilidad", "leg.band.aria": "Las escuelas tienen un tamaño según sus cupos y un tono según su banda de deseabilidad, de la banda 1, la más clara y menos deseable, a la banda 5, la más oscura y más deseable.",
   "ap.s2": "¿Qué grado?",
   "ap.gradeinfo": "{n} familias · {J} escuelas · {seats} cupos, {ratio} por familia. Mientras más apretado el mercado, más importa la regla.",
   "ap.s3": "Escribe tu lista",
@@ -270,6 +288,7 @@ const ES = {
   "ap.ord.0": "primera", "ap.ord.1": "segunda", "ap.ord.2": "tercera", "ap.ord.3": "cuarta",
   "ap.ord.4": "quinta", "ap.ord.5": "sexta", "ap.ord.6": "séptima", "ap.ord.7": "octava",
   "ap.unassigned": "ninguna escuela", "ap.unlisted": "una escuela que no listaste", "ap.choice": "tu {o} opción",
+  "ap.v.lied": "<b>Entregaste una lista que no es tu orden real.</b> Las dos ofertas se evalúan contra lo que de verdad quieres: la regla de distancia te ofreció {dc}; la aceptación diferida, {da}. La aceptación diferida sigue la lista que recibe, así que en esta configuración ninguna lista le gana a la verdad; los {n} sorteos de abajo muestran lo que te costó esa lista.",
   "ap.v.nearest": "Tu primera opción es la escuela de al lado, así que las dos reglas tienen poco en qué diferir. <b>Pon arriba una escuela que de verdad prefieras</b> y entrega otra vez.",
   "ap.v.dawins": "<b class=good>La regla de distancia nunca leyó tu lista.</b> Solo sabe dónde vives, así que te ofreció {dc}. La aceptación diferida leyó esa misma lista y te ofreció {da}. Esa diferencia, en todo un mercado, es lo que mide el artículo.",
   "ap.v.same": "Las dos reglas llegaron al mismo lugar esta vez. Pasa cuando la escuela que más quieres es también la más cercana con cupo libre. Sube una escuela en tu lista, o prueba un grado más congestionado.",
@@ -285,7 +304,7 @@ const ES = {
   "ap.n.swap.need": "Lista al menos dos escuelas primero.", "ap.n.toy": "mercado de juguete", "ap.n.sim": "simulador",
   "ap.n.aware": "Ahora cada familia compara todas las escuelas del mercado en vez de las pocas más cercanas, así que las deseables reciben más postulaciones. Tu probabilidad de primera opción pasó del {a}% al {b}%. El conocimiento es una palanca de política distinta de actuar sobre las preferencias que las familias ya tienen, y el {sim} te deja moverla de forma continua.",
   "ap.n.aware.off": "De vuelta a los conjuntos de consideración estimados: las familias comparan solo sus pocas escuelas más cercanas.",
-  "ap.legend": "Referencias", "ap.legend.home": "tu casa", "ap.legend.school": "escuela (tamaño = cupos, color = banda de deseabilidad)",
+  "ap.legend": "Referencias", "ap.legend.home": "tu casa",
   "ap.tip.listed": "en tu lista", "ap.tip.add": "haz clic para agregarla a tu lista",
   "ap.footer": "Las familias contra las que compites son sintéticas: generadas con el modelo de demanda estimado en el artículo sobre las escuelas, cupos y cantones reales de Manta, con hogares tomados de una grilla de densidad gruesa. La deseabilidad de cada escuela se muestra solo como banda de quintil, y aquí no se publican nombres de escuelas. Tu propio orden es un orden, no una escala, así que esta página informa cuál de tus opciones te tocó y nunca una cifra de bienestar en kilómetros. La aceptación diferida corre tal como se implementó: tu lista primero, luego las demás escuelas agregadas por distancia, con la prioridad de hermano por encima de las escuelas listadas y estas por encima de las agregadas, y un número de sorteo por postulante y escuela. La regla de distancia asigna por orden de distancia con un número de sorteo por postulante. Mapa base © colaboradores de <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>.",
   // ---------------------------------------------------------------- survey
@@ -336,22 +355,22 @@ const ES = {
   "cal.lede": "El simulador y el relato corren sobre una Manta sintética: las escuelas, cantones y cupos reales, y familias generadas con el modelo de demanda estimado en el artículo, porque los hogares y las postulaciones de las familias reales son confidenciales. Esta página pone cada cifra que produce esa población junto a la del artículo, leídas del archivo que escribe el generador. Las filas verdes coinciden; las rojas son las brechas conocidas, explicadas más abajo.",
   "cal.meta": "Configuración del generador: hogares tomados de una grilla de densidad de {cell} m ({cells} celdas, al menos {min} hogares cada una, que cubre el {cov}% de la muestra de estimación); {draws} sorteos, semilla {seed}; bienestar en kilómetros equivalentes.",
   "cal.pooled.h": "Acceso, los tres grados juntos: regla de distancia → asignación por preferencias",
-  "cal.th.syn": "sintético", "cal.th.paper": "artículo", "src.syn": "población sintética",
+  "cal.th.syn": "sintético", "cal.th.paper": "artículo", "cal.th.diff": "diferencia", "cal.gap": "brecha", "src.syn": "población sintética",
   "cal.m.listed": "Ubicados en una escuela que la familia listó, %", "cal.m.first": "Ubicados en la primera opción, %", "cal.m.km": "Distancia media recorrida, km",
-  "cal.pooled.note": "Las filas comparan el cambio de la regla de distancia a la asignación por preferencias; una fila es verde cuando el cambio sintético está a pocos puntos del que reporta el artículo.",
+  "cal.pooled.note": "Las filas comparan el cambio de la regla de distancia a la asignación por preferencias, y la diferencia es entre los dos cambios. Una sola regla colorea todas las filas de esta página: verde cuando el valor sintético está a 5 puntos o menos del artículo (0,05 km para las distancias), y rojo y marcado «brecha» en caso contrario.",
   "cal.grade.h": "Por grado",
   "cal.m.dalisted": "Por preferencias: ubicados en una escuela listada, %", "cal.m.dafirst": "Por preferencias: primera opción, %", "cal.m.dclisted": "Regla de distancia: ubicados en una escuela listada, %",
   "cal.m.rec": "Proporción del rango regla de distancia → referencia recuperada, %", "cal.m.gain": "Ganancia de bienestar sobre la regla de distancia, km equivalentes",
   "cal.m.near": "Ponen primero la escuela más cercana, %", "cal.m.nearkm": "Distancia a la escuela más cercana, km (p10 / mediana / p90)",
-  "cal.grade.note": "Los valores del artículo son las estimaciones publicadas para cada grado; un guion significa que el artículo no reporta una cifra directamente comparable. La proporción recuperada de Primero de básica se marca como brecha por construcción: ver abajo.",
+  "cal.grade.note": "Los valores del artículo son las estimaciones publicadas para cada grado; un guion significa que el artículo no reporta una cifra directamente comparable. La distancia a la escuela más cercana se compara en la mediana. La proporción recuperada de Primero de básica no es comparable en absoluto: ver abajo.",
   "cal.mech.h": "Los cuatro mecanismos en el mercado sintético (solo sintético)",
   "cal.rule.dc": "Regla de distancia", "cal.rule.da": "Aceptación diferida", "cal.rule.sic": "Referencia eficiente restringida (ciclos de mejora estables)", "cal.rule.ttc": "Ciclos de intercambio (TTC)",
   "cal.th.listed": "listada %", "cal.th.first": "primera opción %", "cal.th.km": "km medios", "cal.th.u": "utilidad, km eq.",
   "cal.mech.note": "Promedios sobre los sorteos. La referencia y los ciclos de intercambio coinciden salvo el ruido del sorteo, como exige la Proposición 2 del artículo.",
   "cal.read.h": "Cómo leer esto",
   "cal.read.p1": "Qué se calibró y qué no. Cada parámetro del modelo es la estimación publicada en el artículo; la deseabilidad de cada escuela es la banda en que la ponen las estimaciones; los hogares se generan dentro de una grilla de densidad de 300 m de los hogares de los postulantes, sin celdas de menos de cinco hogares. Una sola cosa se ajustó: cuántas escuelas cercanas compara una familia antes de escribir su lista, uno más un sorteo de Poisson con media 1,5, unas dos escuelas y media. Sorteando sobre las 55 escuelas, el modelo pondría primero la escuela más cercana solo para cerca del 40% de las familias frente al 65% observado, y ningún reescalamiento de los parámetros de gustos lo corrige sin romper las cifras de bienestar. Los conjuntos de consideración pequeños son, además, lo que la encuesta del artículo dice que las familias realmente conocen.",
-  "cal.read.p2": "Qué coincide. El relato de acceso: la proporción ubicada en una escuela listada y en la primera opción bajo cada regla, por grado y en conjunto, y la forma en que ambas caen a medida que el mercado se aprieta desde el nivel de ingreso hasta Primero de básica. Las distancias a la escuela más cercana y la proporción que la pone primero en los dos grados posteriores.",
-  "cal.read.p3": "Qué no coincide. Cuatro brechas, y los parámetros detrás de ellas son los del artículo. Tres son el precio de los conjuntos de consideración pequeños: las familias que eligen una escuela distinta de la más cercana no se desvían tanto como las reales, unos 0,27 km frente a 0,6, así que la ganancia de bienestar en kilómetros del nivel de ingreso es cerca del 72% de la del artículo; allí la proporción que pone primero la más cercana es 59% frente a 65%; y la regla de distancia ubica a más familias en una escuela que habían listado que en el artículo, 73% frente a 65%, que es la mayor discrepancia y favorece la base desde la que arranca toda la comparación. La cuarta va en sentido contrario: en el congestionado Primero de básica la ganancia sintética es mucho mayor que la casi nula del artículo, no menor, y la «proporción del rango recuperada» de ese grado no es comparable en absoluto, porque en el artículo ese cociente está casi indefinido allí, con un intervalo de confianza que va de −77% a +36%, mientras que en el mundo sintético, donde las preferencias son completas, está bien definido. El relato de la congestión vive en la proporción en primera opción, que sí coincide. Una brecha es de otra clase y no es cuestión de grado: el modelo no reproduce en absoluto el gradiente socioeconómico del artículo, y la <a href='../gains/'>página de quién gana</a> lo muestra junto al del artículo y explica por qué no puede.",
+  "cal.read.p2": "Qué coincide. El relato de acceso: la proporción ubicada en una escuela listada y en la primera opción con la aceptación diferida en todos los grados, y con la regla de distancia en los dos grados posteriores, que caen a medida que el mercado se aprieta desde el nivel de ingreso hasta Primero de básica; en conjunto, el aumento de la proporción en primera opción. La distancia a la escuela más cercana en los dos grados de inicial, y la proporción que la pone primero en los dos grados posteriores.",
+  "cal.read.p3": "Qué no coincide. Cuatro brechas, y los parámetros detrás de ellas son los del artículo. Tres son el precio de los conjuntos de consideración pequeños. Las familias que eligen una escuela distinta de la más cercana no se desvían tanto como las reales, unos 0,27 km frente a 0,6, así que la aceptación diferida añade 0,09 km de viaje en conjunto frente a 0,32 en el artículo, y la ganancia de bienestar en kilómetros es cerca del 70% de la del artículo en los dos grados de inicial. En el nivel de ingreso, la proporción que pone primero la más cercana es 59% frente a 65%. Y allí la regla de distancia ubica a más familias en una escuela que habían listado que en el artículo, 73% frente a 65%: es la mayor discrepancia entre las proporciones, favorece la base desde la que arranca toda la comparación y explica por qué, en conjunto, el aumento de la proporción ubicada en una escuela listada es de 22 puntos y no de 28. La cuarta va en sentido contrario y crece con la congestión. El mercado sintético recupera más del rango que el artículo a medida que se aprietan los cupos, 89% frente a 82% en Inicial 2, y en el congestionado Primero de básica la ganancia sintética es mucho mayor que la casi nula del artículo, no menor. La «proporción del rango recuperada» de ese grado no es comparable en absoluto, porque en el artículo ese cociente está casi indefinido allí, con un intervalo de confianza que va de −77% a +36%, mientras que en el mundo sintético, donde las preferencias son completas, está bien definido; además, sus hogares sintéticos quedan más cerca de su escuela más próxima que los reales, una mediana de 0,33 km frente a 0,42. El relato de la congestión vive en la proporción en primera opción, que sí coincide. Una brecha es de otra clase y no es cuestión de grado: el modelo no reproduce en absoluto el gradiente socioeconómico del artículo, y la <a href='../gains/'>página de quién gana</a> lo muestra junto al del artículo y explica por qué no puede.",
   "cal.read.p4": "Por qué importa. Nada en este sitio es evidencia sobre Manta más allá de lo que reporta el artículo; el mercado sintético es un instrumento para ver cómo las conclusiones del artículo dependen de sus ingredientes. Donde una perilla mueve una cifra aquí, las estimaciones del artículo dicen aproximadamente cuánto la movería allá.",
   "cal.cta.dl": "Descarga los datos y el cuaderno →", "cal.cta.sim": "Corre el simulador →",
   // ------------------------------------------------------------- downloads
@@ -401,7 +420,7 @@ const ES = {
   "land.badge": "Documento de trabajo · materiales en línea",
   "land.tagline": "Ganancias de bienestar por actuar sobre las preferencias de las familias en Ecuador",
   "land.keywords": "Palabras clave: diseño de mecanismos; asignación centralizada de estudiantes; elección escolar; Ecuador",
-  "land.abstract": "Estudiamos una reforma de 2021 en Manta, Ecuador, que reemplazó una regla centralizada de asignación por otra: una regla que minimizaba la distancia entre el hogar y la escuela dio paso a la aceptación diferida aplicada a las preferencias ordenadas que declaran las familias, que las propiedades de incentivos del mecanismo no les dan razón para tergiversar. Como un mismo algoritmo coordinado despejó el mercado antes y después, lo que cambió principalmente fue el objetivo, lo que aísla el valor de actuar sobre las preferencias manteniendo fija la coordinación: el contrafactual para los muchos sistemas que asignan por proximidad. Una regla de distancia parece casi óptima —la mayoría de las familias pone primero a su escuela más cercana—, pero más de una cuarta parte no lo hace. Actuar sobre sus preferencias eleva la proporción de postulantes asignados a una escuela de su lista del 50% al 78%, y a su primera opción del 42% al 70%, a un costo de 0,32 km de viaje adicional. Estimando las preferencias a partir de las listas presentadas, encontramos que la aceptación diferida cierra cerca del 99,6% de la distancia entre la regla de distancia y la referencia eficiente restringida en el nivel de ingreso, mientras que otros mecanismos que mejoran la eficiencia casi no añaden nada: allí, las ganancias provienen de elicitar las preferencias, no de la elección del algoritmo. Es una lección que hace eco del paso de la ciudad de Nueva York a la asignación coordinada, en un mercado que difícilmente podría ser más distinto. En uno de los dos niveles de inicial las ganancias son además progresivas, y disminuyen con la escolaridad promedio del barrio de la familia. <span class=\"tiny\">(Traducción no oficial; el artículo está en inglés.)</span>",
+  "land.abstract": "Estudiamos una reforma de 2021 en Manta, Ecuador, que reemplazó una regla centralizada que minimizaba la distancia entre el hogar y la escuela por la aceptación diferida aplicada a los órdenes de preferencia declarados por las familias. En los tres grados de ingreso, la nueva regla eleva la proporción de postulantes asignados a una escuela de su lista del 50% al 78%, y a su primera opción declarada del 42% al 70%, mientras que el trayecto promedio aumenta en 0,32 km. Como un único algoritmo, coordinado y en gran parte digital, vació el mercado antes y después, lo que cambió principalmente fue el objetivo, y eso aísla el valor de actuar sobre las preferencias. Las tasas de asignación no son bienestar: valorar el trayecto adicional requiere un modelo de preferencias, que estimamos a partir de las listas presentadas, y expresamos el bienestar en kilómetros de disposición a viajar. En Inicial 1, el grado menos congestionado, la aceptación diferida entrega 0,69 km por postulante, neto de los 0,33 km de trayecto adicional que induce, es decir, el 87,6% del rango hasta el máximo sin restricciones y el 99,6% del rango, más estrecho, que respeta las prioridades. Lo que se puede refutar es la magnitud: en el grupo de simulación del mercado, en lugar de la muestra de bienestar, la ganancia en el grado de ingreso es de 0,46 km con las preferencias estimadas, pero de 0,0005 km bajo una hipótesis nula de solo proximidad, con listas reconstruidas al largo observado de cada familia. Medimos dos insumos que suelen darse por sentados: un costo cóncavo en el tiempo de caminata predice órdenes fuera de muestra 485 puntos logarítmicos mejor que la especificación lineal en distancia en línea recta, casi universal, y obtenemos características de las escuelas, escasas en los datos administrativos, a partir de imágenes satelitales y a nivel de calle. La mayor parte de la dispersión en la deseabilidad de las escuelas queda sin explicar, y ese es el argumento para recoger las preferencias en lugar de aproximarlas. <span class=\"tiny\">(Traducción no oficial; el artículo está en inglés.)</span>",
   "land.paper": "Artículo",
   "land.pdf": "PDF", "land.bib": "BibTeX", "land.code": "Código y datos — a pedido",
   "land.data.note": "El paquete de replicación (código de cada estimación, simulación, tabla y figura) se depositará en la revista al momento de la aceptación y está disponible para editores y árbitros a pedido. Los microdatos de postulación son registros confidenciales del Ministerio de Educación y no pueden redistribuirse; los autores facilitarán las solicitudes al Ministerio.",
@@ -420,7 +439,63 @@ const ES = {
   "land.appendix.p": "Una mirada interactiva al conjunto de imágenes de escuelas: galerías por tipo de imagen con interpretación y un mapa de incrustaciones CLIP que puedes recolorear por atributo y explorar por vecino más cercano. Muestra cómo se usan las imágenes para medir características observables de las escuelas en el modelo de demanda, y qué no explican.",
   "land.updated": "Última actualización",
   "land.footer": "Las imágenes del apéndice tienen licencia abierta (Mapillary CC-BY-SA 4.0; Copernicus Sentinel-2) o son fotografías propias del proyecto con rostros difuminados; no se redistribuyen teselas propietarias de Street View ni satelitales. Consulta el apéndice para las notas completas de fuentes y licencias.",
-  "sim.tip.seats": "cupos", "sim.tip.placed": "asignados", "sim.tip.band": "banda de deseabilidad",
+  "sim.tip.seats": "cupos", "sim.tip.placed": "asignados",
+};
+
+// The English each landing-page translation was made from: a fingerprint (sha256 of the whitespace-
+// normalised source, first 16 hex digits). index.html is regenerated from the paper, so its English can
+// move under a translation; tools/check_i18n.mjs (run in CI) fails when a fingerprint no longer matches.
+// Redo the Spanish first, then run `node tools/check_i18n.mjs --update`. Not used at run time.
+const ES_FROM = {
+  "hero.cta": "8111a8b98b0293dd",
+  "land.abstract": "487150aa2e8d5658",
+  "land.appendices": "1bd591b21dc6c835",
+  "land.appendix.h": "ca8fc9062c109bed",
+  "land.appendix.p": "4dee883a0e1e5bb8",
+  "land.apply.h": "0d829be7dcd8881a",
+  "land.apply.p": "82863c810472f989",
+  "land.badge": "e6578a0255886685",
+  "land.cal.h": "eb42cf4a5c379c1f",
+  "land.cal.p": "7e426b0ca3bb1828",
+  "land.cite": "4c69c12e24692afe",
+  "land.code": "2b5390d5543e8c83",
+  "land.data.note": "912a7a7465c80997",
+  "land.footer": "b57b9420333a6e48",
+  "land.gains.h": "942a151b03d79db5",
+  "land.gains.p": "792a8fb70dcd8b4b",
+  "land.interactive": "39a4a7aeb66410ec",
+  "land.keywords": "28a9579e5882e031",
+  "land.kit.h": "95b611e21c62c364",
+  "land.kit.p": "ee0489d70727ea90",
+  "land.ladder.h": "a2a6c28d656c501e",
+  "land.ladder.p": "2a291a6a8cfa74d0",
+  "land.materials": "fd10a146e9625bfd",
+  "land.paper": "35045eff549e30b5",
+  "land.planner.h": "4c0b0f5690c47afc",
+  "land.planner.p": "f2ff3f8d737352f1",
+  "land.sim.h": "7a88c5826e6420f1",
+  "land.sim.p": "bc6bb87d24f31bee",
+  "land.story.h": "e7d203a942b6ec44",
+  "land.story.p": "7557bb8d15bf744e",
+  "land.survey.h": "a46689beda0b9c2d",
+  "land.survey.p": "af8d54c022a73c67",
+  "land.tagline": "c69fe28418ef60ff",
+  "land.toy.h": "babeca2158250e98",
+  "land.toy.p": "a2b1a9bf7d051aff",
+  "land.updated": "382ac5f308f76c24",
+  "rule.da": "b5ab6e519bdd1982",
+  "rule.dc": "ff6cae53eeef896a",
+  "tag.appendix": "c7d7d0ad74ae4288",
+  "tag.apply": "2cbf6555f21e4539",
+  "tag.calibration": "486e6dd6974fbf1f",
+  "tag.downloads": "e55e6f7025ba1a7d",
+  "tag.figure": "b4c389d7663ab6bb",
+  "tag.gains": "c3477213fe82235f",
+  "tag.game": "1fd5f5a768d30b9b",
+  "tag.sim": "9e30752ecfb158c1",
+  "tag.story": "b470fb42a744fcae",
+  "tag.survey": "c68e86d51238ff1b",
+  "tag.toy": "b98e5aaf4b9e42e4",
 };
 
 const KEY = "voc.lang";
@@ -428,7 +503,10 @@ let lang = "en";
 
 function detect() {
   const q = new URLSearchParams(location.search).get("lang");
-  if (q === "es" || q === "en") return q;
+  if (q === "es" || q === "en") {                 // a shared ?lang= link also sets the preference
+    try { localStorage.setItem(KEY, q); } catch (e) { /* storage may be unavailable */ }
+    return q;
+  }
   try { const s = localStorage.getItem(KEY); if (s === "es" || s === "en") return s; } catch (e) { /* storage may be unavailable */ }
   return (navigator.language || "").toLowerCase().startsWith("es") ? "es" : "en";
 }
@@ -453,7 +531,7 @@ export function applyStatic(root = document) {
     el.innerHTML = lang === "es" ? (ES[k] ?? el.dataset.i18nEn) : el.dataset.i18nEn;
   }
   document.documentElement.lang = lang;
-  for (const b of document.querySelectorAll("[data-lang]")) b.classList.toggle("on", b.dataset.lang === lang);
+  for (const b of document.querySelectorAll("[data-lang]")) { const on = b.dataset.lang === lang; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }
 }
 
 export function setLang(l) {
@@ -475,15 +553,8 @@ export function mountToggle(container) {
   applyStatic();
 }
 
-// Initialise: language from URL / storage / browser; keep ?lang= links working across pages.
+// Initialise: language from URL / storage / browser.
 lang = detect();
 export function init() {
   applyStatic();
-  // propagate the language to same-site links so navigation keeps it
-  if (lang === "es") for (const a of document.querySelectorAll("a[href]")) {
-    const h = a.getAttribute("href");
-    if (/^(https?:)?\/\//.test(h) || h.startsWith("#") || h.startsWith("mailto:") || /\.(pdf|bib)$/i.test(h)) continue;
-    const u = new URL(h, location.href); if (u.origin !== location.origin) continue;
-    u.searchParams.set("lang", "es"); a.setAttribute("href", u.pathname + u.search + u.hash);
-  }
 }

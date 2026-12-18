@@ -8,10 +8,10 @@ directory; the directory was cleaned and a week of regression cover went with it
 is cheap to run and each assertion states a fact about the site that a reader could check.
 
 Needs `pip install playwright` and `playwright install msedge` once. The static checks that run in
-CI (node tools/check_syntax.mjs, node tools/check_links.mjs, node engine/test_engine.mjs) do not
-need a browser and are not repeated here.
+CI (node tools/check_syntax.mjs, node tools/check_links.mjs, node tools/check_i18n.mjs,
+node engine/test_engine.mjs) do not need a browser and are not repeated here.
 """
-import argparse, sys
+import argparse, math, re, sys
 from playwright.sync_api import sync_playwright
 
 sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
@@ -54,7 +54,8 @@ def page_checks(pg, base, path, ready, en, es, extra=None):
 PAGES = {
     "": ("() => window.VOC && window.VOC.hero",
          ["are placed in a school the family asked for", "50% to 78%", "Apply yourself"],
-         ["queda en una escuela que la familia pidió", "Postula tú mismo", "POSTULA"]),
+         ["queda en una escuela que la familia pidió", "Postula tú mismo", "POSTULA",
+          "Lo que se puede refutar es la magnitud", "0,0005 km", "Traducción no oficial"]),
     "apply/": ("() => window.VOC && window.VOC.ready",
                ["No home yet", "Your application never leaves the browser", "remember your choice of language"],
                ["Todavía no hay casa", "nunca sale del navegador", "recuerda tu elección de idioma"]),
@@ -64,11 +65,11 @@ PAGES = {
                 "two reasons for the gradient", "51.8"],
                ["no lee un gradiente aquí", "acota el hallazgo a Inicial 2", "dos razones para el gradiente"]),
     "story/": ("() => window.VOC && window.VOC.story === true",
-               ["3.3% of the welfare range", "in Manta, 0.3%"],
-               ["3,3%"]),
+               ["3.3% of the welfare range", "in Manta, 0.3%", "On this map,"],
+               ["3,3%", "En este mapa,"]),
     "simulator/": ("() => /\\d+%/.test(document.querySelector('#headline').textContent)",
-                   ["Paper, real data", "96.31", "93.31", "Authors' calculation from the application data"],
-                   ["Artículo, datos reales", "Cálculo de los autores"]),
+                   ["Paper, real data", "96.31", "93.31", "Authors' calculation from the application data", "but ranks"],
+                   ["Artículo, datos reales", "Cálculo de los autores", "pone primero a"]),
     "toy/": (None,
              ["in the configuration the paper analyses no list does better than the truth",
               "static sibling priority, one quota per school", "dynamic sibling priority and family linking"],
@@ -82,12 +83,185 @@ PAGES = {
     "ladder/": (None, ["3.3% of the range"], ["3,3% del rango"]),
     "calibration/": ("() => document.querySelectorAll('#bygrade tr').length > 10",
                      ["Four gaps", "73% against 65%", "does not reproduce the paper's socio-economic gradient",
-                      "55.4 → 77.4", "50.07 → 78.22"],
-                     ["Cuatro brechas", "73% frente a 65%", "55,4 → 77,4"]),
+                      "55.4 → 77.4", "50.07 → 78.22", "22 points rather than 28"],
+                     ["Cuatro brechas", "73% frente a 65%", "55,4 → 77,4", "diferencia", "brecha"]),
     "downloads/": (None, ["Open in Google Colab", "Download the notebook"],
                    ["Abrir en Google Colab", "Descargar el cuaderno"]),
     "appendix/school-imagery/": (None, ["School imagery"], []),
 }
+
+
+# A home in a central cell of the published density grid; S48 is its nearest school, S45 the next.
+APPLY_HOME = "lat=-0.97536&lon=-80.70144&grade=2"
+ORD = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"]
+
+
+def num(s):
+    """The first signed number in a string, reading the typographic minus."""
+    m = re.search(r"[-+]?\d+(?:\.\d+)?", s.replace("\u2212", "-"))
+    return float(m.group(0)) if m else None
+
+
+def dist_text(km):
+    return f"{round(km * 100) * 10} m" if km < 1 else f"{km:.1f} km"
+
+
+def logic_checks(pg, base, want):
+    """Wherever a sentence describes a number the engine computes beside it, the two must agree."""
+    run = lambda page: not want or page in want
+
+    if run("simulator"):
+        # the "follow one family" card is written from family 16's card; both must name the same facts
+        pg.goto(f"{base}simulator/?grade=2&rule=dc&family=16&lang=en", wait_until="load")
+        pg.wait_for_function("() => /Family 16/.test(document.querySelector('#family').textContent)"
+                             " && /which lives/.test(document.querySelector('#tryfam').textContent)", timeout=120000)
+        card, tryp = pg.inner_text("#family"), pg.inner_text("#tryfam")
+        near = re.search(r"nearest school (S\d+) at ([\d.]+) km", card)
+        first = re.search(r"\n1\. (S\d+)\s+([\d.]+) km", card)
+        rank = lambda txt: 1 if txt.strip() == "first choice" else (int(txt.split("#")[1]) if "#" in txt else None)
+        outs = {r: re.search(rf"{lab}\t(S\d+)\t([^\t]+)\t", card) for r, lab in [("dc", "Distance rule"), ("da", "Deferred acceptance")]}
+        ok = near and first and all(outs.values())
+        check(bool(ok), f"{'simulator/':26s} family 16's card parses (nearest, first choice, both rules)")
+        if ok:
+            rk = {r: rank(m.group(2)) for r, m in outs.items()}
+            worse = lambda x: 99 if x is None else x
+            check(first.group(1) != near.group(1) and worse(rk["da"]) < worse(rk["dc"]),
+                  f"{'simulator/':26s} family 16 still illustrates the point (first choice not nearest; DA ranks it higher)")
+            want_bits = [f"from {near.group(1)}", f"ranks {first.group(1)}", dist_text(float(near.group(2))), dist_text(float(first.group(2)))]
+            for r, m in outs.items():
+                if rk[r]:
+                    want_bits.append(f"{m.group(1)}, its {ORD[rk[r] - 1]} choice")
+            miss = [b for b in want_bits if b not in tryp]
+            check(not miss, f"{'simulator/':26s} try card says what family 16's card shows" + (f" (missing: {miss})" if miss else ""))
+
+        # the key under the map is written from what the map draws: it names the rule on screen and lists
+        # only the kinds of family drawn (no "not placed" while every family has a seat)
+        leg = lambda: pg.inner_text("#legend")
+        check(leg().startswith("Distance rule") and "not placed" not in leg() and "desirability band" in leg(),
+              f"{'simulator/':26s} the map key names the distance rule and lists only what is drawn")
+        pg.click("#rules [data-rule=da]")
+        pg.wait_for_function("() => document.querySelector('#legend').innerText.startsWith('Deferred acceptance')", timeout=60000)
+        check(True, f"{'simulator/':26s} switching the rule renames the map key")
+        pg.goto(f"{base}simulator/?grade=2&rule=da&seats=0.6&lang=en", wait_until="load")
+        pg.wait_for_function("() => /not placed/.test(document.querySelector('#legend').innerText)", timeout=120000)
+        check(True, f"{'simulator/':26s} with seats ×0.6 the key adds the unplaced families the map now draws")
+
+    if run("story"):
+        pg.goto(f"{base}story/?lang=en", wait_until="load")
+        pg.wait_for_function("() => window.VOC && window.VOC.story === true", timeout=120000)
+        pg.evaluate("document.querySelector('[data-step=nearest]').scrollIntoView({block: 'center'})")
+        pg.wait_for_function("() => /not their nearest/.test(document.querySelector('#readout').textContent)", timeout=15000)
+        h, big = pg.inner_text("#s1h"), pg.inner_text("#readout .big")
+        check(num(h) is not None and num(h) == num(big), f"{'story/':26s} step 1 heading carries the readout's number ({h!r} / {big!r})")
+        check(pg.inner_text("#legend").startswith("Families") and "wants another school" in pg.inner_text("#legend"),
+              f"{'story/':26s} step 1's key describes step 1's colours")
+        for step, head, extra in [("distance", "Distance rule", None), ("da", "Deferred acceptance", None),
+                                  ("congestion", "Deferred acceptance, seats ×0.6", "not placed")]:
+            pg.evaluate(f"document.querySelector('[data-step={step}]').scrollIntoView({{block: 'center'}})")
+            pg.wait_for_function(f"() => document.querySelector('#legend').innerText.startsWith({head!r})", timeout=15000)
+            check(extra is None or extra in pg.inner_text("#legend"), f"{'story/':26s} the {step} step's key names {head!r}" + (f" and lists {extra!r}" if extra else ""))
+
+    if run("calibration"):
+        pg.goto(f"{base}calibration/?lang=en", wait_until="load")
+        pg.wait_for_function("() => document.querySelectorAll('#bygrade td.d').length > 10", timeout=30000)
+        cells = pg.evaluate("() => [...document.querySelectorAll('#pooled td.d, #bygrade td.d')].map(td => [td.textContent, td.className])")
+        off = []
+        for text, cl in cells:
+            v = num(text)
+            if v is None:
+                continue
+            km = "km" in text
+            tol, half = (0.05, 0.005) if km else (5, 0.05)
+            if abs(abs(v) - tol) <= half:
+                continue                  # too close to the line to judge from the rounded figure
+            if (abs(v) > tol) != ("gap" in cl):
+                off.append(text.strip())
+        check(len(cells) > 20 and not off, f"{'calibration/':26s} one rule colours every row: 5 points, 0.05 km" + (f" (off: {off})" if off else ""))
+        dc = pg.evaluate("""() => { const rows = [...document.querySelectorAll('#bygrade tr')];
+            const i = rows.findIndex(r => r.classList.contains('g') && /Preschool 1/.test(r.textContent));
+            const row = rows.slice(i).find(r => /Distance rule: placed in a listed school/.test(r.textContent));
+            return row ? row.querySelector('td.n').className : ''; }""")
+        check("gap" in dc, f"{'calibration/':26s} Preschool 1's distance-rule listed share, the largest miss, is a gap")
+
+    if run("lang"):
+        # The toggle once stamped ?lang=es into every link and never took it out, so after switching
+        # back to English the next page opened in Spanish again.
+        pg.goto(f"{base}apply/?lang=es", wait_until="load")
+        check(pg.evaluate("() => document.querySelectorAll('a[href*=\"lang=\"]').length") == 0,
+              f"{'lang':26s} links carry no lang parameter (the choice travels in storage)")
+        pg.click("[data-lang=en]")
+        pg.click("header .crumb a")
+        pg.wait_for_function("() => window.VOC && window.VOC.hero", timeout=60000)
+        check("Apply yourself" in pg.inner_text("body") and "lang=es" not in pg.url,
+              f"{'lang':26s} after switching ES to EN, the next page opens in English")
+        pg.click("[data-lang=es]")
+        check("Un sorteo de la Manta" in pg.inner_text("#heronote"), f"{'lang':26s} the hero note follows a switch to Spanish")
+        pg.goto(f"{base}?lang=es", wait_until="load")
+        pg.goto(f"{base}simulator/", wait_until="load")
+        check("Elige la regla" in pg.inner_text("h1"), f"{'lang':26s} a shared ?lang=es link carries to the next page")
+        pg.evaluate("() => localStorage.removeItem('voc.lang')")
+
+    if run("apply"):
+        grid = pg.request.get(base + "data/home_density_cells.json").json()
+        schools = {x["id"]: x for x in pg.request.get(base + "data/schools.json").json()["schools"]}
+        half = (grid["meta"]["cell_m"] / 2 + 15) / 111320
+        in_grid = lambda h: any(abs(h["lat"] - c["lat"]) <= half and abs(h["lon"] - c["lon"]) <= half / math.cos(math.radians(c["lat"]))
+                                for c in grid["grids"]["0"])
+        idle = "() => window.VOC && window.VOC.ready && window.VOC.result && !window.VOC.busy"
+        home = lambda: pg.evaluate("() => window.VOC.home")
+
+        # a shared link with a home in the bay is held to the grid, and the page says how far it moved
+        pg.goto(f"{base}apply/?lat=-0.92&lon=-80.72&grade=2&list=S45,S48&seed=11&lang=en", wait_until="load")
+        pg.wait_for_function(idle, timeout=120000)
+        check(in_grid(home()) and "nearest place where they do" in pg.inner_text("#homeinfo"),
+              f"{'apply/':26s} a home off the density grid is moved onto it, and the page says so")
+
+        pg.goto(f"{base}apply/?{APPLY_HOME}&list=S45,S48&seed=11&lang=en", wait_until="load")
+        pg.wait_for_function(idle, timeout=120000)
+        h0 = home()
+        pg.evaluate("() => window.VOC.map.fire('click', { latlng: L.latLng(-1.0, -80.68) })")
+        check(home() == h0 and not pg.evaluate("() => window.VOC.stale") and pg.is_visible("#c_result"),
+              f"{'apply/':26s} with a home set, a click on the map moves nothing and keeps the result")
+        pg.click("#movehome")
+        pg.keyboard.press("Escape")
+        check(not pg.evaluate("() => window.VOC.moving") and home() == h0, f"{'apply/':26s} Esc cancels moving the home")
+        pg.click("#movehome")
+        pg.evaluate("() => window.VOC.map.fire('click', { latlng: L.latLng(-0.9618, -80.63945) })")
+        check(home() != h0 and pg.is_visible("#c_result") and pg.is_visible("#stalenote") and not pg.is_visible("#c_next"),
+              f"{'apply/':26s} \"Move my home\" moves it and keeps the old result, marked out of date")
+        pg.click("#submit")
+        pg.wait_for_function(idle + " && !window.VOC.stale", timeout=60000)
+        check(not pg.is_visible("#stalenote"), f"{'apply/':26s} handing in again clears the out-of-date mark")
+
+        pg.goto(f"{base}apply/?{APPLY_HOME}&list=S45,S48&seed=11&lang=en", wait_until="load")
+        pg.wait_for_function(idle, timeout=120000)
+        pg.click("#swap")
+        pg.wait_for_function(idle + " && window.VOC.result.submitted[0] === 'S48'", timeout=60000)
+        check("not your real ranking" in pg.inner_text(".verdict"),
+              f"{'apply/':26s} after a swap the verdict names the misreport instead of explaining it by proximity")
+        pg.click("#awareness")
+        pg.wait_for_function(idle + " && window.VOC.result.aware === 'all'", timeout=60000)
+        r = pg.evaluate("() => window.VOC.result")
+        check(r["submitted"] == r["truth"] == ["S45", "S48"] and "back to your real ranking" in pg.inner_text("#nextnote"),
+              f"{'apply/':26s} the awareness experiment hands in the real ranking, not the swapped one")
+
+        # the keyboard path to a home: live near a chosen school, then nudge it one square at a time
+        pg.goto(f"{base}apply/?lang=en", wait_until="load")
+        pg.wait_for_function("() => window.VOC && window.VOC.ready", timeout=120000)
+        pg.select_option("#nearsel", "S23")
+        pg.click("#neargo")
+        h, s23 = home(), schools["S23"]
+        km = 6371 * 2 * math.asin(math.sqrt(math.sin(math.radians(h["lat"] - s23["lat"]) / 2) ** 2 +
+                                            math.cos(math.radians(h["lat"])) * math.cos(math.radians(s23["lat"])) *
+                                            math.sin(math.radians(h["lon"] - s23["lon"]) / 2) ** 2))
+        check(in_grid(h) and km < 0.5, f"{'apply/':26s} \"live near a school\" puts the home in the grid next to it ({km:.2f} km)")
+        pg.focus("#nudge [data-dir=w]")
+        pg.keyboard.press("ArrowLeft")
+        h2 = home()
+        check(in_grid(h2) and h2["lon"] < h["lon"] and pg.evaluate("() => document.activeElement.dataset.dir") == "w",
+              f"{'apply/':26s} an arrow key on the nudge pad moves the home west and keeps focus there")
+        check(pg.evaluate("() => [...document.querySelectorAll('#nearby tbody tr')].every(tr => / of 5$/.test(tr.children[1].textContent))"),
+              f"{'apply/':26s} every nearby school states its band in words")
 
 
 def main():
@@ -117,6 +291,7 @@ def main():
             if want and path.strip("/") not in want:
                 continue
             page_checks(pg, a.base, path, ready, en, es)
+        logic_checks(pg, a.base, want)
         b.close()
 
     print(f"\n{checked} checks, {fails} failed")
