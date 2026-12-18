@@ -12,6 +12,7 @@ CI (node tools/check_syntax.mjs, node tools/check_links.mjs, node tools/check_i1
 node engine/test_engine.mjs) do not need a browser and are not repeated here.
 """
 import argparse, math, re, sys
+from urllib.parse import urljoin
 from playwright.sync_api import sync_playwright
 
 sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
@@ -392,6 +393,14 @@ def logic_checks(pg, base, want):
         # are the ones shared/palette.js gives the scripts
         unlinked = [p for p in HAND_PAGES if "shared/tokens.css" not in pg.request.get(base + p).text()]
         check(not unlinked, f"{'design':26s} every hand-written page links shared/tokens.css" + (f" (not: {unlinked})" if unlinked else ""))
+        # F24: the share cards' dot motif is the favicon of every hand-written page
+        no_icon = []
+        for p in HAND_PAGES:
+            m = re.search(r'<link rel="icon" href="([^"]+)"', pg.request.get(base + p).text())
+            r = pg.request.get(urljoin(base + p, m.group(1))) if m else None
+            if not (r and r.ok and "svg" in r.headers.get("content-type", "")):
+                no_icon.append(p)
+        check(not no_icon, f"{'design':26s} every hand-written page shows the dot-motif favicon" + (f" (not: {no_icon})" if no_icon else ""))
         pg.goto(f"{base}story/?lang=en", wait_until="load")
         drift = pg.evaluate("""async (base) => {
             const P = await import(base + 'shared/palette.js'), css = getComputedStyle(document.documentElement);
