@@ -2,7 +2,7 @@
 <meta name=viewport content="width=device-width,initial-scale=1">
 <title>What families said — The Value of Choice</title>
 <meta name="description" content="The pre-results parent survey behind the paper, as aggregates you can slice by list length and grade: why lists were short, how well families knew the schools they did not list, how confident they were, and whether they were right.">
-<link rel="icon" href="data:,">
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <!-- og:start (tools/make_og.py) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The Value of Choice">
@@ -14,8 +14,8 @@
 <meta property="og:image:alt" content="What families said">
 <meta name="twitter:card" content="summary_large_image">
 <!-- og:end -->
+<link rel="stylesheet" href="../shared/tokens.css">
 <style>
-:root{--ink:#1a1a1a;--mut:#666;--line:#e3e3e3;--bg:#fff;--da:#21918c;--bad:#b42318;--good:#1a7f37}
 *{box-sizing:border-box}body{font:16px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);margin:0;background:var(--bg)}
 a{color:inherit}
 .wrap{max-width:1040px;margin:0 auto;padding:22px 22px 70px;position:relative}
@@ -36,16 +36,16 @@ h1{font-size:30px;margin:6px 0 6px;letter-spacing:-.01em;line-height:1.2}
 .card h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 8px}
 .sub{font-size:13px;color:var(--mut)}
 .row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:13px;padding:3px 0;border-bottom:1px solid #f3f3f3}
-.row .bar{height:12px;background:#f2f2f2;border-radius:6px;overflow:hidden}.row .bar i{display:block;height:100%;background:var(--da);border-radius:6px}
-.row.info .bar i{background:var(--bad)}.row.info span:first-child{color:var(--bad)}
+.row .bar{height:12px;background:#f2f2f2;border-radius:6px;overflow:hidden}.row .bar i{display:block;height:100%;background:var(--slate-mid);border-radius:6px}
+.row.info .bar i{background:var(--ink)}.row.info span:first-child{color:var(--ink);font-weight:700}
 .row .val{text-align:right;font-variant-numeric:tabular-nums}
 .stack{display:flex;height:16px;border-radius:8px;overflow:hidden;background:#f2f2f2;margin:4px 0 6px}
 .stack i{display:block;height:100%}
-.well{background:var(--da)}.name{background:#9ad5d2}.no{background:#ddd}
+.well{background:var(--slate)}.name{background:var(--slate-mid)}.no{background:var(--slate-light)}
 .legend{display:flex;gap:14px;font-size:12px;color:#333;flex-wrap:wrap}.legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .q{font-size:12px;color:var(--mut);margin:8px 0 0;font-style:italic}
 .tiny{font-size:12px;color:var(--mut)}
-.sup,.src{display:inline-block;font-size:11px;color:var(--mut);border:1px solid var(--line);border-radius:10px;padding:0 7px;margin-left:4px;vertical-align:1px}
+.sup,.src{display:inline-block;font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:10px;padding:0 7px;margin-left:4px;vertical-align:1px}
 .big{font-size:26px;font-weight:700;line-height:1.1;margin:2px 0 4px}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{text-align:left;padding:4px 6px;border-bottom:1px solid #f0f0f0}th{font-weight:600;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
@@ -93,4 +93,5 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 </div>
 
 <script type=module src="survey.js"></script>
-</div></body></html>
+<nav id=pathnav></nav>
+</div><script type=module src="../shared/nav.js"></script></body></html>

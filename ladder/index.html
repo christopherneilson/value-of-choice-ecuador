@@ -2,7 +2,7 @@
 <meta name=viewport content="width=device-width,initial-scale=1">
 <title>Two welfare ladders — The Value of Choice</title>
 <meta name="description" content="The paper's Figure 6, live: New York's move to coordinated assignment beside Manta's move from a distance rule to preferences, on a common scale — and what each band can and cannot attribute.">
-<link rel="icon" href="data:,">
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <!-- og:start (tools/make_og.py) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The Value of Choice">
@@ -14,8 +14,8 @@
 <meta property="og:image:alt" content="Two welfare ladders">
 <meta name="twitter:card" content="summary_large_image">
 <!-- og:end -->
+<link rel="stylesheet" href="../shared/tokens.css">
 <style>
-:root{--ink:#1a1a1a;--mut:#666;--line:#e3e3e3;--bg:#fff;--reform:#21918c;--algo:#5ec962;--other:#c9c9c9}
 *{box-sizing:border-box}body{font:16px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);margin:0;background:var(--bg)}
 a{color:inherit}
 .wrap{max-width:1040px;margin:0 auto;padding:22px 22px 70px;position:relative}
@@ -29,11 +29,12 @@ h1{font-size:30px;margin:6px 0 6px;letter-spacing:-.01em;line-height:1.2}
 .fig{border:1px solid var(--line);border-radius:12px;padding:10px}
 .fig svg{width:100%;height:auto;display:block}
 .band{cursor:pointer}.band:hover{filter:brightness(.92)}.band.on{stroke:#111;stroke-width:2}
+.band:focus{outline:none}.band:focus-visible{stroke:#111;stroke-width:4}
 .card{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .card h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 8px}
 .big{font-size:22px;font-weight:700;line-height:1.2;margin:0 0 6px}
 .sub{font-size:14px;color:#333}
-.src{display:inline-block;font-size:11px;color:var(--mut);border:1px solid var(--line);border-radius:10px;padding:0 7px;margin-left:4px;vertical-align:1px}
+.src{display:inline-block;font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:10px;padding:0 7px;margin-left:4px;vertical-align:1px}
 .legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px;color:#333;margin-top:10px}
 .legend span i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .tiny{font-size:12px;color:var(--mut)}
@@ -49,20 +50,21 @@ h1{font-size:30px;margin:6px 0 6px;letter-spacing:-.01em;line-height:1.2}
 <div class=grid>
   <div class=fig id=fig></div>
   <aside>
-    <div class=card>
+    <div class=card aria-live=polite>
       <h2 data-i18n="lad.selected">Selected band</h2>
-      <div class=big id=sel_title data-i18n="lad.sel.hint">Click a band</div>
+      <div class=big id=sel_title data-i18n="lad.sel.hint">Choose a band: click it, or Tab to it and press Enter</div>
       <div class=sub id=sel_body></div>
     </div>
     <div class=card style="margin-top:14px">
       <h2 data-i18n="lad.point">The point</h2>
-      <div class=sub data-i18n="lad.point.body">New York's 45.0% band <b>bundles</b> coordination, digitization and acting on preferences — none of the three can be separated out. Manta held the first two fixed and changed only the objective, so its 87.6% band is <b>acting on preferences alone</b>. Read the small green bands too: what a cleverer algorithm adds among coordinated mechanisms is 3.3% of the range in New York and 0.3% in Manta.</div>
+      <div class=sub data-i18n="lad.point.body">New York's 45.0% band <b>bundles</b> coordination, digitization and acting on preferences — none of the three can be separated out. Manta held the first two fixed and changed only the objective, so its 87.6% band is <b>acting on preferences alone</b>. Read the thin mid-grey bands too: what a cleverer algorithm adds among coordinated mechanisms is 3.3% of the range in New York and 0.3% in Manta.</div>
     </div>
-    <div class=legend><span><i style="background:#21918c"></i><span data-i18n="lad.leg.reform">the band each setting is about</span></span><span><i style="background:#5ec962"></i><span data-i18n="lad.leg.algo">algorithm refinements</span></span><span><i style="background:#c9c9c9"></i><span data-i18n="lad.leg.other">scaffolding neither setting claims</span></span></div>
+    <div class=legend><span><i style="background:var(--slate)"></i><span data-i18n="lad.leg.reform">the band each setting is about</span></span><span><i style="background:var(--slate-mid)"></i><span data-i18n="lad.leg.algo">algorithm refinements</span></span><span><i style="background:var(--slate-light)"></i><span data-i18n="lad.leg.other">scaffolding neither setting claims</span></span></div>
     <p class=tiny data-i18n="lad.sources">Manta: the paper's Table 7 levels (distance rule −0.104, deferred acceptance 0.583, constrained-efficient benchmark 0.586, unconstrained maximum 0.681 km-equivalent; Preschool 1). New York: redrawn from the span totals published in Abdulkadiroğlu, Agarwal and Pathak (2017), 18.96 miles of willingness to travel; their single 3.73-mile "potential algorithm improvements" band is split into its two printed components so the columns compare like with like.</p>
     <a class=cta href="../story/" data-i18n="lad.cta">Read the argument step by step →</a>
   </aside>
 </div>
 
 <script type=module src="ladder.js"></script>
-</div></body></html>
+<nav id=pathnav></nav>
+</div><script type=module src="../shared/nav.js"></script></body></html>

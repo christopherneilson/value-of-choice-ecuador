@@ -5,6 +5,18 @@
 // colours here (band 3 was deferred acceptance's teal, band 4 the benchmark's green); they no longer do.
 
 export const RULE = { dc: "#7b3294", da: "#21918c", sic: "#5ec962" };
+// The same rules as text, or as the colour of a small control: each reads at 4.5:1 or better on white,
+// which the teal (3.8:1) and the green (2.1:1) do not. The hues themselves stay on maps, fills and lines.
+export const RULE_TEXT = { dc: "#7b3294", da: "#17706c", sic: "#2f7d32" };
+// Anything that is not a rule (a primary button, an accent, a highlight) is ink, never a rule hue.
+export const INK = "#1a1a1a";
+// Bars, bands and stacks that are not about a rule are slate, dark to light: white text reads on the
+// dark and the mid shade (11:1, 4.5:1), ink on the light.
+export const SLATE = { dark: "#2f3e4c", mid: "#6b7885", light: "#d5dbe1" };
+// A family's gain from acting on preferences is blue and a loss brown: red stays with the families no
+// rule places, and the rule hues with the rules.
+export const GAIN = "#2166ac", LOSS = "#8c510a";
+// shared/tokens.css carries the same values for stylesheets; tools/verify_site.py checks they agree.
 export const UNPLACED = "#e41a1c";
 export const BAND_FILL = ["#f2f2f2", "#cfcfcf", "#a3a3a3", "#6e6e6e", "#383838"];
 export const SCHOOL_STROKE = "#1f1f1f";

@@ -2,7 +2,7 @@
 <meta name=viewport content="width=device-width,initial-scale=1">
 <title>Downloads and teaching kit — The Value of Choice</title>
 <meta name="description" content="The synthetic Manta as JSON, the assignment engine as a standalone module, a notebook that rebuilds the paper's rules from scratch and checks them against the engine, and the paper.">
-<link rel="icon" href="data:,">
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <!-- og:start (tools/make_og.py) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The Value of Choice">
@@ -14,8 +14,8 @@
 <meta property="og:image:alt" content="Downloads and teaching kit">
 <meta name="twitter:card" content="summary_large_image">
 <!-- og:end -->
+<link rel="stylesheet" href="../shared/tokens.css">
 <style>
-:root{--ink:#1a1a1a;--mut:#666;--line:#e3e3e3;--bg:#fff;--da:#21918c}
 *{box-sizing:border-box}body{font:16px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);margin:0;background:var(--bg)}
 a{color:inherit}
 .wrap{max-width:900px;margin:0 auto;padding:22px 22px 70px;position:relative}
@@ -90,4 +90,5 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:#f6f6
 <script type=module>import * as I from "../shared/i18n.js"; I.init(); I.mountToggle("#langtoggle");
 const T = { en: "Downloads and teaching kit — The Value of Choice", es: "Descargas y material didáctico — El valor de elegir" };
 if (I.getLang() === "es") document.title = T.es; window.addEventListener("langchange", e => { document.title = T[e.detail.lang] || T.en; });</script>
-</div></body></html>
+<nav id=pathnav></nav>
+</div><script type=module src="../shared/nav.js"></script></body></html>

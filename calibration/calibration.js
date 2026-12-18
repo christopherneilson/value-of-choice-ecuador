@@ -6,10 +6,10 @@ const gname = (name, k) => t("grade." + k, name);
 const src = key => `<span class=src>${key === "paper" ? t("src.paper", "paper, real data") : t("src.syn", "synthetic population")}</span>`;
 let D;
 
-// One rule colours every row: green when |synthetic − paper| is within TOL of the paper's value —
+// One rule marks every row: a gap when |synthetic − paper| is more than TOL from the paper's value —
 // 5 percentage points for shares (the share of the range recovered included), 0.05 km for distances
-// and km-equivalents — red otherwise. No row has a tolerance of its own. Rows with no comparable
-// paper number get neither colour.
+// and km-equivalents. A gap is set in bold with a "gap" tag; red is kept for the families no rule
+// places. No row has a tolerance of its own. Rows with no comparable paper number get no mark.
 const TOL = { pp: 5, km: 0.05 };
 const comparable = (a, b) => a !== null && a !== undefined && b !== null && b !== undefined;
 const cls = (a, b, unit) => !comparable(a, b) ? "" : Math.abs(a - b) <= TOL[unit] + 1e-9 ? "ok" : "gap";
@@ -37,7 +37,7 @@ function render() {
     tr(t("cal.m.listed", "Placed in a school the family listed, %"), arrow(P.dc.listed, P.da.listed, 1), arrow(T.listed_dc, T.listed_da, 2), P.da.listed - P.dc.listed, T.listed_da - T.listed_dc, "pp") +
     tr(t("cal.m.first", "Placed in the first choice, %"), arrow(P.dc.first, P.da.first, 1), arrow(T.first_dc, T.first_da, 2), P.da.first - P.dc.first, T.first_da - T.first_dc, "pp") +
     tr(t("cal.m.km", "Mean distance travelled, km"), arrow(P.dc.km, P.da.km, 2), arrow(T.km_dc, T.km_da, 2), P.da.km - P.dc.km, T.km_da - T.km_dc, "km") +
-    `</tbody></table><p class=tiny>${t("cal.pooled.note", "Rows compare the change from the distance rule to preference-based assignment, and the difference is between the two changes. One rule colours every row on this page: green when the synthetic value is within 5 points of the paper's (0.05 km for distances), red and marked “gap” otherwise.")} ${src("syn")} ${src("paper")}</p>`;
+    `</tbody></table><p class=tiny>${t("cal.pooled.note", "Rows compare the change from the distance rule to preference-based assignment, and the difference is between the two changes. One rule marks every row on this page: a synthetic value more than 5 points from the paper's (0.05 km for distances) is set in bold and marked “gap”.")} ${src("syn")} ${src("paper")}</p>`;
 
   let rows = "";
   for (const [name, k] of GRADES) {

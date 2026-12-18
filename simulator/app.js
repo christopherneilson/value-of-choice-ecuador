@@ -2,7 +2,7 @@
 import { buildMarket, simulate, familyCard } from "../engine/engine.js";
 import { deriveMarket } from "./market.js";
 import { t, nf, init as i18nInit, mountToggle, getLang } from "../shared/i18n.js";
-import { RULE, UNPLACED, SCHOOL_STROKE, bandFill, bandWords, bandScale } from "../shared/palette.js";
+import { RULE, RULE_TEXT, UNPLACED, SCHOOL_STROKE, bandFill, bandWords, bandScale } from "../shared/palette.js";
 
 const GRADE_EN = { 2: "Preschool 1", 3: "Preschool 2", 4: "Primary 1" };
 const gradeName = g => t(`grade.${g}`, GRADE_EN[g]);
@@ -23,6 +23,13 @@ const RULE_EN = {
 const ruleName = r => t(`rule.${r}`, RULE_EN[r].name);
 const ruleInfo = r => t(`rule.${r}.info`, RULE_EN[r].info);
 const AWARE_ALL = 9;   // slider position meaning "every school"
+// The map outlines the families a rule places in a different school from the rule it is read against:
+// deferred acceptance against the distance rule (the value of choice), the benchmark against deferred
+// acceptance (what a better algorithm adds), the distance rule against deferred acceptance.
+const CMP = { dc: "da", da: "dc", sic: "da" };
+const RULE_LOWER = { dc: "the distance rule", da: "deferred acceptance", sic: "the benchmark" };
+const ruleLower = r => t(`sim.cmp.${r}`, RULE_LOWER[r]);
+const MOVED = "#111";
 // The "follow one family" card points at this family (1-based) in Preschool 1 under the default settings.
 // Its sentence is written from the family's own card once that scenario has run, so the copy cannot
 // drift from what the card shows; until then (or if the family stops illustrating the point) the card
@@ -41,8 +48,8 @@ let worker = null, jobId = 0, inflight = null, tryFam = null;
 function loadGrade(g) {
   if (markets[g]) return Promise.resolve(markets[g]);
   if (!loading[g]) loading[g] = (async () => {
-    if (!schoolsJson.ref) schoolsJson.ref = await fetch("../data/schools.json").then(r => r.json());
-    const apps = await fetch(`../data/applicants_g${g}.json`).then(r => r.json());
+    if (!schoolsJson.ref) schoolsJson.ref = await fetch("../data/schools.json").then(r => { if (!r.ok) throw new Error(`schools.json: HTTP ${r.status}`); return r.json(); });
+    const apps = await fetch(`../data/applicants_g${g}.json`).then(r => { if (!r.ok) throw new Error(`applicants_g${g}.json: HTTP ${r.status}`); return r.json(); });
     markets[g] = buildMarket(schoolsJson.ref, apps);
     if (worker) worker.postMessage({ type: "load", grade: g, schools: schoolsJson.ref, apps });
     return markets[g];
@@ -79,18 +86,25 @@ const fmt = (x, d = 1) => nf(x, d);
 
 function renderMetrics(m, res) {
   const r = res.rules, cur = state.rule;
+  const f1 = x => fmt(x, 1), f2 = x => fmt(x, 2);
+  const signed = x => { const v = Math.abs(x) < 0.005 ? 0 : x; return (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v), 2); };
   const rows = [
-    [t("sim.row.listed", "Placed in a listed school, %"), r.dc.listed, r.da.listed, r.sic.listed, 1],
-    [t("sim.row.first", "Placed in first choice, %"), r.dc.first, r.da.first, r.sic.first, 1],
-    [t("sim.row.km", "Mean distance to school, km"), r.dc.km, r.da.km, r.sic.km, 2],
-    [t("sim.row.welfare", "Mean welfare, km-equivalent"), r.dc.utility, r.da.utility, r.sic.utility, 2],
+    [t("sim.row.listed", "Placed in a listed school, %"), r.dc.listed, r.da.listed, r.sic.listed, f1],
+    [t("sim.row.first", "Placed in first choice, %"), r.dc.first, r.da.first, r.sic.first, f1],
+    [t("sim.row.km", "Mean distance to school, km"), r.dc.km, r.da.km, r.sic.km, f2],
+    // Welfare is a level with an arbitrary zero, and its negative values read as losses. Shown as the gain
+    // over the distance rule instead, it is zero there by construction and the deferred-acceptance cell is
+    // the gain the note below quotes.
+    [t("sim.row.gain", "Gain over the distance rule, km-equivalent per family"), 0, r.da.utility - r.dc.utility, r.sic.utility - r.dc.utility, signed],
   ];
-  $("#metrics").innerHTML = rows.map(([lab, a, b, c, d]) =>
-    `<tr><td>${lab}</td><td class="${cur === "dc" ? "cur" : ""}">${fmt(a, d)}</td><td class="${cur === "da" ? "cur" : ""}">${fmt(b, d)}</td><td class="${cur === "sic" ? "cur" : ""}">${fmt(c, d)}</td></tr>`).join("");
+  $("#metrics").innerHTML = rows.map(([lab, a, b, c, f]) =>
+    `<tr><td>${lab}</td><td class="${cur === "dc" ? "cur" : ""}">${f(a)}</td><td class="${cur === "da" ? "cur" : ""}">${f(b)}</td><td class="${cur === "sic" ? "cur" : ""}">${f(c)}</td></tr>`).join("");
   const R = r[cur];
+  $("#mapstat").textContent = `${ruleName(cur)} · ${t("sim.headline", "{n}% in their first choice", { n: fmt(R.first, 0) })}`;
   const seatsTot = Array.from(m.caps).reduce((s, c) => s + c, 0);
-  $("#headline").textContent = t("sim.headline", "{n}% in their first choice", { n: fmt(R.first, 0) });
-  $("#headline").style.color = RULE_EN[cur].color;
+  // the number is ink; the rule's hue is the swatch beside it (as text the teal and green fail 4.5:1)
+  $("#headline").innerHTML = `<i class=sw aria-hidden="true" style="background:${RULE[cur]}"></i>`;
+  $("#headline").append(t("sim.headline", "{n}% in their first choice", { n: fmt(R.first, 0) }));
   $("#headsub").textContent = t("sim.headsub", "{listed}% in a school they listed · mean {km} km to school · {n} families, {seats} seats · mean of {draws} lottery draws",
     { listed: fmt(R.listed, 0), km: fmt(R.km, 2), n: nf(m.n), seats: nf(seatsTot), draws: res.draws });
   let meanM = 0; for (let i = 0; i < m.n; i++) meanM += m.M[i]; meanM /= m.n;
@@ -111,10 +125,10 @@ function renderMetrics(m, res) {
 function homeStyles(rule) {
   const col = RULE[rule];
   return {
-    first: { fill: col, stroke: col, r: 3, op: 0.85, label: t("sim.legend.first", "family placed in its first choice") },
-    listed: { fill: col, stroke: col, r: 2.6, op: 0.4, label: t("sim.legend.listed", "placed in another listed school") },
-    unlisted: { fill: "#e0e0e0", stroke: "#bbb", r: 2.4, op: 0.85, label: t("sim.legend.unlisted", "placed in an unlisted school") },
-    unplaced: { fill: UNPLACED, stroke: UNPLACED, r: 2.6, op: 0.9, label: t("sim.legend.unplaced", "not placed") },
+    first: { fill: col, stroke: col, r: 3.6, op: 0.85, label: t("sim.legend.first", "family placed in its first choice") },
+    listed: { fill: col, stroke: col, r: 3.2, op: 0.4, label: t("sim.legend.listed", "placed in another listed school") },
+    unlisted: { fill: "#e0e0e0", stroke: "#bbb", r: 3, op: 0.85, label: t("sim.legend.unlisted", "placed in an unlisted school") },
+    unplaced: { fill: UNPLACED, stroke: UNPLACED, r: 3.4, op: 0.9, label: t("sim.legend.unplaced", "not placed") },
   };
 }
 function homeKind(m, assign, i) {
@@ -124,24 +138,30 @@ function homeKind(m, assign, i) {
   return m.rol[i].includes(p) ? "listed" : "unlisted";
 }
 // The key names the rule on the map and lists only what is drawn there, then the school scale.
-function renderLegend(st, used) {
+function renderLegend(st, used, moved) {
   const sw = s => `<i style="background:${s.fill};border:1px solid ${s.stroke};opacity:${s.op}"></i>`;
   const link = `<svg width="22" height="10" aria-hidden="true" style="vertical-align:0;margin-right:5px"><line x1="1" y1="5" x2="21" y2="5" stroke="${RULE[state.rule]}" stroke-opacity="0.5" stroke-width="1.5"></line></svg>`;
   $("#legend").innerHTML = `<span class=lg-h>${ruleName(state.rule)}</span>` +
     ["first", "listed", "unlisted", "unplaced"].filter(k => used[k]).map(k => `<span>${sw(st[k])}${st[k].label}</span>`).join("") +
+    (moved ? `<span><i style="background:#fff;border:1.5px solid ${MOVED}"></i>${t("sim.legend.moved", "outlined: in a different school under {rule} ({n} on this map)",
+      { rule: ruleLower(CMP[state.rule]), n: nf(moved) })}</span>` : "") +
     (state.lines ? `<span>${link}${t("sim.legend.links", "home → assigned school, a sample")}</span>` : "") +
     `<span>${bandScale(t)}</span>`;
 }
 
 function renderMap(m, res) {
-  const assign = res.last[state.rule];
+  const assign = res.last[state.rule], other = res.last[CMP[state.rule]];
   homeLayer.clearLayers(); lineLayer.clearLayers();
   const col = RULE[state.rule], st = homeStyles(state.rule), used = {};
   const n = m.n, J = m.J;
+  let moved = 0;
   for (let i = 0; i < n; i++) {
-    const k = homeKind(m, assign, i), s = st[k];
+    const k = homeKind(m, assign, i), s = st[k], mv = assign[i] !== other[i];
     used[k] = (used[k] ?? 0) + 1;
-    L.circleMarker([m.aLat[i], m.aLon[i]], { radius: s.r, color: s.stroke, weight: 1, fillColor: s.fill, fillOpacity: s.op, opacity: s.op, bubblingMouseEvents: false })
+    if (mv) moved++;
+    // a family whose school differs from the comparison rule's gets an ink ring, so a rule switch shows
+    // who moved rather than only a change of hue
+    L.circleMarker([m.aLat[i], m.aLon[i]], { radius: s.r, color: mv ? MOVED : s.stroke, weight: mv ? 1.4 : 1, fillColor: s.fill, fillOpacity: s.op, opacity: mv ? 0.95 : s.op, bubblingMouseEvents: false })
       .on("click", () => selectFamily(i)).addTo(homeLayer);
   }
   if (state.lines) {
@@ -159,19 +179,19 @@ function renderMap(m, res) {
     const s = byId.get(m.ids[j]); const band = s.grades[g].xi_band;
     const seats = m.caps[j];
     const filled = assign.reduce((c, p) => c + (p === j ? 1 : 0), 0);
-    L.circleMarker([m.sLat[j], m.sLon[j]], { radius: 4 + Math.sqrt(seats) * 1.1, color: SCHOOL_STROKE, weight: 1.5, fillColor: bandFill(band), fillOpacity: 0.95 })
+    L.circleMarker([m.sLat[j], m.sLon[j]], { radius: 3 + Math.sqrt(seats) * 0.6, color: SCHOOL_STROKE, weight: 1.5, fillColor: bandFill(band), fillOpacity: 0.95 })
       .bindTooltip(`<b>${s.id}</b> · ${s.canton}<br>${seats} ${seatsWord}, ${filled} ${placedWord}<br>${bandWords(t, band)}`, { direction: "top" })
       .addTo(schoolLayer);
   }
-  renderLegend(st, used);
+  renderLegend(st, used, moved);
   renderFamily(m, res);
 }
 
 // ------------------------------------------------------------------ walk a mile
 function selectFamily(i) {
-  state.family = i;
+  state.family = i; interacted = true; announceFam = true;
   if (lastRes && lastMarket) renderFamily(lastMarket, lastRes);
-  const url = new URL(location.href); url.searchParams.set("family", i + 1); history.replaceState(null, "", url);
+  writeUrl();
 }
 
 function renderFamily(m, res) {
@@ -184,6 +204,12 @@ function renderFamily(m, res) {
     return;
   }
   const f = familyCard(m, i, res.last);
+  if (announceFam) {
+    announceFam = false;
+    const o = f.outcomes[state.rule], rl = ruleLower(state.rule);
+    say(o.school === null ? t("sim.status.family0", "Family {i}: {rule} leaves it unassigned.", { i: i + 1, rule: rl })
+      : t("sim.status.family", "Family {i}: {rule} places it at {s} ({where}).", { i: i + 1, rule: rl, s: o.school, where: whereText(o) }));
+  }
   // a bullseye, which no school marker resembles (band 1 schools are near-white discs)
   L.circleMarker([m.aLat[i], m.aLon[i]], { radius: 7, color: "#111", weight: 2.5, fillColor: "#fff", fillOpacity: 0.95, interactive: false }).addTo(familyLayer);
   L.circleMarker([m.aLat[i], m.aLon[i]], { radius: 2.5, stroke: false, fillColor: "#111", fillOpacity: 1, interactive: false }).addTo(familyLayer);
@@ -195,9 +221,8 @@ function renderFamily(m, res) {
   }
   const listRows = f.list.map((s, k) => `<tr><td>${k + 1}. ${s.school}${s.school === f.sib ? t("fam.sibtag", " (sibling)") : ""}</td><td>${fmt(s.km, 2)} km</td></tr>`).join("");
   const outRows = ["dc", "da", "sic"].map(r => {
-    const o = f.outcomes[r];
-    const where = o.school === null ? t("fam.unassigned", "unassigned") : (o.rank === 1 ? t("fam.first", "first choice") : o.rank ? t("fam.choice", "choice #{r}", { r: o.rank }) : t("fam.unlisted", "unlisted school"));
-    return `<tr><td style="color:${RULE_EN[r].color};font-weight:600">${ruleName(r)}</td><td>${o.school ?? "—"}</td><td>${where}</td><td>${o.school === null ? "—" : fmt(o.km, 2) + " km"}</td><td>${o.school === null ? "—" : (o.lossKm < 0.005 ? "0" : "−" + fmt(o.lossKm, 2))}</td></tr>`;
+    const o = f.outcomes[r], where = whereText(o);
+    return `<tr><td style="color:${RULE_TEXT[r]};font-weight:600">${ruleName(r)}</td><td>${o.school ?? "—"}</td><td>${where}</td><td>${o.school === null ? "—" : fmt(o.km, 2) + " km"}</td><td>${o.school === null ? "—" : (o.lossKm < 0.005 ? "0" : "−" + fmt(o.lossKm, 2))}</td></tr>`;
   }).join("");
   card.innerHTML = `
     <div class=sub>${t("fam.head", "<b>Family {i}</b> · nearest school {s} at {km} km · knows {M} schools · listed {K}", { i: i + 1, s: f.nearest.school, km: fmt(f.nearest.km, 2), M: f.M, K: f.K })}${f.sib ? t("fam.sib", " · sibling at {s}", { s: f.sib }) : ""}</div>
@@ -205,7 +230,46 @@ function renderFamily(m, res) {
     <table style="margin-top:8px"><thead><tr><th>${t("fam.th.rule", "Rule")}</th><th>${t("fam.th.placed", "placed at")}</th><th></th><th>${t("fam.th.dist", "distance")}</th><th>${t("fam.th.vs", "vs 1st, km-eq.")}</th></tr></thead><tbody>${outRows}</tbody></table>
     <div class=tiny style="margin-top:6px">${t("fam.note", "Last lottery draw. \"vs 1st\" is how far the placement falls short of the family's first choice in km-equivalent utility. Dashed line: first choice; solid lines: where each rule places them.")} <button class=btn id=randomfam>${t("fam.another", "another family")}</button> <button class=btn id=clearfam>${t("fam.clear", "clear")}</button></div>`;
   $("#randomfam").addEventListener("click", () => selectFamily(Math.floor(Math.random() * m.n)));
-  $("#clearfam").addEventListener("click", () => { state.family = null; renderFamily(m, res); const url = new URL(location.href); url.searchParams.delete("family"); history.replaceState(null, "", url); });
+  $("#clearfam").addEventListener("click", () => { state.family = null; renderFamily(m, res); writeUrl(); });
+}
+const whereText = o => o.school === null ? t("fam.unassigned", "unassigned")
+  : (o.rank === 1 ? t("fam.first", "first choice") : o.rank ? t("fam.choice", "choice #{r}", { r: o.rank }) : t("fam.unlisted", "unlisted school"));
+
+// Screen readers hear one line when a change settles (a rule, a grade, a released slider, a family),
+// never the stream of previews a drag produces, and nothing before the reader has acted.
+let interacted = false, announceFam = false, sayTimer = 0;
+function say(msg) {
+  if (!interacted) return;
+  clearTimeout(sayTimer);
+  sayTimer = setTimeout(() => { $("#simstatus").textContent = msg; }, 500);
+}
+function sayOutcome() {
+  if (!lastRes) return;
+  const R = lastRes.rules[state.rule];
+  say(t("sim.status", "{rule}, {grade}: {first}% in their first choice, {listed}% in a school they listed.",
+    { rule: ruleName(state.rule), grade: gradeName(state.grade), first: fmt(R.first, 0), listed: fmt(R.listed, 0) }));
+}
+
+// The address carries the whole scenario (grade, rule, sliders, links, family), so a copied link reopens
+// what is on screen. Settings at their defaults stay out of it; other parameters (?lang) are left alone.
+function writeUrl() {
+  const url = new URL(location.href), q = url.searchParams;
+  const put = (k, v, dflt) => (v === null || v === dflt ? q.delete(k) : q.set(k, v));
+  put("grade", state.grade, 2); put("rule", state.rule, "da");
+  for (const k of ["seats", "sxi", "seps", "sgam"]) put(k, state[k], 1);
+  put("aware", state.aware >= AWARE_ALL ? "all" : state.aware, markets[state.grade] ? markets[state.grade].baseAware : null);
+  put("lines", state.lines ? null : 0, null);
+  put("family", state.family === null ? null : state.family + 1, null);
+  history.replaceState(null, "", url);
+}
+
+// If the data cannot load, say so in words; the browser's own message waits behind a toggle.
+function showFail(err) {
+  console.error(err);
+  $("#headline").textContent = t("sim.fail.h", "Could not build the market");
+  $("#headsub").innerHTML = `${t("sim.fail.p", "Its data did not load. Check the connection and reload the page; if it happens again, the details below say what failed.")}` +
+    `<details class=errdet><summary>${t("sim.fail.details", "Details")}</summary><code></code></details>`;
+  $("#headsub code").textContent = String(err && err.message ? err.message : err);
 }
 
 function run(draws) {
@@ -230,6 +294,7 @@ function finish(m, res) {
   lastRes = res; lastMarket = m;
   if (isDefaultRun(res)) { tryFam = familyCard(m, TRY_FAMILY - 1, res.last); renderTry(); }
   renderMetrics(m, res); renderMap(m, res);
+  if (res.draws === state.draws) sayOutcome();       // a settled run, not a drag preview
 }
 
 // The scenario the try card's link opens: Preschool 1, every slider at x1, estimated awareness, full draws.
@@ -275,33 +340,37 @@ function awareLabel() {
 
 function showSliders() {
   const b = markets[state.grade].base;
-  $("#seats_o").textContent = `×${nf(state.seats, 2)}`;
-  $("#sxi_o").textContent = `×${nf(state.sxi, 2)} = ${nf(b.sxi * state.sxi, 2)} km`;
-  $("#seps_o").textContent = `×${nf(state.seps, 2)} = ${nf(b.seps * state.seps, 2)} km`;
-  $("#sgam_o").textContent = `×${nf(state.sgam, 2)} = ${nf(b.sgam * state.sgam, 2)}`;
-  $("#aware_o").textContent = awareLabel();
+  const out = {
+    seats: `×${nf(state.seats, 2)}`,
+    sxi: `×${nf(state.sxi, 2)} = ${nf(b.sxi * state.sxi, 2)} km`,
+    seps: `×${nf(state.seps, 2)} = ${nf(b.seps * state.seps, 2)} km`,
+    sgam: `×${nf(state.sgam, 2)} = ${nf(b.sgam * state.sgam, 2)}`,
+    aware: awareLabel(),
+  };
+  // the slider reads out what the page shows beside it, not the raw multiplier
+  for (const [k, v] of Object.entries(out)) { $(`#${k}_o`).textContent = v; $("#" + k).setAttribute("aria-valuetext", v); }
 }
 
 const setOn = (group, b) => [...$(group).children].forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
 
 function wire() {
   $("#grades").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
-    state.grade = +b.dataset.grade; state.family = null; inflight = null; setOn("#grades", b);
-    if (!markets[state.grade]) { $("#headline").textContent = t("sim.loading", "loading…"); $("#headsub").textContent = ""; }
-    loadGrade(state.grade).then(() => { $("#famno").max = markets[state.grade].n; showSliders(); run(); }); });
+    state.grade = +b.dataset.grade; state.family = null; inflight = null; interacted = true; setOn("#grades", b);
+    if (!markets[state.grade]) { $("#headline").innerHTML = `<span class=wait>${t("sim.building", "Building the market…")}</span>`; $("#headsub").textContent = ""; }
+    loadGrade(state.grade).then(() => { $("#famno").max = markets[state.grade].n; showSliders(); run(); writeUrl(); }).catch(showFail); });
   $("#rules").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
-    state.rule = b.dataset.rule; setOn("#rules", b);
-    if (lastRes) { renderMetrics(lastMarket, lastRes); renderMap(lastMarket, lastRes); } });
+    state.rule = b.dataset.rule; interacted = true; setOn("#rules", b); writeUrl();
+    if (lastRes) { renderMetrics(lastMarket, lastRes); renderMap(lastMarket, lastRes); sayOutcome(); } });
   $("#famform").addEventListener("submit", e => { e.preventDefault(); const v = Math.round(+$("#famno").value);
     if (lastMarket && v >= 1 && v <= lastMarket.n) selectFamily(v - 1); });
   $("#famno").max = markets[state.grade].n;
   for (const k of ["seats", "sxi", "seps", "sgam", "aware"]) {
     const el = $("#" + k);
     el.addEventListener("input", () => { state[k] = +el.value; showSliders(); run(4); });
-    el.addEventListener("change", () => { state[k] = +el.value; showSliders(); run(); });
+    el.addEventListener("change", () => { state[k] = +el.value; interacted = true; showSliders(); run(); writeUrl(); });
   }
-  $("#lines").addEventListener("change", e => { state.lines = e.target.checked; if (lastRes) renderMap(lastMarket, lastRes); });
-  $("#reset").addEventListener("click", () => { for (const k of ["seats", "sxi", "seps", "sgam"]) { state[k] = 1; $("#" + k).value = 1; } state.aware = markets[state.grade].baseAware; $("#aware").value = state.aware; showSliders(); run(); });
+  $("#lines").addEventListener("change", e => { state.lines = e.target.checked; writeUrl(); if (lastRes) renderMap(lastMarket, lastRes); });
+  $("#reset").addEventListener("click", () => { for (const k of ["seats", "sxi", "seps", "sgam"]) { state[k] = 1; $("#" + k).value = 1; } state.aware = markets[state.grade].baseAware; $("#aware").value = state.aware; interacted = true; showSliders(); run(); writeUrl(); });
   window.addEventListener("langchange", () => { showSliders(); renderTry(); if (lastRes) { renderMetrics(lastMarket, lastRes); renderMap(lastMarket, lastRes); } });
   showSliders();
 }
@@ -313,6 +382,7 @@ function applyPresets() {
   const g = num("grade", 2, 4); if (g !== null && [2, 3, 4].includes(g)) state.grade = g;
   if (["dc", "da", "sic"].includes(q.get("rule"))) state.rule = q.get("rule");
   for (const [k, lo, hi] of [["seats", 0.4, 2], ["sxi", 0, 3], ["seps", 0.2, 3], ["sgam", 0, 2]]) { const v = num(k, lo, hi); if (v !== null) { state[k] = v; $("#" + k).value = v; } }
+  if (state.sgam !== 1) $("#moreparams").open = true;    // a link that moves σγ shows it
   if (q.get("aware") === "all") { state.aware = AWARE_ALL; } else { const a = num("aware", 0, AWARE_ALL); if (a !== null) state.aware = a; }
   $("#aware").value = state.aware;
   const fam = num("family", 1, 5000); if (fam !== null) state.family = Math.round(fam) - 1;
@@ -324,6 +394,4 @@ function applyPresets() {
 i18nInit(); mountToggle("#langtoggle");
 document.title = getLang() === "es" ? "Elige la regla — El valor de elegir" : document.title;
 applyPresets(); startWorker();
-loadGrade(state.grade).then(() => { initMap(); wire(); run(); }).catch(err => {
-  $("#headline").textContent = t("load.fail", "Could not load data"); $("#headsub").textContent = String(err); console.error(err);
-});
+loadGrade(state.grade).then(() => { initMap(); wire(); run(); }).catch(showFail);

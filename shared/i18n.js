@@ -58,7 +58,6 @@ const ES = {
   "sim.row.listed": "Asignados a una escuela de su lista, %",
   "sim.row.first": "Asignados a su primera opción, %",
   "sim.row.km": "Distancia promedio a la escuela, km",
-  "sim.row.welfare": "Bienestar promedio, km equivalentes",
   "sim.recovered": "La aceptación diferida cierra <b>{rec}%</b> de la brecha de bienestar entre la regla de distancia y la referencia (ganancia de {gain} km equivalentes por familia). El {near}% de las familias pone primero a su escuela más cercana; las demás aceptan una mediana de {extra} km más de viaje. Las familias consideran {m} escuelas en promedio.",
   "sim.paper": "<b>Artículo, datos reales ({grade}):</b> regla de distancia {dcl}% en lista · AD {dal}% en lista, {daf}% en primera opción · AD cierra {rec} del rango. <i>Cálculo de los autores a partir de los datos de postulación, no una cifra del artículo:</i> el {near}% pone primero a la más cercana.",
   "sim.paper.rec.4": "cerca de cero (sensible a convenciones)",
@@ -78,7 +77,7 @@ const ES = {
   "fam.first": "primera opción", "fam.choice": "opción n.º {r}", "fam.unlisted": "fuera de su lista", "fam.unassigned": "sin asignar",
   "fam.note": "Último sorteo. «vs. 1.ª» es cuánto le falta a la asignación respecto de la primera opción de la familia, en utilidad equivalente en km. Línea punteada: primera opción; líneas continuas: adónde la envía cada regla.",
 
-  "sim.loading": "cargando…", "fam.number": "Número de familia", "fam.go": "Ir",
+  "fam.number": "Número de familia", "fam.go": "Ir",
   // ----------------------------------------------------------------- story
   "story.crumb.tag": "el argumento, paso a paso",
   "story.h1": "Por qué importa elegir — aunque la mayoría de las familias quiera la escuela de al lado",
@@ -102,8 +101,6 @@ const ES = {
   "story.s5.p1": "Las preferencias solo pueden atenderse donde hay cupos con qué atenderlas. Reduce los cupos y observa cómo la aceptación diferida pierde su ventaja: menos familias en su primera opción y una porción menor de la ganancia posible capturada.",
   "story.s5.p2": "Los tres niveles de Manta están en puntos distintos de esta curva. En el nivel de ingreso la aceptación diferida ubica al 93% de las familias en su primera opción; en el congestionado Primero de básica, al 33%. La congestión, no el algoritmo, es lo que limita el valor de elegir.",
   "story.s6.k": "Paso 6", "story.s6.h": "Quién gana",
-  "story.s6.p1": "En Inicial 2 las ganancias son progresivas. Ordenando los barrios por la escolaridad de sus adultos, el artículo encuentra ganancias medias de +0,49 km equivalentes en el cuartil más bajo frente a +0,15 en el más alto, un contraste que se sostiene al remuestrear manzanas censales enteras. En Inicial 1 las medias por cuartil también descienden, de +0,79 a +0,59, pero ese contraste no se distingue de cero cuando el remuestreo respeta la manzana, así que el artículo no lee un gradiente en el grado de ingreso. El gradiente de Inicial 2 tampoco es una historia de menús más escasos: allí la escolaridad del barrio casi no guarda relación con la distancia a la escuela más cercana, y la mayor parte del contraste sobrevive al descontar la geografía. Lo que el artículo sí encuentra es que las familias de barrios con más escolaridad son más reacias a la distancia, de modo que ya obtenían lo que valoraban bajo la regla de distancia.",
-  "story.s6.p2": "El indicador socioeconómico es un promedio por manzana censal, de modo que el artículo lo lee como evidencia sobre la dirección de la incidencia, no como un ranking preciso.",
   "story.s7.k": "Paso 7", "story.s7.h": "¿Podría haberlo adivinado un planificador?",
   "story.s7.p1": "Si lo que las familias quieren fuera sobre todo <em>calidad escolar</em>, un planificador bien informado podría ordenar las escuelas y asignar en consecuencia, sin listas. El artículo midió las escuelas con imágenes satelitales y a nivel de calle —superficie construida, estado, vegetación y más— y encontró que la mayor parte de lo que hace deseable a una escuela para una familia dada sigue sin explicarse.",
   "story.s7.p2": "El modelo dice lo mismo desde el otro lado: reduce los gustos idiosincráticos de las familias y el valor de elegir se desploma; haz idénticas a las escuelas y casi nada cambia. Elegir vale algo porque las familias difieren, de maneras que un planificador no puede observar.",
@@ -129,7 +126,6 @@ const ES = {
   "story.r.congestion.s": "A medida que los cupos se reducen, la aceptación diferida ubica a menos familias en su primera opción y el valor que añade sobre la regla de distancia se desploma {src1}<br>Artículo: proporción en primera opción bajo AD del 93% en Inicial 1, 58% en Inicial 2 y 33% en Primero de básica: el nivel congestionado es el que menos gana {src2}",
   "story.chart.first": "AD: % en primera opción", "story.chart.rec": "% de la brecha que cierra la AD", "story.chart.aria": "Proporción en primera opción y porcentaje de la brecha cerrada a medida que se reducen los cupos",
   "story.r.whogains.h": "Progresivas en Inicial 2",
-  "story.r.whogains.s": "Ganancia media por cuartil de escolaridad del barrio, del más bajo al más alto — Inicial 2: <b>+0,49, +0,38, +0,34, +0,15</b> km, un contraste entre extremos de +0,34 km (intervalo del 95%: +0,09 a +0,61 remuestreando manzanas censales; p de permutación = 0,010). Inicial 1: <b>+0,79, +0,68, +0,68, +0,59</b> km, un contraste de +0,20 km que cubre el cero cuando el remuestreo respeta la manzana (−0,01 a +0,37; p = 0,075), así que el artículo no lee un gradiente allí. En Inicial 1 gana el 51,8% de las familias, unos 1,4 km cada una {src2}<br>La <a href='../gains/'>página de quién gana</a> lo mapea familia por familia y pone el gradiente del artículo junto a lo que este modelo puede reproducir.",
   "story.r.planner.h": "Cuánto vale elegir depende de cuánto difieren las familias",
   "story.r.planner.s": "Ganancia por actuar sobre las preferencias, km equivalentes por familia — familias parecidas (σ<sub>ε</sub>×0,2): <b>{a}</b> · según lo estimado: <b>{b}</b> · muy diversas (×3): <b>{c}</b>. Hacer idénticas a todas las <em>escuelas</em>, en cambio, casi no cambia nada {src1}<br>Artículo: incluso con diez atributos derivados de imágenes y rasgos aprendidos de las fotos, la mayor parte de lo que hace deseable a una escuela para una familia dada sigue sin explicarse {src2}",
   "story.r.end.h": "Pruébalo tú mismo",
@@ -167,9 +163,9 @@ const ES = {
   "lad.crumb.tag": "dos escaleras de bienestar",
   "lad.h1": "Dos reformas, dos escaleras, y qué puede reclamar cada peldaño",
   "lad.lede": "La ciudad de Nueva York pasó <em>de</em> un sistema no coordinado a la asignación coordinada; Manta pasó de una regla coordinada a otra, cambiando solo el objetivo. Puestas las dos descomposiciones de bienestar en una escala común, las bandas más grandes se parecen, pero no son el mismo objeto. Haz clic en una banda.",
-  "lad.selected": "Banda seleccionada", "lad.sel.hint": "Haz clic en una banda",
+  "lad.selected": "Banda seleccionada",
   "lad.point": "La idea",
-  "lad.point.body": "La banda del 45,0% de Nueva York <b>agrupa</b> coordinación, digitalización y actuar sobre las preferencias: ninguna de las tres puede separarse. Manta mantuvo fijas las dos primeras y cambió solo el objetivo, así que su banda del 87,6% es <b>actuar sobre las preferencias, a secas</b>. Mira también las bandas verdes pequeñas: lo que un algoritmo más ingenioso añade entre mecanismos coordinados es el 3,3% del rango en Nueva York y el 0,3% en Manta.",
+  "lad.point.body": "La banda del 45,0% de Nueva York <b>agrupa</b> coordinación, digitalización y actuar sobre las preferencias: ninguna de las tres puede separarse. Manta mantuvo fijas las dos primeras y cambió solo el objetivo, así que su banda del 87,6% es <b>actuar sobre las preferencias, a secas</b>. Mira también las delgadas bandas de gris medio: lo que un algoritmo más ingenioso añade entre mecanismos coordinados es el 3,3% del rango en Nueva York y el 0,3% en Manta.",
   "lad.leg.reform": "la banda de la que trata cada contexto", "lad.leg.algo": "refinamientos del algoritmo", "lad.leg.other": "andamiaje que ningún contexto reclama",
   "lad.sources": "Manta: niveles de la Tabla 7 del artículo (regla de distancia −0,104; aceptación diferida 0,583; referencia eficiente restringida 0,586; máximo sin restricciones 0,681 km equivalentes; Inicial 1). Nueva York: redibujado a partir de los totales publicados en Abdulkadiroğlu, Agarwal y Pathak (2017), 18,96 millas de disposición a viajar; su única banda de 3,73 millas de «posibles mejoras del algoritmo» se divide en sus dos componentes impresos para que las columnas comparen lo comparable.",
   "lad.cta": "Leer el argumento paso a paso →",
@@ -220,7 +216,6 @@ const ES = {
   // ------------------------------------------------------------- who gains
   "wg.crumb.tag": "quién gana",
   "wg.h1": "¿Quién gana?",
-  "wg.lede": "El promedio esconde a quién le toca. En el mapa, familia por familia: quiénes quedan mejor con la asignación por preferencias que con la regla de distancia y quiénes no. Este mercado sintético reproduce de cerca la incidencia del artículo: concentrada en la mitad de las familias, con la mayor parte del resto sin cambio. No reproduce el otro hallazgo distributivo del artículo, que en Inicial 2 las ganancias caen con la escolaridad del barrio, y el gráfico pone ambos lado a lado porque vale la pena saber por qué no puede.",
   "wg.grade": "Grado", "wg.colour": "Colorear por", "wg.colour.gain": "Ganancia de elegir", "wg.colour.ses": "Escolaridad del barrio",
   "wg.n": "{n} familias · {seats} cupos · promedio de {d} sorteos", "wg.running": "Corriendo los sorteos…",
   "wg.grad.h": "Ganancia por barrio: el artículo frente a este modelo",
@@ -254,7 +249,6 @@ const ES = {
   "ap.s1": "¿Dónde vives?",
   "ap.s1.none": "Todavía no hay casa. Haz clic en un cuadrado sombreado del mapa, elige una escuela cerca de la cual vivir o toma una casa típica.",
   "ap.s1.random": "Ponme en un lugar típico", "ap.s1.clear": "Empezar de nuevo",
-  "ap.s1.note": "Tu casa solo puede ir donde viven familias postulantes, en la grilla de densidad publicada de sus hogares, y las casas típicas se toman de esa misma grilla. Tu postulación nunca sale del navegador: nada de lo que escribes aquí se guarda ni se envía. La página sí recuerda tu elección de idioma, y los mosaicos del mapa se piden a OpenStreetMap.",
   "ap.s1.set": "Tu casa está puesta. La escuela más cercana que ofrece {grade} es <b>{s}</b>, a {km} km.",
   "ap.s1.moving": "Haz clic en el mapa donde debe quedar tu nueva casa: uno de los cuadrados sombreados, donde viven familias postulantes. Esc cancela.", "ap.s1.move": "Mover mi casa",
   "ap.s1.move.cancel": "Cancelar el cambio", "ap.s1.locked": "Hacer clic en el mapa deja tu casa donde está. Para moverla, usa «Mover mi casa».",
@@ -357,7 +351,7 @@ const ES = {
   "cal.pooled.h": "Acceso, los tres grados juntos: regla de distancia → asignación por preferencias",
   "cal.th.syn": "sintético", "cal.th.paper": "artículo", "cal.th.diff": "diferencia", "cal.gap": "brecha", "src.syn": "población sintética",
   "cal.m.listed": "Ubicados en una escuela que la familia listó, %", "cal.m.first": "Ubicados en la primera opción, %", "cal.m.km": "Distancia media recorrida, km",
-  "cal.pooled.note": "Las filas comparan el cambio de la regla de distancia a la asignación por preferencias, y la diferencia es entre los dos cambios. Una sola regla colorea todas las filas de esta página: verde cuando el valor sintético está a 5 puntos o menos del artículo (0,05 km para las distancias), y rojo y marcado «brecha» en caso contrario.",
+  "cal.pooled.note": "Las filas comparan el cambio de la regla de distancia a la asignación por preferencias, y la diferencia es entre los dos cambios. Una sola regla marca todas las filas de esta página: un valor sintético a más de 5 puntos del artículo (0,05 km para las distancias) va en negrita y marcado «brecha».",
   "cal.grade.h": "Por grado",
   "cal.m.dalisted": "Por preferencias: ubicados en una escuela listada, %", "cal.m.dafirst": "Por preferencias: primera opción, %", "cal.m.dclisted": "Regla de distancia: ubicados en una escuela listada, %",
   "cal.m.rec": "Proporción del rango regla de distancia → referencia recuperada, %", "cal.m.gain": "Ganancia de bienestar sobre la regla de distancia, km equivalentes",
@@ -399,10 +393,10 @@ const ES = {
   "dl.terms.p": "Estos archivos son materiales derivados y sintéticos de los autores, publicados junto al documento de trabajo para docencia e investigación; cita el artículo al usarlos. Los registros de postulación y las respuestas de la encuesta subyacentes son datos confidenciales del Ministerio de Educación y respuestas individuales; no están aquí y no pueden compartirse. Consultas y solicitudes: <a href=\"mailto:christopher.neilson@yale.edu\">christopher.neilson@yale.edu</a>.",
   // ------------------------------------------------------------ landing hero
   "hero.stat": "El <b>{p}%</b> queda en una escuela que la familia pidió",
-  "hero.note": "Un sorteo de la Manta sintética, con los tres grados de ingreso. Las cifras del propio artículo para esas dos proporciones son {a}% y {b}%.",
+  "hero.note": "Un sorteo de la Manta sintética, con los tres grados de ingreso. Las cifras del propio artículo para esa misma proporción son {a}% bajo {dc} y {b}% bajo {da}.",
   "hero.cta": "Postula tú mismo →",
   "hero.leg.got": "familia ubicada donde pidió", "hero.leg.not": "ubicada donde no pidió", "hero.leg.school": "escuela",
-  "hero.alt": "Un mapa de la Manta sintética. Cada punto es una familia, coloreada cuando queda en una escuela que pidió y gris cuando no, con una línea hacia la escuela que le tocó. Mostrando: {r}.",
+  "hero.alt": "Un mapa de la Manta sintética. Cada punto es una familia, oscura cuando queda en una escuela que pidió y gris cuando no, con una línea hacia la escuela que le tocó. Mostrando: {r}.",
   // ------------------------------------------------------- landing card tags
   "tag.apply": "POSTULA", "tag.story": "RELATO", "tag.gains": "QUIÉN GANA", "tag.sim": "SIMULADOR", "tag.toy": "MERCADO DE JUGUETE", "tag.game": "JUEGO", "tag.survey": "ENCUESTA", "tag.figure": "FIGURA", "tag.downloads": "DESCARGAS", "tag.calibration": "CALIBRACIÓN", "tag.appendix": "APÉNDICE",
   // --------------------------------------------------------------- landing
@@ -440,6 +434,41 @@ const ES = {
   "land.updated": "Última actualización",
   "land.footer": "Las imágenes del apéndice tienen licencia abierta (Mapillary CC-BY-SA 4.0; Copernicus Sentinel-2) o son fotografías propias del proyecto con rostros difuminados; no se redistribuyen teselas propietarias de Street View ni satelitales. Consulta el apéndice para las notas completas de fuentes y licencias.",
   "sim.tip.seats": "cupos", "sim.tip.placed": "asignados",
+  // ---------------------------------------------------------------- added 13 Dec 2026 (design pass), pending native review
+  "story.legend.whogains": "Aceptación diferida, Inicial 1",
+  "hero.note.dc": "la regla de distancia", "hero.note.da": "la aceptación diferida",
+  "hero.pause": "Pausa", "hero.play": "Reproducir", "hero.bar": "Regla de asignación",
+  "nav.aria": "Páginas en orden de lectura", "nav.prev": "← Anterior", "nav.next": "Siguiente →", "nav.pos": "{i} de {n}",
+  "nav.t.home": "El artículo y sus materiales", "nav.t.story": "Por qué importa elegir", "nav.t.apply": "Postula a una escuela en Manta",
+  "nav.t.gains": "¿Quién gana?", "nav.t.simulator": "Elige la regla", "nav.t.toy": "¿Conviene mentir?",
+  "nav.t.planner": "¿Podría haberlo adivinado un planificador?", "nav.t.survey": "Lo que dijeron las familias",
+  "nav.t.ladder": "Dos escaleras de bienestar", "nav.t.calibration": "¿Reproduce el mercado sintético al artículo?",
+  "nav.t.downloads": "Descargas y material didáctico",
+  "sim.building": "Construyendo el mercado…",
+  "sim.more": "Un parámetro más (σ<sub>γ</sub>)",
+  "sim.sgam.note": "Queda aparte porque casi no mueve este mercado: con las demás perillas en ×1, llevarlo de un extremo al otro cambia la ganancia sintética de elegir en menos de 0,1 km en cada nivel.",
+  "sim.row.gain": "Ganancia sobre la regla de distancia, km equivalentes por familia",
+  "sim.cmp.dc": "la regla de distancia", "sim.cmp.da": "la aceptación diferida", "sim.cmp.sic": "la referencia",
+  "sim.legend.moved": "con borde: en otra escuela bajo {rule} ({n} en este mapa)",
+  "sim.status": "{rule}, {grade}: {first}% en su primera opción, {listed}% en una escuela de su lista.",
+  "sim.status.family": "Familia {i}: {rule} la asigna a {s} ({where}).",
+  "sim.status.family0": "Familia {i}: {rule} la deja sin asignar.",
+  "sim.fail.h": "No se pudo construir el mercado",
+  "sim.fail.p": "Sus datos no se cargaron. Revisa la conexión y recarga la página; si vuelve a pasar, los detalles de abajo dicen qué falló.",
+  "sim.fail.details": "Detalles",
+  "ap.s1.note": "Tu casa solo puede ir donde viven familias postulantes, en la grilla de densidad publicada de sus hogares, y las casas típicas se toman de esa misma grilla. Tu postulación nunca sale del navegador salvo que la compartas: tu casa (redondeada a unos 110 m), el nivel y la lista viven solo en la dirección de esta página, así que un enlace que copies los lleva, y nada se guarda ni se envía a ningún otro lugar. La página sí recuerda tu elección de idioma, y los mosaicos del mapa se piden a OpenStreetMap.",
+  "ap.next.truth": "Volver a decir la verdad",
+  "src.engine.ps1": "motor, sintético, Inicial 1",
+  "wg.lede": "La ganancia de elegir está concentrada. En el nivel de ingreso del artículo, el 51,8% de las familias gana, en promedio 1,43 km equivalentes; el 31,1% queda asignada igual bajo ambas reglas y el 17,1% pierde terreno. El mapa muestra la misma división familia por familia, en un mercado sintético que la reproduce de cerca.",
+  "lad.sel.hint": "Elige una banda: haz clic en ella, o llega con Tab y pulsa Enter",
+  "wg.grad.cav": "Este modelo no reproduce el otro hallazgo del artículo, que en Inicial 2 las ganancias caen con la escolaridad del barrio. El gráfico pone ambos lado a lado porque vale la pena saber por qué no puede: ver «Cómo leer esto» más abajo.",
+  "story.s6.p1": "En Inicial 2 las ganancias son progresivas: las familias de barrios cuyos adultos tienen menos escolaridad ganan más, y el contraste se sostiene al remuestrear manzanas censales enteras. En Inicial 1 las medias por cuartil también descienden, pero el contraste no se distingue de cero, así que el artículo no lee un gradiente allí. Las familias de barrios con más escolaridad son más reacias a la distancia: la regla de distancia ya les servía.",
+  "story.s6.more": "Las cifras del artículo",
+  "story.s6.d1": "Ganancia media del artículo por cuartil de escolaridad del barrio, del más bajo al más alto. Inicial 2: +0,49, +0,38, +0,34, +0,15 km equivalentes; el contraste entre extremos, +0,34 km, tiene un intervalo del 95% de +0,09 a +0,61 al remuestrear manzanas censales (p de permutación = 0,010). Inicial 1: +0,79, +0,68, +0,68, +0,59 km; el contraste de +0,20 km cubre el cero cuando el remuestreo respeta la manzana (−0,01 a +0,37; p = 0,075). En Inicial 1 gana el 51,8% de las familias, unos 1,4 km cada una.",
+  "story.s6.d2": "El gradiente de Inicial 2 tampoco es una historia de menús más escasos: allí la escolaridad del barrio casi no guarda relación con la distancia a la escuela más cercana, y la mayor parte del contraste sobrevive al descontar la geografía. El indicador socioeconómico es un promedio por manzana censal, de modo que el artículo lee todo esto como evidencia sobre la dirección de la incidencia, no como un ranking preciso. La <a href=\"../gains/\">página de quién gana</a> lo mapea familia por familia y pone el gradiente del artículo junto a lo que este modelo puede reproducir.",
+  "story.r.whogains.s": "Ganancia media por cuartil de escolaridad del barrio, del más bajo al más alto — Inicial 2: <b>+0,49, +0,38, +0,34, +0,15</b> km; Inicial 1: <b>+0,79, +0,68, +0,68, +0,59</b> km, donde el artículo no lee un gradiente {src2}",
+  "ap.n.truth": "De vuelta a tu orden real, con los mismos números de sorteo: tu primera opción en el {b}% de los sorteos, frente al {a}% con la lista cambiada.",
+  "story.r.whogains.map": "El mapa no es este hallazgo: muestra las familias de Inicial 1 de este modelo bajo la aceptación diferida, y el modelo no reproduce el gradiente {src1}",
 };
 
 // The English each landing-page translation was made from: a fingerprint (sha256 of the whitespace-
@@ -530,6 +559,11 @@ export function applyStatic(root = document) {
     const k = el.dataset.i18n;
     el.innerHTML = lang === "es" ? (ES[k] ?? el.dataset.i18nEn) : el.dataset.i18nEn;
   }
+  // a label that is only an aria-label: <el data-i18n-aria="key" aria-label="English">
+  for (const el of root.querySelectorAll("[data-i18n-aria]")) {
+    if (el.dataset.i18nAriaEn === undefined) el.dataset.i18nAriaEn = el.getAttribute("aria-label") || "";
+    el.setAttribute("aria-label", lang === "es" ? (ES[el.dataset.i18nAria] ?? el.dataset.i18nAriaEn) : el.dataset.i18nAriaEn);
+  }
   document.documentElement.lang = lang;
   for (const b of document.querySelectorAll("[data-lang]")) { const on = b.dataset.lang === lang; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }
 }
@@ -543,12 +577,17 @@ export function setLang(l) {
   window.dispatchEvent(new CustomEvent("langchange", { detail: { lang: l } }));
 }
 
-// Renders "EN | ES" into `container` (an element or selector) and wires it.
+// Renders "EN | ES" into `container` (an element or selector) and wires it. The group's label follows the
+// language; each button is named in its own language; on a touch screen each is a 44 px target (the pages'
+// own styles make them about 27 px, which suits a mouse).
+const TOGGLE_CSS = "@media (pointer:coarse){.langtoggle button{min-width:44px;min-height:44px}}";
 export function mountToggle(container) {
   const host = typeof container === "string" ? document.querySelector(container) : container;
   if (!host) return;
-  host.innerHTML = `<span class="langtoggle" role="group" aria-label="Language">` +
-    `<button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="es" lang="es">ES</button></span>`;
+  if (!document.getElementById("voc-toggle-css"))
+    document.head.insertAdjacentHTML("beforeend", `<style id="voc-toggle-css">${TOGGLE_CSS}</style>`);
+  host.innerHTML = `<span class="langtoggle" role="group" aria-label="Language" data-i18n-aria="toggle.label">` +
+    `<button type="button" data-lang="en" lang="en" aria-label="English">EN</button><button type="button" data-lang="es" lang="es" aria-label="Español">ES</button></span>`;
   host.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
   applyStatic();
 }
