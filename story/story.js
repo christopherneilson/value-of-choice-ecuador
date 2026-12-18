@@ -104,14 +104,30 @@ function nearestFirstColor() {
   return f;
 }
 
-function readout(html) { $("#readout").innerHTML = html; }
+// On a phone (the stylesheet decides) each step card shows its own readout under its text, and the sticky
+// panel holds only the map and a one-line key. Every card is filled once the scenarios are computed, and
+// again on a language switch, so no card changes height while the reader scrolls: iOS Safari has no scroll
+// anchoring, and a card that grew as it arrived would shove the page.
+let target = null;
+function readout(html) {
+  if (target === null) $("#readout").innerHTML = html;
+  const rd = document.querySelector(`.step[data-step="${target ?? activeStep}"] .rd`);
+  if (rd) rd.innerHTML = html;
+}
+function fillCards() {
+  for (const k of Object.keys(STEPS)) { target = k; STEPS[k](); }
+  target = null;
+  STEPS[activeStep]();
+}
 // Step 1's heading carries the same number as its readout, from the same run, so the two cannot disagree.
 const notNearestPct = () => fmt(100 * (1 - S.res.nearestFirst));
 function setHeadings() {
   const h = $("#s1h");
   if (h && S.res) h.textContent = t("story.s1.hn", "Most families want the nearest school. On this map, {p}% don't.", { p: notNearestPct() });
 }
-const src1 = () => `<span class=src>${t("src.engine", "engine, synthetic")}</span>`;
+// The engine always draws Preschool 1 here, while several paper figures pool all grades; each chip names its
+// scope so a reader never compares the two without knowing it.
+const src1 = () => `<span class=src>${t("src.engine.ps1", "engine, synthetic, Preschool 1")}</span>`;
 const src2 = (all) => `<span class=src>${all ? t("src.paper.all", "paper, real data, all grades") : t("src.paper", "paper, real data")}</span>`;
 // A headline is ink: the colour it is about sits beside it as a swatch, since the teal, orange and green
 // read at 2–4:1 as text on white.
@@ -156,7 +172,7 @@ const STEPS = {
     const d = S.res.rules.da, c = S.res.rules.dc;
     readout(big(t("story.r.da.h", "{p}% get their first choice", { p: fmt(d.first) }), C.da) +
       sub(t("story.r.da.s", "up from {p0}% — same families, same schools, same seats; only the objective changed. {listed}% in a listed school; travel rises from {km0} to {km} km {src1}<br>Paper: 42% → 70% first choice, 50% → 78% listed, +0.32 km {src2}",
-        { p0: fmt(c.first), listed: fmt(d.listed), km0: fmt(c.km, 2), km: fmt(d.km, 2), src1: src1(), src2: src2() })));
+        { p0: fmt(c.first), listed: fmt(d.listed), km0: fmt(c.km, 2), km: fmt(d.km, 2), src1: src1(), src2: src2(true) })));
   },
   benchmark() {
     drawHomes(outcomeColor("sic", S.res), S.res.last.sic);
@@ -180,7 +196,7 @@ const STEPS = {
     drawHomes(outcomeColor("da", S.res, t("story.legend.whogains", "Deferred acceptance, Preschool 1")), null);
     readout(big(t("story.r.whogains.h", "Progressive in Preschool 2")) +
       sub(`<i>${t("story.r.whogains.map", "The map is not this finding: it shows this model’s Preschool 1 families under deferred acceptance, and the model does not reproduce the gradient {src1}", { src1: src1() })}</i>`) +
-      sub(t("story.r.whogains.s", "Mean gain by neighbourhood-schooling quartile, lowest to highest — Preschool 2: <b>+0.49, +0.38, +0.34, +0.15</b> km, a lowest-minus-highest contrast of +0.34 km (95% interval +0.09 to +0.61 resampling census blocks; permutation p = 0.010). Preschool 1: <b>+0.79, +0.68, +0.68, +0.59</b> km, a contrast of +0.20 km that covers zero once resampling respects the block (−0.01 to +0.37; p = 0.075), so the paper reads no gradient there. In Preschool 1, 51.8% of families gain, by about 1.4 km each {src2}<br>The <a href='../gains/'>who-gains page</a> maps this family by family and puts the paper’s gradient beside what this model can reproduce.",
+      sub(t("story.r.whogains.s", "Mean gain by neighbourhood-schooling quartile, lowest to highest — Preschool 2: <b>+0.49, +0.38, +0.34, +0.15</b> km; Preschool 1: <b>+0.79, +0.68, +0.68, +0.59</b> km, where the paper reads no gradient {src2}",
         { src2: src2() })));
   },
   planner() {
@@ -210,6 +226,7 @@ function wireScroll() {
 
 i18nInit(); mountToggle("#langtoggle");
 if (getLang() === "es") document.title = "Por qué importa elegir — El valor de elegir";
-window.addEventListener("langchange", e => { document.title = e.detail.lang === "es" ? "Por qué importa elegir — El valor de elegir" : "Why choice matters — The Value of Choice"; if (S.ready) { setHeadings(); STEPS[activeStep](); } });
+window.addEventListener("langchange", e => { document.title = e.detail.lang === "es" ? "Por qué importa elegir — El valor de elegir" : "Why choice matters — The Value of Choice"; if (S.ready) { setHeadings(); fillCards(); } });
+for (const s of document.querySelectorAll(".step .txt")) s.insertAdjacentHTML("beforeend", "<div class=rd></div>");
 $("#readout").innerHTML = `<div class=sub>${t("story.loading", "Computing the scenarios…")}</div>`;
-load().then(() => { initMap(); setHeadings(); wireScroll(); STEPS.hero(); $("#loading").hidden = true; window.VOC = { story: true }; }).catch(err => { $("#readout").textContent = t("load.fail", "Could not load data") + ": " + err; console.error(err); });
+load().then(() => { initMap(); setHeadings(); wireScroll(); fillCards(); $("#loading").hidden = true; window.VOC = { story: true }; }).catch(err => { $("#readout").textContent = t("load.fail", "Could not load data") + ": " + err; console.error(err); });

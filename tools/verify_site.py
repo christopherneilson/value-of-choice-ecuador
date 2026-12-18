@@ -305,6 +305,40 @@ def logic_checks(pg, base, want):
         check("does not reproduce the gradient" in pg.inner_text("#readout"),
               f"{'story/':26s} the who-gains map is keyed as Preschool 1 and the readout says it is not the gradient")
 
+        # F43: step 6 says its finding in about 60 words; the intervals and tests wait in a closed disclosure
+        words = len(pg.inner_text("[data-step=whogains] [data-i18n='story.s6.p1']").split())
+        nums = pg.evaluate("() => { const d = document.querySelector('[data-step=whogains] details'); return d ? [d.open, d.textContent] : [null, '']; }")
+        check(words <= 70 and nums[0] is False and "p = 0.010" in nums[1] and "permutation" not in pg.inner_text("#readout"),
+              f"{'story/':26s} step 6 reads in {words} words, with its intervals and p-values behind a closed disclosure")
+
+        # F42: the engine draws Preschool 1 and the paper's comparison figures pool all grades; the chips say so
+        for step in ["distance", "da"]:
+            pg.evaluate(f"document.querySelector('[data-step={step}]').scrollIntoView({{block: 'center'}})")
+            pg.wait_for_function(f"() => document.querySelector('[data-step={step}]').classList.contains('active')", timeout=15000)
+            chips = pg.evaluate("() => [...document.querySelectorAll('#readout .src')].map(s => s.textContent)")
+            check(chips == ["engine, synthetic, Preschool 1", "paper, real data, all grades"],
+                  f"{'story/':26s} the {step} step labels each number's scope ({chips})")
+
+        # F44: on a phone the sticky panel is the map and a one-line key, and each step card carries its own
+        # readout, filled from the start so no card changes height while the reader scrolls
+        ctx = pg.context.browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+        tp = ctx.new_page()
+        tp.goto(f"{base}story/?lang=en", wait_until="load")
+        tp.wait_for_function("() => window.VOC && window.VOC.story === true", timeout=120000)
+        heights = lambda: tp.evaluate("() => [...document.querySelectorAll('.step')].map(s => s.offsetHeight)")
+        h0 = heights()
+        tp.evaluate("document.querySelector('[data-step=congestion]').scrollIntoView({block: 'center'})")
+        tp.wait_for_function("() => document.querySelector('[data-step=congestion]').classList.contains('active')", timeout=15000)
+        tp.wait_for_timeout(500)
+        geo = tp.evaluate("""() => { const box = s => document.querySelector(s).getBoundingClientRect(), rd = document.querySelector('[data-step=congestion] .rd');
+            return { g: box('.graphic').height, m: box('#map').height, l: box('#legend').height, vh: innerHeight, fits: document.documentElement.scrollWidth <= innerWidth,
+                     ro: getComputedStyle(document.getElementById('readout')).display, card: rd ? rd.innerText : '', chart: !!(rd && rd.querySelector('svg')) }; }""")
+        same = heights() == h0
+        ctx.close()
+        check(geo["fits"] and geo["g"] <= 0.45 * geo["vh"] and geo["m"] <= 0.40 * geo["vh"] and geo["l"] <= 24 and geo["ro"] == "none"
+              and "seats ×0.6" in geo["card"] and geo["chart"] and same,
+              f"{'story/':26s} at 390 px the congestion step keeps the panel to {geo['g'] / geo['vh']:.0%} of the screen, its readout in the card (heights steady: {same})")
+
     if run("calibration"):
         pg.goto(f"{base}calibration/?lang=en", wait_until="load")
         pg.wait_for_function("() => document.querySelectorAll('#bygrade td.d').length > 10", timeout=30000)

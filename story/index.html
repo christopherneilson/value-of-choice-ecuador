@@ -37,11 +37,14 @@ header p{margin:0;color:#333;max-width:820px}
 .graphic{position:sticky;top:16px;height:calc(100vh - 32px);display:flex;flex-direction:column;gap:10px}
 #map{flex:1;min-height:320px;border:1px solid var(--line);border-radius:12px;background:#f4f4f4}
 #readout{border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:150px;font-size:14px}
-#readout .big{font-size:22px;font-weight:700;line-height:1.2;margin:0 0 6px}
-#readout .big .sw{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:8px;vertical-align:1px}
-#readout .sub{font-size:13px;color:#333}
-#readout .src{display:inline-block;font-size:11px;color:var(--mut);border:1px solid var(--line);border-radius:10px;padding:0 7px;margin-left:4px;vertical-align:1px}
-#readout svg{display:block;margin:8px 0 4px}
+.rd{display:none}
+:is(#readout,.rd) .big{font-size:22px;font-weight:700;line-height:1.2;margin:0 0 6px}
+:is(#readout,.rd) .big .sw{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:8px;vertical-align:1px}
+:is(#readout,.rd) .sub{font-size:13px;color:#333}
+:is(#readout,.rd) .src{display:inline-block;font-size:11px;color:var(--mut);border:1px solid var(--line);border-radius:10px;padding:0 7px;margin-left:4px;vertical-align:1px}
+:is(#readout,.rd) svg{display:block;margin:8px 0 4px}
+details.nums{margin:4px 0 10px;font-size:14px;color:#333}details.nums summary{cursor:pointer;color:var(--ink);font-size:15px}
+details.nums p{font-size:14px}
 #loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.7);border-radius:12px;font-size:14px;color:var(--mut);z-index:5}
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:#333}
 .legend span i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
@@ -50,10 +53,14 @@ header p{margin:0;color:#333;max-width:820px}
 .cta.alt{background:#fff;color:var(--ink);border:1px solid #ccc}
 footer{max-width:1180px;margin:0 auto;padding:0 22px 60px;font-size:12px;color:var(--mut)}
 @media (max-width:980px){
-  .scroller{grid-template-columns:1fr;gap:10px}
+  .scroller{grid-template-columns:minmax(0,1fr);gap:10px}   /* minmax: the one-line key scrolls instead of widening the page */
+  .graphic{min-width:0}
+  /* the sticky panel is the map and a one-line key; the readout moves into the step card being read */
   .graphic{position:sticky;top:0;height:auto;order:-1;background:#fff;padding:6px 0;z-index:2}
-  #map{height:38vh;min-height:220px}
-  #readout{min-height:0}
+  #map{height:34vh;min-height:200px}
+  #readout{display:none}
+  .rd{display:block;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+  .legend{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:none}.legend>span{flex:none}
   .steps{padding-top:8vh;padding-bottom:20vh}.step{min-height:50vh}
 }
 </style></head><body>
@@ -112,8 +119,11 @@ footer{max-width:1180px;margin:0 auto;padding:0 22px 60px;font-size:12px;color:v
     <section class=step data-step=whogains><div class=txt>
       <div class=k data-i18n="story.s6.k">Step 6</div>
       <h2 data-i18n="story.s6.h">Who gains</h2>
-      <p data-i18n="story.s6.p1">In Preschool 2 the gains are progressive. Sorting neighbourhoods by the schooling of their adults, the paper finds mean gains of +0.49 km-equivalent in the lowest quartile against +0.15 in the highest, a contrast that holds up when whole census blocks are resampled. In Preschool 1 the quartile means also decline, from +0.79 to +0.59, but that contrast is not distinguishable from zero once resampling respects the block, so the paper does not read a gradient in the entry grade. Nor is the Preschool 2 gradient a story about thinner menus: there, neighbourhood schooling is essentially unrelated to how far the nearest school is, and most of the contrast survives netting out geography. What the paper does find is that families in higher-schooling neighbourhoods are more averse to distance, so they were already getting what they valued under the distance rule.</p>
-      <p data-i18n="story.s6.p2">The socioeconomic proxy is a block average, so the paper reads this as evidence on the direction of incidence, not a precise ranking.</p>
+      <p data-i18n="story.s6.p1">In Preschool 2 the gains are progressive: families in neighbourhoods whose adults have less schooling gain more, and the contrast holds when whole census blocks are resampled. In Preschool 1 the quartile means also fall, but the contrast is not distinguishable from zero, so the paper reads no gradient there. Families in higher-schooling neighbourhoods dislike distance more: the distance rule already served them.</p>
+      <details class=nums><summary data-i18n="story.s6.more">The paper's numbers</summary>
+        <p data-i18n="story.s6.d1">The paper's mean gain by quartile of neighbourhood schooling, lowest to highest. Preschool 2: +0.49, +0.38, +0.34, +0.15 km-equivalent; the lowest-minus-highest contrast of +0.34 km has a 95% interval of +0.09 to +0.61 when census blocks are resampled (permutation p = 0.010). Preschool 1: +0.79, +0.68, +0.68, +0.59 km; the contrast of +0.20 km covers zero once resampling respects the block (−0.01 to +0.37; p = 0.075). In Preschool 1, 51.8% of families gain, by about 1.4 km each.</p>
+        <p data-i18n="story.s6.d2">Nor is the Preschool 2 gradient a story about thinner menus: there, neighbourhood schooling is essentially unrelated to how far the nearest school is, and most of the contrast survives netting out geography. The socio-economic proxy is a block average, so the paper reads all this as evidence on the direction of incidence, not a precise ranking. The <a href="../gains/">who-gains page</a> maps it family by family and sets the paper's gradient beside what this model can reproduce.</p>
+      </details>
     </div></section>
 
     <section class=step data-step=planner><div class=txt>
