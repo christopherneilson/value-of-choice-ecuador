@@ -130,6 +130,8 @@ def check_contrast(pg, where, sel, what, prop="color", floor=4.5):
 
 
 RGB = {"dc": "rgb(123, 50, 148)", "da": "rgb(33, 145, 140)", "sic": "rgb(94, 201, 98)"}
+RED, BAD, RGB_GOOD = "rgb(228, 26, 28)", "rgb(180, 35, 24)", "rgb(26, 127, 55)"
+SLATE_RGB = ["rgb(47, 62, 76)", "rgb(107, 120, 133)", "rgb(213, 219, 225)"]
 HAND_PAGES = ["story/", "apply/", "simulator/", "gains/", "ladder/", "planner/", "toy/", "survey/", "calibration/", "downloads/"]
 
 
@@ -327,7 +329,9 @@ def logic_checks(pg, base, want):
             const P = await import(base + 'shared/palette.js'), css = getComputedStyle(document.documentElement);
             const v = n => css.getPropertyValue(n).trim().toLowerCase();
             const pairs = [['--dc', P.RULE.dc], ['--da', P.RULE.da], ['--sic', P.RULE.sic], ['--dc-text', P.RULE_TEXT.dc],
-                           ['--da-text', P.RULE_TEXT.da], ['--sic-text', P.RULE_TEXT.sic], ['--ink', P.INK], ['--accent', P.INK]];
+                           ['--da-text', P.RULE_TEXT.da], ['--sic-text', P.RULE_TEXT.sic], ['--ink', P.INK], ['--accent', P.INK],
+                           ['--slate', P.SLATE.dark], ['--slate-mid', P.SLATE.mid], ['--slate-light', P.SLATE.light],
+                           ['--gain', P.GAIN], ['--loss', P.LOSS]];
             return pairs.filter(([n, js]) => v(n) !== js.toLowerCase()).map(([n, js]) => n + ' ' + v(n) + ' / ' + js);
         }""", base)
         check(not drift, f"{'design':26s} shared/tokens.css and shared/palette.js hold the same colours" + (f" ({drift})" if drift else ""))
@@ -359,6 +363,32 @@ def logic_checks(pg, base, want):
             check_contrast(pg, "simulator/", "#headline", f"the {r} headline number (its swatch carries the rule's hue)")
         pg.goto(f"{base}toy/?lang=en", wait_until="load")
         check_contrast(pg, "toy/", ".res h2 span", "the toy's rule headings")
+
+        # F50: a rule hue means its rule, red means a family no rule places. Nothing else borrows them.
+        borrowed = lambda cs: sorted(set(cs) & (set(RGB.values()) | {RED, BAD}))
+        pg.goto(f"{base}gains/?lang=en", wait_until="load")
+        pg.wait_for_function("() => window.VOC && window.VOC.gains && document.querySelector('#maplegend i')", timeout=120000)
+        sw = pg.evaluate("() => [...document.querySelectorAll('#maplegend i')].map(i => getComputedStyle(i).backgroundColor)")
+        check(not borrowed(sw) and "rgb(33, 102, 172)" in sw and "rgb(140, 81, 10)" in sw,
+              f"{'gains/':26s} gains are blue and losses brown, not the deferred-acceptance teal and the unplaced red ({sw})")
+        pg.goto(f"{base}ladder/?lang=en", wait_until="load")
+        fills = pg.evaluate("() => [...document.querySelectorAll('#fig .band')].map(r => getComputedStyle(r).fill)")
+        check(fills and set(fills) <= set(SLATE_RGB), f"{'ladder/':26s} the bands are slate, not rule hues ({sorted(set(fills))})")
+        pg.goto(f"{base}survey/?lang=en", wait_until="load")
+        pg.wait_for_function("() => /\\d/.test(document.querySelector('#nline').textContent)", timeout=60000)
+        cs = pg.evaluate("() => [...document.querySelectorAll('.row .bar i, .stack i')].map(i => getComputedStyle(i).backgroundColor)")
+        check(cs and not borrowed(cs), f"{'survey/':26s} bars and stacks borrow no rule hue and no red ({sorted(set(cs))})")
+        pg.goto(f"{base}planner/?lang=en", wait_until="load")
+        pg.wait_for_function("() => /S\\d\\d/.test(document.querySelector('#school').textContent)", timeout=60000)
+        pg.click("#bands button")
+        truth = pg.evaluate("() => getComputedStyle(document.querySelector('.bands button.truth')).backgroundColor")
+        cs = pg.evaluate("() => [...document.querySelectorAll('.attr .bar i')].map(e => getComputedStyle(e).backgroundColor)")
+        check(truth == "rgb(26, 26, 26)" and cs and not borrowed(cs), f"{'planner/':26s} the true band is ink and the attribute bars slate ({truth}; {sorted(set(cs))})")
+        pg.goto(f"{base}calibration/?lang=en", wait_until="load")
+        pg.wait_for_function("() => document.querySelectorAll('#bygrade td.d').length > 10", timeout=30000)
+        cs = pg.evaluate("() => [...document.querySelectorAll('td.d, td.n')].map(e => getComputedStyle(e).color)")
+        bold = pg.evaluate("() => [...document.querySelectorAll('td.gap')].every(e => +getComputedStyle(e).fontWeight >= 700)")
+        check(not borrowed(cs) and RGB_GOOD not in cs and bold, f"{'calibration/':26s} a gap is bold and tagged, in ink: no red, no green")
 
 
 def main():

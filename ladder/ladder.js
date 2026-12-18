@@ -1,7 +1,9 @@
 // ladder.js — Figure 6 live: two stacked welfare decompositions on a common (100%) scale.
 import { t, nf, init as i18nInit, mountToggle, getLang } from "../shared/i18n.js";
+import { SLATE } from "../shared/palette.js";
 const $ = s => document.querySelector(s);
-const COL = { reform: "#21918c", algo: "#5ec962", other: "#c9c9c9" };
+// The bands are not rules, so they are slate rather than the rule hues they used to borrow.
+const COL = { reform: SLATE.dark, algo: SLATE.mid, other: SLATE.light };
 
 // Values as printed in the paper's figure code (fig_welfare_ladder.py). NY in miles of willingness
 // to travel (total 18.96); Manta in km-equivalent, Preschool 1 (levels: DC -0.1036, DA 0.5832,
@@ -30,7 +32,7 @@ function bar(x, w, spec, label, H, top) {
     const h = b.v * scale; y -= h;
     const pct = 100 * b.v / spec.total;
     out += `<rect class="band${selected === b.key ? " on" : ""}" data-key="${b.key}" x="${x}" y="${y.toFixed(2)}" width="${w}" height="${Math.max(h, 1.2).toFixed(2)}" fill="${COL[b.kind]}" stroke="#fff" stroke-width="1"></rect>`;
-    if (h > 14) out += `<text x="${x + w / 2}" y="${(y + h / 2 + 4).toFixed(2)}" font-size="12" text-anchor="middle" fill="${b.kind === "other" ? "#333" : "#fff"}" pointer-events="none">${nf(pct, 1)}%</text>`;
+    if (h > 14) out += `<text x="${x + w / 2}" y="${(y + h / 2 + 4).toFixed(2)}" font-size="12" text-anchor="middle" fill="${b.kind === "other" ? "#111" : "#fff"}" pointer-events="none">${nf(pct, 1)}%</text>`;
     else out += `<text x="${x + w + 6}" y="${(y + h / 2 + 4).toFixed(2)}" font-size="11" fill="#333" pointer-events="none">${nf(pct, 1)}%</text>`;
   }
   out += `<text x="${x + w / 2}" y="${top + H + 20}" font-size="13" text-anchor="middle" fill="#111" font-weight="600">${label}</text>`;

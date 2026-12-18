@@ -3,13 +3,15 @@
 import { buildMarket } from "../engine/engine.js";
 import { runJobs } from "../shared/simjobs.js";
 import { t, nf, init as i18nInit, mountToggle, getLang } from "../shared/i18n.js";
+import { GAIN, LOSS } from "../shared/palette.js";
 
 const $ = s => document.querySelector(s);
 const GRADE_EN = { 2: "Preschool 1", 3: "Preschool 2", 4: "Primary 1" };
 const gradeName = g => t(`grade.${g}`, GRADE_EN[g]);
 const EPS = 0.01;          // the paper's threshold for "essentially unaffected", in km-equivalents
 const DRAWS = 30, CAP = 2; // colour scale saturates at +/- CAP km
-const WIN = "#21918c", LOSE = "#b42318", FLAT = "#c9c9c9";
+const WIN = GAIN, LOSE = LOSS, FLAT = "#c9c9c9";   // not the DA teal, not the unplaced red
+const rgbOf = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const SES_RAMP = ["#f3e79b", "#c9d98a", "#8ec5a0", "#5aa8b0", "#3d7fa6", "#37518f"];
 
 // The paper's own figures (Section 6, "Who gains"). `reads` is whether the paper reads a gradient in
@@ -34,7 +36,7 @@ function gainColour(x) {
   if (!Number.isFinite(x)) return FLAT;
   if (Math.abs(x) <= EPS) return FLAT;
   const k = clamp(Math.abs(x) / CAP, 0.18, 1);
-  const [r, g, b] = x > 0 ? [33, 145, 140] : [180, 35, 24];
+  const [r, g, b] = rgbOf(x > 0 ? WIN : LOSE);
   return `rgba(${r},${g},${b},${(0.25 + 0.75 * k).toFixed(2)})`;
 }
 const sesColour = (v, lo, hi) => !Number.isFinite(v) ? "#e6e6e6"
