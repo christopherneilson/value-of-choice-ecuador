@@ -631,6 +631,23 @@ def logic_checks(pg, base, want):
         pg.evaluate("() => localStorage.removeItem('voc.lang')")
 
     if run("design"):
+        small_js = """() => { const out = [];
+          for (const el of document.querySelectorAll('body *')) {
+            if (el.closest('svg, sub, sup') || el.getClientRects().length === 0) continue;
+            if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+            const cs = getComputedStyle(el), px = parseFloat(cs.fontSize);
+            if (cs.textTransform !== 'uppercase' && cs.visibility !== 'hidden' && px < 12)
+              out.push(`${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}.${String(el.className).split(' ')[0]} ${px}px “${el.textContent.trim().slice(0, 24)}”`);
+          }
+          return out.slice(0, 6); }"""
+        for path in HAND_PAGES:
+            pg.goto(f"{base}{path}?lang=en", wait_until="load")
+            ready = PAGES.get(path, (None,))[0]
+            if ready:
+                pg.wait_for_function(ready, timeout=120000)
+            small = pg.evaluate(small_js)
+            check(not small, f"{path:26s} no text under 12 px but uppercase labels" + (f" ({small})" if small else ""))
+
         # one set of colours: every hand-written page links shared/tokens.css, and the stylesheet's values
         # are the ones shared/palette.js gives the scripts
         unlinked = [p for p in HAND_PAGES if "shared/tokens.css" not in pg.request.get(base + p).text()]
