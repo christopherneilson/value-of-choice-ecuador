@@ -535,6 +535,11 @@ export function applyStatic(root = document) {
     const k = el.dataset.i18n;
     el.innerHTML = lang === "es" ? (ES[k] ?? el.dataset.i18nEn) : el.dataset.i18nEn;
   }
+  // a label that is only an aria-label: <el data-i18n-aria="key" aria-label="English">
+  for (const el of root.querySelectorAll("[data-i18n-aria]")) {
+    if (el.dataset.i18nAriaEn === undefined) el.dataset.i18nAriaEn = el.getAttribute("aria-label") || "";
+    el.setAttribute("aria-label", lang === "es" ? (ES[el.dataset.i18nAria] ?? el.dataset.i18nAriaEn) : el.dataset.i18nAriaEn);
+  }
   document.documentElement.lang = lang;
   for (const b of document.querySelectorAll("[data-lang]")) { const on = b.dataset.lang === lang; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }
 }
@@ -548,12 +553,17 @@ export function setLang(l) {
   window.dispatchEvent(new CustomEvent("langchange", { detail: { lang: l } }));
 }
 
-// Renders "EN | ES" into `container` (an element or selector) and wires it.
+// Renders "EN | ES" into `container` (an element or selector) and wires it. The group's label follows the
+// language; each button is named in its own language; on a touch screen each is a 44 px target (the pages'
+// own styles make them about 27 px, which suits a mouse).
+const TOGGLE_CSS = "@media (pointer:coarse){.langtoggle button{min-width:44px;min-height:44px}}";
 export function mountToggle(container) {
   const host = typeof container === "string" ? document.querySelector(container) : container;
   if (!host) return;
-  host.innerHTML = `<span class="langtoggle" role="group" aria-label="Language">` +
-    `<button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="es" lang="es">ES</button></span>`;
+  if (!document.getElementById("voc-toggle-css"))
+    document.head.insertAdjacentHTML("beforeend", `<style id="voc-toggle-css">${TOGGLE_CSS}</style>`);
+  host.innerHTML = `<span class="langtoggle" role="group" aria-label="Language" data-i18n-aria="toggle.label">` +
+    `<button type="button" data-lang="en" lang="en" aria-label="English">EN</button><button type="button" data-lang="es" lang="es" aria-label="Español">ES</button></span>`;
   host.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
   applyStatic();
 }

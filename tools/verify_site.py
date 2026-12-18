@@ -235,6 +235,25 @@ def logic_checks(pg, base, want):
         check("Elige la regla" in pg.inner_text("h1"), f"{'lang':26s} a shared ?lang=es link carries to the next page")
         pg.evaluate("() => localStorage.removeItem('voc.lang')")
 
+        # F22: the toggle's group label follows the language, its buttons say which is on, and on a touch
+        # screen each is a 44 px target
+        pg.goto(f"{base}apply/?lang=es", wait_until="load")
+        lab = lambda: pg.get_attribute(".langtoggle", "aria-label")
+        pressed = lambda: pg.evaluate("() => [...document.querySelectorAll('.langtoggle [data-lang]')].map(b => b.dataset.lang + '=' + b.getAttribute('aria-pressed'))")
+        ok = lab() == "Idioma" and pressed() == ["en=false", "es=true"]
+        pg.click("[data-lang=en]")
+        check(ok and lab() == "Language" and pressed() == ["en=true", "es=false"],
+              f"{'lang':26s} the toggle's label follows the language and its buttons carry aria-pressed")
+        pg.evaluate("() => localStorage.removeItem('voc.lang')")
+        ctx = pg.context.browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+        tp = ctx.new_page()
+        tp.goto(f"{base}story/?lang=en", wait_until="load")
+        coarse = tp.evaluate("() => matchMedia('(pointer: coarse)').matches")
+        boxes = [tp.locator(f".langtoggle [data-lang={l}]").bounding_box() for l in ("en", "es")]
+        check(coarse and all(b and b["width"] >= 44 and b["height"] >= 44 for b in boxes),
+              f"{'lang':26s} on a touch screen each language button is at least 44 px ({[(round(b['width']), round(b['height'])) for b in boxes if b]})")
+        ctx.close()
+
     if run("apply"):
         grid = pg.request.get(base + "data/home_density_cells.json").json()
         schools = {x["id"]: x for x in pg.request.get(base + "data/schools.json").json()["schools"]}
