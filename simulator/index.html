@@ -121,9 +121,11 @@ footer{max-width:1240px;margin:0 auto;padding:0 22px 60px;font-size:12px;color:v
   <div class=card><h2 data-i18n="sim.try4.h">Try: follow one family</h2><p><span id=tryfam data-i18n="sim.try4.fam0">Click any dot, or <a href="?grade=2&rule=dc&family=16">open family 16</a>.</span> <span data-i18n="sim.try4.p">Each family's card shows its list, the school next door, and where each rule sends it — with the shortfall from its first choice in km-equivalent. Then <a href="?grade=2&rule=da&aware=0">make families know only their nearest school</a> and watch nearly everyone ask for it, or <a href="?grade=2&rule=da&aware=all">let every family know every school</a> and watch the value of choice grow as lists reach further.</span></p></div>
 </div>
 
+<nav id=pathnav></nav>
+
 <footer data-i18n="sim.footer">Families are synthetic: drawn from the paper's estimated demand model over the real schools, with homes sampled from a coarse density grid — no real applicant appears. School desirability is shown as a quintile band only.
 Rules follow the deployed design: deferred acceptance runs on the reported list with the remaining schools appended in distance order (priorities: sibling, reported, appended; one lottery per applicant–school pair); the distance rule assigns in distance order with one lottery per applicant; the benchmark applies stable improvement cycles to deferred acceptance (paper, Proposition 2). Basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script type=module src="app.js"></script>
-</body></html>
+<script type=module src="../shared/nav.js"></script></body></html>

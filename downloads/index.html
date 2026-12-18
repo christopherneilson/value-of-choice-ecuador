@@ -90,4 +90,5 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:#f6f6
 <script type=module>import * as I from "../shared/i18n.js"; I.init(); I.mountToggle("#langtoggle");
 const T = { en: "Downloads and teaching kit — The Value of Choice", es: "Descargas y material didáctico — El valor de elegir" };
 if (I.getLang() === "es") document.title = T.es; window.addEventListener("langchange", e => { document.title = T[e.detail.lang] || T.en; });</script>
-</div></body></html>
+<nav id=pathnav></nav>
+</div><script type=module src="../shared/nav.js"></script></body></html>

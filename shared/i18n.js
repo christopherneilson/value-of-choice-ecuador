@@ -444,6 +444,12 @@ const ES = {
   "story.legend.whogains": "Aceptación diferida, Inicial 1",
   "hero.note.dc": "la regla de distancia", "hero.note.da": "la aceptación diferida",
   "hero.pause": "Pausa", "hero.play": "Reproducir", "hero.bar": "Regla de asignación",
+  "nav.aria": "Páginas en orden de lectura", "nav.prev": "← Anterior", "nav.next": "Siguiente →", "nav.pos": "{i} de {n}",
+  "nav.t.home": "El artículo y sus materiales", "nav.t.story": "Por qué importa elegir", "nav.t.apply": "Postula a una escuela en Manta",
+  "nav.t.gains": "¿Quién gana?", "nav.t.simulator": "Elige la regla", "nav.t.toy": "¿Conviene mentir?",
+  "nav.t.planner": "¿Podría haberlo adivinado un planificador?", "nav.t.survey": "Lo que dijeron las familias",
+  "nav.t.ladder": "Dos escaleras de bienestar", "nav.t.calibration": "¿Reproduce el mercado sintético al artículo?",
+  "nav.t.downloads": "Descargas y material didáctico",
   "story.r.whogains.map": "El mapa no es este hallazgo: muestra las familias de Inicial 1 de este modelo bajo la aceptación diferida, y el modelo no reproduce el gradiente {src1}",
 };
 

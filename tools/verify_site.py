@@ -133,6 +133,7 @@ def check_contrast(pg, where, sel, what, prop="color", floor=4.5):
 RGB = {"dc": "rgb(123, 50, 148)", "da": "rgb(33, 145, 140)", "sic": "rgb(94, 201, 98)"}
 RED, BAD, RGB_GOOD = "rgb(228, 26, 28)", "rgb(180, 35, 24)", "rgb(26, 127, 55)"
 SLATE_RGB = ["rgb(47, 62, 76)", "rgb(107, 120, 133)", "rgb(213, 219, 225)"]
+NAV_ORDER = ["story/", "apply/", "gains/", "simulator/", "toy/", "planner/", "survey/", "ladder/", "calibration/", "downloads/"]
 HAND_PAGES = ["story/", "apply/", "simulator/", "gains/", "ladder/", "planner/", "toy/", "survey/", "calibration/", "downloads/"]
 
 
@@ -387,6 +388,28 @@ def logic_checks(pg, base, want):
         check(s["rule"] == "da" and not s["playing"] and pg.query_selector("#heroplay") is None,
               f"{'/':26s} under reduced motion the hero is still, on deferred acceptance, with no Play control")
         pg.emulate_media(reduced_motion="no-preference")
+
+    if run("nav"):
+        # F25: "Next" walks the reading path through every exhibit in order; the links follow the language
+        order, url = [], f"{base}story/?lang=en"
+        for _ in range(len(HAND_PAGES) + 2):
+            pg.goto(url, wait_until="load")
+            pg.wait_for_selector("#pathnav a[rel=prev]", timeout=30000)
+            order.append(pg.evaluate("() => location.pathname.split('/').filter(Boolean).pop()") + "/")
+            nxt = pg.query_selector("#pathnav a[rel=next]")
+            if not nxt:
+                break
+            url = urljoin(pg.url, nxt.get_attribute("href"))
+        check(order == NAV_ORDER, f"{'nav':26s} Next walks story to downloads through every exhibit ({' > '.join(o.strip('/') for o in order)})")
+        pg.goto(f"{base}story/?lang=en", wait_until="load")
+        pg.wait_for_selector("#pathnav a[rel=prev]", timeout=30000)
+        check(urljoin(pg.url, pg.get_attribute("#pathnav a[rel=prev]", "href")) == base, f"{'nav':26s} the first page's Previous leads to the landing page")
+        pg.goto(f"{base}toy/?lang=es", wait_until="load")
+        pg.wait_for_selector("#pathnav a[rel=next]", timeout=30000)
+        txt = pg.inner_text("#pathnav").lower()          # innerText applies the labels' uppercase
+        check("siguiente" in txt and "elige la regla" in txt and "planificador" in txt and "5 de 10" in txt,
+              f"{'nav':26s} in Spanish the links and their titles are Spanish")
+        pg.evaluate("() => localStorage.removeItem('voc.lang')")
 
     if run("design"):
         # one set of colours: every hand-written page links shared/tokens.css, and the stylesheet's values
