@@ -101,9 +101,19 @@ function cellBox(c, slack = 15) {
 }
 const inBox = (b, p) => p.lat >= b.s && p.lat <= b.n && p.lon >= b.w && p.lon <= b.e;
 const inGrid = p => cells.grids["0"].some(c => inBox(cellBox(c), p));
-const round5 = p => ({ lat: +p.lat.toFixed(5), lon: +p.lon.toFixed(5) });
+// A home is kept to 0.001 degree (about 110 m), in the page and so in the address a reader may copy or
+// share: a link never carries their doorstep. Of the four such points around a spot, the nearest one
+// inside the grid is taken (the one towards the cell's centre always is).
+function coarse(p) {
+  const la = [Math.floor(p.lat * 1000), Math.ceil(p.lat * 1000)].map(v => v / 1000);
+  const lo = [Math.floor(p.lon * 1000), Math.ceil(p.lon * 1000)].map(v => v / 1000);
+  const far = q => haversineKm(p.lat, p.lon, q.lat, q.lon);
+  const cands = la.flatMap(a => lo.map(b => ({ lat: a, lon: b }))).sort((u, v) => far(u) - far(v));
+  return cands.find(inGrid) ?? cands[0];
+}
+const kmBetween = (a, b) => haversineKm(a.lat, a.lon, b.lat, b.lon);
 function snapHome(p) {
-  if (inGrid(p)) return { home: round5(p), km: 0 };
+  if (inGrid(p)) return { home: coarse(p), km: 0 };
   let best = null, bestKm = Infinity;
   for (const c of cells.grids["0"]) {
     const b = cellBox(c, -20);                    // land 20 m inside the square, not on its edge
@@ -111,7 +121,8 @@ function snapHome(p) {
     const km = haversineKm(p.lat, p.lon, q.lat, q.lon);
     if (km < bestKm) { bestKm = km; best = q; }
   }
-  return { home: round5(best), km: bestKm };
+  const home = coarse(best);
+  return { home, km: kmBetween(p, home) };
 }
 function cellNear(lat, lon) {
   let best = null, bestKm = Infinity;
@@ -123,6 +134,8 @@ function cellNear(lat, lon) {
 function initMap() {
   map = L.map("map", { preferCanvas: true, zoomControl: true });
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
+  // the home gets a pane of its own above the schools' (and below the tooltips'), so no school hides it
+  map.createPane("home").style.zIndex = 640;
   cellLayer = L.layerGroup().addTo(map); lineLayer = L.layerGroup().addTo(map);
   schoolLayer = L.layerGroup().addTo(map); homeLayer = L.layerGroup().addTo(map);
   map.fitBounds(L.latLngBounds(avail().map(s => [s.lat, s.lon])).pad(0.08));
@@ -169,8 +182,8 @@ function drawHome() {
   homeLayer.clearLayers();
   if (!state.home) return;
   const ll = [state.home.lat, state.home.lon];        // a bullseye, which no school marker resembles
-  L.circleMarker(ll, { radius: 8, color: "#111", weight: 3, fillColor: "#fff", fillOpacity: 1, interactive: false }).addTo(homeLayer);
-  L.circleMarker(ll, { radius: 2.5, stroke: false, fillColor: "#111", fillOpacity: 1, interactive: false }).addTo(homeLayer);
+  L.circleMarker(ll, { pane: "home", radius: 9, color: "#111", weight: 3, fillColor: "#fff", fillOpacity: 1, interactive: false }).addTo(homeLayer);
+  L.circleMarker(ll, { pane: "home", radius: 3, stroke: false, fillColor: "#111", fillOpacity: 1, interactive: false }).addTo(homeLayer);
 }
 
 function drawLines() {
@@ -198,13 +211,19 @@ function renderLegend() {
 
 // ------------------------------------------------------------------------------ the home
 // `note` is a function, not a string, so it is written in whichever language is current when shown.
-function setHome(h, { note = null } = {}) {
+function setHome(h, { note = null, instant = false } = {}) {
   state.home = h; state.homeNote = note; state.moving = false;
   changed();
   $("#c_home").classList.add("done");
   for (const id of ["c_grade", "c_list"]) $("#" + id).classList.remove("off");
   drawCells(); drawHome(); drawSchools(); renderHomeControls(); renderList();
-  if (map) map.panTo([h.lat, h.lon]);
+  // close enough to see the street (zoom 15 or nearer); a flight, unless motion is reduced or the page is
+  // only restoring a shared link
+  if (map) {
+    const z = Math.max(map.getZoom(), 15);
+    if (instant || matchMedia("(prefers-reduced-motion: reduce)").matches) map.setView([h.lat, h.lon], z, { animate: false });
+    else map.flyTo([h.lat, h.lon], z, { duration: 0.7 });
+  }
 }
 const snappedNote = km => t("ap.s1.snapped", "No applicant families live exactly there, so your home is at the nearest place where they do, {km} km away.", { km: nf(km, 2) });
 function placeHome(p) {
@@ -213,8 +232,9 @@ function placeHome(p) {
 }
 function homeNear(s) {
   const c = cellNear(s.lat, s.lon);
-  setHome(round5(c), { note: () => t("ap.s1.near.note", "Your home is in the square nearest {s} where applicant families live, {km} km from it.",
-    { s: s.id, km: nf(haversineKm(c.lat, c.lon, s.lat, s.lon), 2) }) });
+  const h = coarse(c);
+  setHome(h, { note: () => t("ap.s1.near.note", "Your home is in the square nearest {s} where applicant families live, {km} km from it.",
+    { s: s.id, km: nf(kmBetween(h, s), 2) }) });
 }
 const DIRS = { n: [1, 0], s: [-1, 0], e: [0, 1], w: [0, -1] }, DIR_EN = { n: "north", s: "south", e: "east", w: "west" };
 const dirName = d => t(`ap.dir.${d}`, DIR_EN[d]);
@@ -225,7 +245,11 @@ function nudge(d) {
   if (!state.home) return;
   const [dy, dx] = DIRS[d], h = state.home, cosl = Math.cos(h.lat * Math.PI / 180), step = cellM() / M_PER_DEG;
   const p = { lat: h.lat + dy * step, lon: h.lon + dx * step / cosl };
-  if (inGrid(p)) return setHome(round5(p), { note: () => t("ap.s1.nudged", "Your home moved {m} m {d}.", { m: nf(cellM(), 0), d: dirName(d) }) });
+  // the note gives the distance actually moved, which the 0.001-degree rounding makes 220 to 330 m
+  if (inGrid(p)) {
+    const nh = coarse(p), m = Math.round(kmBetween(h, nh) * 100) * 10;
+    return setHome(nh, { note: () => t("ap.s1.nudged", "Your home moved {m} m {d}.", { m: nf(m, 0), d: dirName(d) }) });
+  }
   let best = null, bestM = Infinity;
   for (const c of cells.grids["0"]) {
     const y = (c.lat - h.lat) * M_PER_DEG, x = (c.lon - h.lon) * M_PER_DEG * cosl;
@@ -234,8 +258,10 @@ function nudge(d) {
     const m = Math.hypot(x, y);
     if (m < bestM) { bestM = m; best = c; }
   }
-  if (best && bestM <= 2000)
-    return setHome(round5(best), { note: () => t("ap.s1.nudged.gap", "No applicant families live {m} m {d}, so your home moved on to the next square where they do, {km} km away.", { m: nf(cellM(), 0), d: dirName(d), km: nf(bestM / 1000, 2) }) });
+  if (best && bestM <= 2000) {
+    const nh = coarse(best);
+    return setHome(nh, { note: () => t("ap.s1.nudged.gap", "No applicant families live {m} m {d}, so your home moved on to the next square where they do, {km} km away.", { m: nf(cellM(), 0), d: dirName(d), km: nf(kmBetween(h, nh), 2) }) });
+  }
   state.homeNote = () => t("ap.s1.nudge.none", "No applicant families live further {d}, so your home stayed where it was.", { d: dirName(d) });
   renderHome();
 }
@@ -363,7 +389,12 @@ function renderList() {
 function syncButtons() {
   for (const b of $$("#c_next button")) b.disabled = busy > 0;
   $("#submit").disabled = busy > 0 || !state.home || !state.truth.length;
+  setSwapLabel();
 }
+// After a swap the same button tells the truth again, so a reader can always get back to their real list.
+const swapped = () => !!(state.res && !state.stale && state.submitted && !sameList(state.submitted, state.truth));
+const setSwapLabel = () => { $("#swap").textContent = swapped()
+  ? t("ap.next.truth", "Tell the truth again") : t("ap.next.swap", "Swap my first two choices"); };
 const setAwareLabel = () => { $("#awareness").textContent = state.aware === "all"
   ? t("ap.next.aware.off", "Back to what families really know") : t("ap.next.aware", "Let every family know every school"); };
 
@@ -371,7 +402,7 @@ function clearResult() {
   state.res = null; state.truthful = null; state.submitted = null; state.stale = false; state.aware = "est";
   $("#c_result").hidden = true; $("#c_result").classList.remove("stale"); $("#stalenote").hidden = true;
   $("#c_next").hidden = true; $("#nextnote").innerHTML = "";
-  setAwareLabel();
+  setAwareLabel(); setSwapLabel();
   if (lineLayer) lineLayer.clearLayers();
 }
 // A change to the application leaves the last result on screen, greyed and marked out of date, until the
@@ -381,7 +412,7 @@ function markStale() {
   state.stale = true; state.truthful = null; state.aware = "est";
   $("#c_result").classList.add("stale"); $("#stalenote").hidden = false;
   $("#c_next").hidden = true; $("#nextnote").innerHTML = "";
-  setAwareLabel();
+  setAwareLabel(); setSwapLabel();
   if (lineLayer) lineLayer.clearLayers();
 }
 function changed() { version++; markStale(); }
@@ -437,9 +468,10 @@ function renderResult() {
   const cards = ["dc", "da"].map(rule => {
     const j = r.out[rule][0], rk = rankOf(r, j);
     const id = j < 0 ? "—" : r.out.ids[j];
-    const km = j < 0 ? "" : `${nf(r.out.km[j], 2)} km`;
+    const where = j < 0 ? "" : `${id} · ${nf(r.out.km[j], 2)} km`;
+    // what the rule gave you leads; which school and how far is the detail under it
     return `<div style="border-color:${C[rule]}"><div class=rl style="color:${RULE_TEXT[rule]}">${ruleName(rule)}</div>` +
-      `<div class=sc>${id}</div><div class=ch>${choiceLabel(rk)}</div><div class=km>${km}</div></div>`;
+      `<div class=ch>${choiceLabel(rk)}</div><div class=sc>${where}</div></div>`;
   }).join("");
 
   const rd = rankOf(r, r.out.dc[0]), ra = rankOf(r, r.out.da[0]);
@@ -498,6 +530,13 @@ function wireNext() {
     if (!state.stale) noteHtml(t("ap.n.again", "New lottery numbers, same list and the same market."));
   }));
   $("#swap").addEventListener("click", () => experiment(async () => {
+    if (swapped()) {
+      const before = state.res;
+      await submit(state.truth);
+      if (state.stale) return;
+      return noteHtml(t("ap.n.truth", "Back to your real ranking, with the same lottery numbers: your first choice in {b}% of lotteries, against {a}% with the swapped list.",
+        { a: nf(100 * firstShare(before, "da"), 0), b: nf(100 * firstShare(state.res, "da"), 0) }));
+    }
     if (state.truth.length < 2) return noteHtml(t("ap.n.swap.need", "List at least two schools first."));
     const lie = state.truth.slice(); [lie[0], lie[1]] = [lie[1], lie[0]];
     const truthful = await truthfulAt(state.seed, state.aware);
@@ -578,7 +617,7 @@ async function main() {
   [...$("#grades").children].forEach(b => { const on = +b.dataset.grade === state.grade; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
   renderGradeInfo(); fillNear(); renderHomeControls();
   $("#grades").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setGrade(+b.dataset.grade); });
-  $("#pickrandom").addEventListener("click", () => { state.truth = []; state.sib = null; setHome(typicalHome()); });
+  $("#pickrandom").addEventListener("click", () => { state.truth = []; state.sib = null; setHome(coarse(typicalHome())); });
   $("#movehome").addEventListener("click", () => setMoving(!state.moving));
   $("#neargo").addEventListener("click", () => { const s = byId($("#nearsel").value); if (s) homeNear(s); else $("#nearsel").focus(); });
   $("#nudge").addEventListener("click", e => { const b = e.target.closest("[data-dir]"); if (b) nudge(b.dataset.dir); });
@@ -598,10 +637,10 @@ async function main() {
   $("#submit").addEventListener("click", () => { submit(null); showResult(); });
   wireNext();
   window.addEventListener("langchange", () => {
-    homeHtml = ""; drawSchools(); fillNear(); renderHomeControls(); renderList(); renderGradeInfo(); renderLegend(); setAwareLabel();
+    homeHtml = ""; drawSchools(); fillNear(); renderHomeControls(); renderList(); renderGradeInfo(); renderLegend(); setAwareLabel(); setSwapLabel();
     if (state.res) renderResult();
   });
-  if (restored) { setHome(state.home, restored); if (state.truth.length) submit(null); } else { renderList(); }
+  if (restored) { setHome(state.home, { ...restored, instant: true }); if (state.truth.length) submit(null); } else { renderList(); }
   window.VOC.ready = true;
 }
 

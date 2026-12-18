@@ -253,7 +253,6 @@ const ES = {
   "ap.s1": "¿Dónde vives?",
   "ap.s1.none": "Todavía no hay casa. Haz clic en un cuadrado sombreado del mapa, elige una escuela cerca de la cual vivir o toma una casa típica.",
   "ap.s1.random": "Ponme en un lugar típico", "ap.s1.clear": "Empezar de nuevo",
-  "ap.s1.note": "Tu casa solo puede ir donde viven familias postulantes, en la grilla de densidad publicada de sus hogares, y las casas típicas se toman de esa misma grilla. Tu postulación nunca sale del navegador: nada de lo que escribes aquí se guarda ni se envía. La página sí recuerda tu elección de idioma, y los mosaicos del mapa se piden a OpenStreetMap.",
   "ap.s1.set": "Tu casa está puesta. La escuela más cercana que ofrece {grade} es <b>{s}</b>, a {km} km.",
   "ap.s1.moving": "Haz clic en el mapa donde debe quedar tu nueva casa: uno de los cuadrados sombreados, donde viven familias postulantes. Esc cancela.", "ap.s1.move": "Mover mi casa",
   "ap.s1.move.cancel": "Cancelar el cambio", "ap.s1.locked": "Hacer clic en el mapa deja tu casa donde está. Para moverla, usa «Mover mi casa».",
@@ -461,6 +460,9 @@ const ES = {
   "sim.fail.h": "No se pudo construir el mercado",
   "sim.fail.p": "Sus datos no se cargaron. Revisa la conexión y recarga la página; si vuelve a pasar, los detalles de abajo dicen qué falló.",
   "sim.fail.details": "Detalles",
+  "ap.s1.note": "Tu casa solo puede ir donde viven familias postulantes, en la grilla de densidad publicada de sus hogares, y las casas típicas se toman de esa misma grilla. Tu postulación nunca sale del navegador salvo que la compartas: tu casa (redondeada a unos 110 m), el nivel y la lista viven solo en la dirección de esta página, así que un enlace que copies los lleva, y nada se guarda ni se envía a ningún otro lugar. La página sí recuerda tu elección de idioma, y los mosaicos del mapa se piden a OpenStreetMap.",
+  "ap.next.truth": "Volver a decir la verdad",
+  "ap.n.truth": "De vuelta a tu orden real, con los mismos números de sorteo: tu primera opción en el {b}% de los sorteos, frente al {a}% con la lista cambiada.",
   "story.r.whogains.map": "El mapa no es este hallazgo: muestra las familias de Inicial 1 de este modelo bajo la aceptación diferida, y el modelo no reproduce el gradiente {src1}",
 };
 

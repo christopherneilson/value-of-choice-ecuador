@@ -408,6 +408,48 @@ def logic_checks(pg, base, want):
         check(r["submitted"] == r["truth"] == ["S45", "S48"] and "back to your real ranking" in pg.inner_text("#nextnote"),
               f"{'apply/':26s} the awareness experiment hands in the real ranking, not the swapped one")
 
+        # F39: after a swap the same button tells the truth again, and then offers the swap once more
+        pg.goto(f"{base}apply/?{APPLY_HOME}&list=S45,S48&seed=11&lang=en", wait_until="load")
+        pg.wait_for_function(idle, timeout=120000)
+        pg.click("#swap")
+        pg.wait_for_function(idle + " && window.VOC.result.submitted[0] === 'S48'", timeout=60000)
+        lab1 = pg.inner_text("#swap")
+        pg.click("#swap")
+        pg.wait_for_function(idle + " && window.VOC.result.submitted[0] === 'S45'", timeout=60000)
+        check(lab1 == "Tell the truth again" and pg.inner_text("#swap") == "Swap my first two choices"
+              and "Back to your real ranking" in pg.inner_text("#nextnote"),
+              f"{'apply/':26s} after a swap, the button tells the truth again and hands in the real ranking")
+
+        # F36: what each rule gave you leads the result; the school and its distance are the small print
+        size = lambda sel: pg.evaluate(f"() => parseFloat(getComputedStyle(document.querySelector('#result .res {sel}')).fontSize)")
+        check(size(".ch") >= 18 and size(".sc") <= 13 and re.match(r"^S\d+ · [\d.]+ km$", pg.inner_text("#result .res .sc")),
+              f"{'apply/':26s} each result card leads with the outcome ({size('.ch'):.0f} px) over the school and distance ({size('.sc'):.0f} px)")
+
+        # F38: a placed home is kept to 0.001 degree, in the page and in the address, and the page says the
+        # choices live in the address
+        pg.click("#movehome")
+        pg.evaluate("() => window.VOC.map.fire('click', { latlng: L.latLng(-0.96183, -80.63951) })")
+        pg.click("#submit")
+        pg.wait_for_function(idle + " && !window.VOC.stale", timeout=60000)
+        hq = parse_qs(urlparse(pg.url).query)
+        three = lambda s: re.match(r"^-?\d+(\.\d{1,3})?$", s or "") is not None
+        h = home()
+        check(three(hq.get("lat", [""])[0]) and three(hq.get("lon", [""])[0]) and str(h["lat"]) == hq["lat"][0]
+              and str(h["lon"]) == hq["lon"][0] and in_grid(h) and "live only in this page's address" in pg.inner_text("#c_home"),
+              f"{'apply/':26s} the home is kept to 0.001 degree, the address holds the same point, and the page says so ({hq.get('lat')}, {hq.get('lon')})")
+
+        # F35: the home has its own pane above the schools, a 9 px radius, and the map flies in to zoom 15
+        try:
+            pg.wait_for_function("() => window.VOC.map.getZoom() >= 15", timeout=10000)
+        except Exception:
+            pass                              # the check below reports the zoom it found
+        pane = pg.evaluate("""() => { const m = window.VOC.map, p = m.getPane('home'); let r = 0;
+            m.eachLayer(l => { if (l.options && l.options.pane === 'home' && l.getRadius) r = Math.max(r, l.getRadius()); });
+            return { z: +getComputedStyle(p).zIndex, over: +getComputedStyle(m.getPane('overlayPane')).zIndex,
+                     drawn: !!p.querySelector('canvas'), r, zoom: m.getZoom() }; }""")
+        check(pane["z"] > pane["over"] and pane["drawn"] and pane["r"] >= 9 and pane["zoom"] >= 15,
+              f"{'apply/':26s} the home sits in its own pane over the schools and the map zooms to it ({pane})")
+
         # the keyboard path to a home: live near a chosen school, then nudge it one square at a time
         pg.goto(f"{base}apply/?lang=en", wait_until="load")
         pg.wait_for_function("() => window.VOC && window.VOC.ready", timeout=120000)

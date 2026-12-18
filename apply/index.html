@@ -56,9 +56,8 @@ td.bandc{white-space:nowrap}
 .res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
 .res>div{border:1px solid var(--line);border-radius:10px;padding:9px 10px}
 .res .rl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
-.res .sc{font-size:22px;font-weight:700;line-height:1.15;margin:2px 0}
-.res .ch{font-size:13px}
-.res .km{font-size:12px;color:var(--mut)}
+.res .ch{font-size:20px;font-weight:700;line-height:1.2;margin:3px 0 2px}.res .ch::first-letter{text-transform:uppercase}
+.res .sc{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
 .verdict{font-size:14px;margin:8px 0 2px}
 .verdict b.good{color:var(--good)}.verdict b.bad{color:var(--bad)}
 .odds{margin-top:4px}
@@ -101,7 +100,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 22px 60px;font-size:12px;color:v
       <div class=acts><button class=btn id=pickrandom data-i18n="ap.s1.random">Put me somewhere typical</button><button class=btn id=movehome hidden aria-pressed=false>Move my home</button><button class=btn id=clearhome hidden data-i18n="ap.s1.clear">Start over</button></div>
       <div class=picker><label for=nearsel data-i18n="ap.s1.near">Or live near a school</label><select id=nearsel></select><button class=btn id=neargo data-i18n="ap.s1.near.go">Live there</button></div>
       <div class=picker id=nudge hidden><span id=nudgelab>Nudge it 300 m</span><span class=pad role=group aria-labelledby=nudgelab><button class=btn data-dir=n>↑</button><button class=btn data-dir=s>↓</button><button class=btn data-dir=w>←</button><button class=btn data-dir=e>→</button></span></div>
-      <div class=tiny style="margin-top:6px" data-i18n="ap.s1.note">Your home can only go where applicant families live, in the published density grid of their homes, and typical homes are drawn from the same grid. Your application never leaves the browser: nothing you enter here is stored or sent anywhere. The page does remember your choice of language, and the map's background tiles are fetched from OpenStreetMap.</div>
+      <div class=tiny style="margin-top:6px" data-i18n="ap.s1.note">Your home can only go where applicant families live, in the published density grid of their homes, and typical homes are drawn from the same grid. Your application never leaves the browser unless you share it: your home (rounded to about 110 m), grade and list live only in this page's address, so a link you copy carries them, and nothing is stored or sent anywhere else. The page does remember your choice of language, and the map's background tiles are fetched from OpenStreetMap.</div>
     </div>
 
     <div class="card off" id=c_grade>
@@ -135,7 +134,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 22px 60px;font-size:12px;color:v
       <h2 data-i18n="ap.next">Now try this</h2>
       <div class=acts>
         <button class=btn id=again data-i18n="ap.next.again">Run the lottery again</button>
-        <button class=btn id=swap data-i18n="ap.next.swap">Swap my first two choices</button>
+        <button class=btn id=swap>Swap my first two choices</button>
         <button class=btn id=awareness>Let every family know every school</button>
       </div>
       <div id=nextnote></div>
