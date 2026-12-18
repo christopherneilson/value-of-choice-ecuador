@@ -542,6 +542,23 @@ def logic_checks(pg, base, want):
         check(during == ["true", True] and not after and pg.inner_text("#scatnote") != before,
               f"{'gains/':26s} switching grade dims the old exhibit and marks it busy until the new run lands")
 
+    if run("ladder"):
+        # F51: the bands are buttons a keyboard can reach and press, and choosing one keeps focus on it
+        pg.goto(f"{base}ladder/?lang=en", wait_until="load")
+        pg.wait_for_selector(".band", timeout=30000)
+        all_btn = pg.evaluate("() => [...document.querySelectorAll('.band')].every(b => b.getAttribute('tabindex') === '0' && b.getAttribute('role') === 'button' && b.getAttribute('aria-label'))")
+        pg.focus(".band[data-key=ma2]")
+        pg.keyboard.press("Enter")
+        t1 = pg.inner_text("#sel_title")
+        on1 = pg.get_attribute(".band[data-key=ma2]", "aria-pressed")
+        pg.keyboard.press("Tab")
+        k2 = pg.evaluate("() => document.activeElement.dataset.key")
+        pg.keyboard.press(" ")
+        on2 = pg.evaluate("() => [...document.querySelectorAll('.band[aria-pressed=true]')].map(b => b.dataset.key)")
+        check(all_btn and t1 == "Algorithm refinements" and on1 == "true" and k2 and on2 == [k2]
+              and pg.evaluate("() => document.activeElement.dataset.key") == k2,
+              f"{'ladder/':26s} Tab reaches each band, Enter and Space choose it, and focus stays on it ({k2})")
+
     if run("hero"):
         # F17: a dot means "placed where it asked" (dark) or not (grey) under either rule; switching the rule
         # moves the lines from one assignment to the other instead of recolouring them

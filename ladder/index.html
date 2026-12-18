@@ -29,6 +29,7 @@ h1{font-size:30px;margin:6px 0 6px;letter-spacing:-.01em;line-height:1.2}
 .fig{border:1px solid var(--line);border-radius:12px;padding:10px}
 .fig svg{width:100%;height:auto;display:block}
 .band{cursor:pointer}.band:hover{filter:brightness(.92)}.band.on{stroke:#111;stroke-width:2}
+.band:focus{outline:none}.band:focus-visible{stroke:#111;stroke-width:4}
 .card{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .card h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 8px}
 .big{font-size:22px;font-weight:700;line-height:1.2;margin:0 0 6px}
@@ -49,9 +50,9 @@ h1{font-size:30px;margin:6px 0 6px;letter-spacing:-.01em;line-height:1.2}
 <div class=grid>
   <div class=fig id=fig></div>
   <aside>
-    <div class=card>
+    <div class=card aria-live=polite>
       <h2 data-i18n="lad.selected">Selected band</h2>
-      <div class=big id=sel_title data-i18n="lad.sel.hint">Click a band</div>
+      <div class=big id=sel_title data-i18n="lad.sel.hint">Choose a band: click it, or Tab to it and press Enter</div>
       <div class=sub id=sel_body></div>
     </div>
     <div class=card style="margin-top:14px">
