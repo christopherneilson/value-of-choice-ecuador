@@ -56,7 +56,16 @@ label.chk{font-size:13px;display:flex;gap:6px;align-items:center}
 .try{max-width:1240px;margin:0 auto;padding:0 22px 50px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 .try .card p{margin:4px 0 0;font-size:14px;color:#333}
 footer{max-width:1240px;margin:0 auto;padding:0 22px 60px;font-size:12px;color:var(--mut)}
-@media (max-width:900px){.layout{grid-template-columns:1fr}#map{height:460px}}
+.big .wait{font-size:16px;font-weight:400;color:var(--mut)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+details.more{margin-top:6px}details.more summary{font-size:13px;cursor:pointer}
+.errdet{margin-top:6px}.errdet code{display:block;white-space:pre-wrap;font-size:12px;color:var(--ink)}
+.mapstat{display:none}
+/* On a phone the map stays on screen while the controls scroll beneath it, with the result in one line under it */
+@media (max-width:900px){.layout{display:block}.mapcol{display:contents}
+  .mapstick{position:sticky;top:0;z-index:5;background:var(--bg);padding-bottom:6px}
+  #map{height:40vh;min-height:220px}.mapstat{display:block;font-size:13px;font-weight:600;padding-top:6px}
+  .legend{margin:6px 0 14px}}
 </style></head><body>
 
 <header>
@@ -68,38 +77,42 @@ footer{max-width:1240px;margin:0 auto;padding:0 22px 60px;font-size:12px;color:v
 </header>
 
 <div class=layout>
-  <div class=mapcol><div id=map></div><div class=legend id=legend></div></div>
+  <div class=mapcol><div class=mapstick><div id=map></div><div class=mapstat id=mapstat aria-hidden=true></div></div><div class=legend id=legend></div></div>
   <aside>
     <div class=card>
-      <h2 data-i18n="sim.grade">Grade</h2>
-      <div class=seg id=grades role=group aria-label="Grade">
+      <h2 id=gradeh data-i18n="sim.grade">Grade</h2>
+      <div class=seg id=grades role=group aria-labelledby=gradeh>
         <button data-grade=2 class=on aria-pressed=true data-i18n="grade.2">Preschool 1</button><button data-grade=3 aria-pressed=false data-i18n="grade.3">Preschool 2</button><button data-grade=4 aria-pressed=false data-i18n="grade.4">Primary 1</button>
       </div>
       <div class=tiny id=gradeinfo style="margin-top:6px"></div>
     </div>
     <div class=card>
-      <h2 data-i18n="sim.rule">Assignment rule</h2>
-      <div class=seg id=rules role=group aria-label="Assignment rule">
+      <h2 id=ruleh data-i18n="sim.rule">Assignment rule</h2>
+      <div class=seg id=rules role=group aria-labelledby=ruleh>
         <button data-rule=dc aria-pressed=false data-i18n="rule.dc">Distance rule</button><button data-rule=da class=on aria-pressed=true data-i18n="rule.da">Deferred acceptance</button><button data-rule=sic aria-pressed=false data-i18n="rule.sic">Benchmark</button>
       </div>
       <div class=tiny id=ruleinfo style="margin-top:6px"></div>
     </div>
     <div class=card>
       <h2 data-i18n="sim.outcome">Outcome under this rule</h2>
-      <div class=big id=headline aria-live=polite>—</div>
+      <div class=big id=headline><span class=wait data-i18n="sim.building">Building the market…</span></div>
       <div class=sub id=headsub></div>
       <table style="margin-top:8px"><thead><tr><th></th><th data-i18n="sim.th.dc">Distance</th><th data-i18n="sim.th.da">DA</th><th data-i18n="sim.th.sic">Benchmark</th></tr></thead>
       <tbody id=metrics></tbody></table>
       <div class=tiny id=recovered style="margin-top:8px"></div>
       <div class=tiny id=paper style="margin-top:4px"></div>
+      <div id=simstatus class=vh role=status aria-live=polite></div>
     </div>
     <div class=card>
       <h2 data-i18n="sim.play">Play with the model</h2>
       <div class=slider><label for=seats data-i18n="sim.seats">Seats (congestion dial)</label><output id=seats_o>×1.00</output><input type=range id=seats min=0.4 max=2 step=0.05 value=1></div>
       <div class=slider><label for=sxi data-i18n="sim.sxi">How different schools are (σ<sub>ξ</sub>)</label><output id=sxi_o></output><input type=range id=sxi min=0 max=3 step=0.05 value=1></div>
       <div class=slider><label for=seps data-i18n="sim.seps">Idiosyncratic taste (σ<sub>ε</sub>)</label><output id=seps_o></output><input type=range id=seps min=0.2 max=3 step=0.05 value=1></div>
-      <div class=slider><label for=sgam data-i18n="sim.sgam">Distance-taste heterogeneity (σ<sub>γ</sub>)</label><output id=sgam_o></output><input type=range id=sgam min=0 max=2 step=0.05 value=1></div>
       <div class=slider><label for=aware data-i18n="sim.aware">How many schools families know (awareness)</label><output id=aware_o></output><input type=range id=aware min=0 max=9 step=0.5 value=1.5></div>
+      <details class=more id=moreparams><summary data-i18n="sim.more">One more parameter (σ<sub>γ</sub>)</summary>
+        <div class=slider><label for=sgam data-i18n="sim.sgam">Distance-taste heterogeneity (σ<sub>γ</sub>)</label><output id=sgam_o></output><input type=range id=sgam min=0 max=2 step=0.05 value=1></div>
+        <div class=tiny data-i18n="sim.sgam.note">Kept apart because it barely moves this market: with the other sliders at ×1, taking it from one end to the other changes the synthetic gain from choice by less than 0.1 km in every grade.</div>
+      </details>
       <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
         <button class=btn id=reset data-i18n="sim.reset">Reset</button>
         <label class=chk><input type=checkbox id=lines checked> <span data-i18n="sim.lines">show a sample of home→school links</span></label>
@@ -109,7 +122,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 22px 60px;font-size:12px;color:v
     <div class=card>
       <h2 data-i18n="sim.family">Follow one family</h2>
       <form id=famform class=tiny style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><label for=famno data-i18n="fam.number">Family number</label><input type=number id=famno min=1 step=1 style="width:70px;font:inherit;font-size:12px;padding:3px 5px;border:1px solid #ccc;border-radius:6px"><button class=btn type=submit data-i18n="fam.go">Go</button></form>
-      <div id=family aria-live=polite></div>
+      <div id=family></div>
     </div>
   </aside>
 </div>

@@ -12,7 +12,7 @@ CI (node tools/check_syntax.mjs, node tools/check_links.mjs, node tools/check_i1
 node engine/test_engine.mjs) do not need a browser and are not repeated here.
 """
 import argparse, math, re, sys
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse, parse_qs
 from playwright.sync_api import sync_playwright
 
 sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
@@ -176,6 +176,114 @@ def logic_checks(pg, base, want):
         pg.goto(f"{base}simulator/?grade=2&rule=da&seats=0.6&lang=en", wait_until="load")
         pg.wait_for_function("() => /not placed/.test(document.querySelector('#legend').innerText)", timeout=120000)
         check(True, f"{'simulator/':26s} with seats ×0.6 the key adds the unplaced families the map now draws")
+
+        SIM_READY = "() => /\\d+%/.test(document.querySelector('#headline').textContent)"
+        S = f"{'simulator/':26s}"
+        # F28: a rule switch shows who moved. Families placed in a different school from the comparison rule's
+        # are outlined and counted in the key; the benchmark moves far fewer families away from deferred
+        # acceptance than deferred acceptance moves away from the distance rule.
+        pg.goto(f"{base}simulator/?lang=en", wait_until="load")
+        pg.wait_for_function("() => /outlined/.test(document.querySelector('#legend').innerText)", timeout=120000)
+        moved = lambda: re.search(r"outlined: in a different school under ([a-z ]+) \(([\d,]+) on this map\)", leg())
+        m_da = moved()
+        pg.click("#rules [data-rule=sic]")
+        pg.wait_for_function("() => /under deferred acceptance \\(/.test(document.querySelector('#legend').innerText)", timeout=60000)
+        m_sic = moved()
+        n_da, n_sic = (int(m.group(2).replace(",", "")) if m else -1 for m in (m_da, m_sic))
+        check(m_da and m_da.group(1) == "the distance rule" and 0 < n_sic < n_da,
+              f"{S} the key counts the outlined families that changed school ({n_da} against the distance rule, {n_sic} for the benchmark)")
+
+        # F30: welfare is shown as the gain over the distance rule, zero there, and the deferred-acceptance
+        # cell is the gain the note quotes
+        rows = pg.evaluate("() => [...document.querySelectorAll('#metrics tr')].map(tr => [...tr.cells].map(c => c.textContent))")
+        rec = re.search(r"gain ([\d.]+) km-equivalent per family", pg.inner_text("#recovered"))
+        check(rows[-1][0].startswith("Gain over the distance rule") and rows[-1][1] == "0.00" and rec and rows[-1][2] == "+" + rec.group(1),
+              f"{S} the welfare row is the gain over the distance rule, and its DA cell is the quoted gain ({rows[-1][1:]})")
+
+        # F31: each slider reads out what is printed beside it
+        vt = pg.evaluate("() => ['seats', 'sxi', 'seps', 'sgam', 'aware'].map(k => [document.getElementById(k).getAttribute('aria-valuetext'), document.getElementById(k + '_o').textContent])")
+        check(all(a and a == b for a, b in vt), f"{S} every slider's aria-valuetext is the value printed beside it")
+
+        # F32: nothing is live but one status line; it stays quiet until the reader acts, then says the outcome
+        live = pg.evaluate("() => ['#headline', '#family'].map(s => document.querySelector(s).getAttribute('aria-live'))")
+        pg.goto(f"{base}simulator/?lang=en", wait_until="load")
+        pg.wait_for_function(SIM_READY, timeout=120000)
+        quiet = pg.text_content("#simstatus") == "" and pg.get_attribute("#simstatus", "role") == "status"
+        pg.click("#rules [data-rule=dc]")
+        pg.wait_for_function("() => /^Distance rule, Preschool 1: \\d+% in their first choice, \\d+% in a school they listed\\.$/.test(document.querySelector('#simstatus').textContent)", timeout=10000)
+        said = pg.text_content("#simstatus")
+        pg.evaluate("() => { const s = document.getElementById('seats'); s.value = 0.6; s.dispatchEvent(new Event('input')); }")
+        pg.wait_for_timeout(2500)
+        drag_quiet = pg.text_content("#simstatus") == said
+        check(live == [None, None] and quiet and drag_quiet,
+              f"{S} one status line speaks when a change settles, not on load or during a drag")
+
+        # F33: the address carries the scenario, and opening it restores what was on screen
+        pg.evaluate("() => { const s = document.getElementById('seats'); s.value = 0.6; s.dispatchEvent(new Event('change')); }")
+        pg.wait_for_function("() => document.querySelector('#simstatus').textContent !== " + repr(said), timeout=60000)
+        pg.click("#lines")
+        q = parse_qs(urlparse(pg.url).query)
+        wrote = q.get("rule") == ["dc"] and q.get("seats") == ["0.6"] and q.get("lines") == ["0"] and "grade" not in q
+        pg.goto(pg.url, wait_until="load")
+        pg.wait_for_function(SIM_READY, timeout=120000)
+        check(wrote and pg.get_attribute("#rules [data-rule=dc]", "aria-pressed") == "true" and pg.input_value("#seats") == "0.6"
+              and not pg.is_checked("#lines"), f"{S} rule, sliders and links go into the address and come back from it ({urlparse(pg.url).query})")
+
+        # F29: σγ sits in a closed disclosure unless a link moves it, and its note's claim holds in the engine
+        closed = pg.evaluate("() => !document.getElementById('sgam').closest('details').open")
+        pg.goto(f"{base}simulator/?sgam=1.5&lang=en", wait_until="load")
+        pg.wait_for_function(SIM_READY, timeout=120000)
+        opened = pg.evaluate("() => document.getElementById('sgam').closest('details').open")
+        span = pg.evaluate("""async () => {
+            const E = await import(new URL('../engine/engine.js', location.href).href);
+            const M = await import(new URL('./market.js', location.href).href);
+            const schools = await fetch('../data/schools.json').then(r => r.json()), out = {};
+            for (const g of [2, 3, 4]) {
+              const base = E.buildMarket(schools, await fetch(`../data/applicants_g${g}.json`).then(r => r.json()));
+              const gains = [0, 1, 2].map(s => E.simulate(M.deriveMarket(base, { grade: g, aware: base.baseAware, sxi: 1, seps: 1, sgam: s, seats: 1 }), { draws: 10, seed: 7 }).gainKmDaOverDc);
+              out[g] = +(Math.max(...gains) - Math.min(...gains)).toFixed(3);
+            }
+            return out; }""")
+        check(closed and opened and all(v < 0.1 for v in span.values()),
+              f"{S} σγ waits in a closed disclosure (a link that moves it opens it); its note holds: the gain moves {span} km")
+
+        # F34: a message while the market builds; a sentence, not the browser's error, if the data fail
+        held = []
+        pg.route("**/data/applicants_g2.json", lambda route: held.append(route))
+        pg.goto(f"{base}simulator/?lang=en", wait_until="load")
+        pg.wait_for_timeout(1000)
+        building = "Building the market" in pg.inner_text("#headline")
+        for r in held:
+            r.abort()
+        pg.unroute("**/data/applicants_g2.json")
+        pg.route("**/data/applicants_g2.json", lambda route: route.abort())
+        pg.goto(f"{base}simulator/?lang=en", wait_until="load")
+        pg.wait_for_function("() => /Could not build the market/.test(document.querySelector('#headline').textContent)", timeout=60000)
+        sub = pg.evaluate("() => { const h = document.querySelector('#headsub'), d = h.querySelector('details'); return { open: !!(d && d.open), said: h.firstChild.textContent, detail: d ? d.querySelector('code').textContent : '' }; }")
+        pg.unroute("**/data/applicants_g2.json")
+        check(building and not sub["open"] and "Check the connection" in sub["said"] and sub["detail"],
+              f"{S} it says the market is building, and on failure explains in words with the error behind Details ({sub['detail']})")
+
+        # F31: the button groups are named by their visible headings, so the names follow the language
+        pg.goto(f"{base}simulator/?lang=es", wait_until="load")
+        pg.wait_for_function(SIM_READY, timeout=120000)
+        check(pg.get_by_role("group", name="Nivel").count() == 1 and pg.get_by_role("group", name="Regla de asignación").count() == 1,
+              f"{S} in Spanish the grade and rule groups are named Nivel and Regla de asignación")
+        pg.evaluate("() => localStorage.removeItem('voc.lang')")
+
+        # F45: on a phone the map stays at the top, under half the screen, while the sliders are on screen
+        ctx = pg.context.browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+        tp = ctx.new_page()
+        tp.goto(f"{base}simulator/?lang=en", wait_until="load")
+        tp.wait_for_function(SIM_READY, timeout=120000)
+        tp.evaluate("() => document.getElementById('seps').scrollIntoView({ block: 'end' })")
+        tp.wait_for_timeout(300)
+        geo = tp.evaluate("() => { const m = document.getElementById('map').getBoundingClientRect(), s = document.getElementById('seps').getBoundingClientRect();"
+                          " return { mt: m.top, mb: m.bottom, st: s.top, sb: s.bottom, vh: innerHeight, stat: document.getElementById('mapstat').innerText,"
+                          " fits: document.documentElement.scrollWidth <= innerWidth }; }")
+        ctx.close()
+        check(geo["fits"] and abs(geo["mt"]) <= 1 and geo["mb"] <= 0.5 * geo["vh"] and geo["mb"] <= geo["st"] and geo["sb"] <= geo["vh"] and "in their first choice" in geo["stat"],
+              f"{S} at 390 px the map stays on top (bottom at {geo['mb']:.0f} of {geo['vh']} px) with the result under it while a slider is on screen")
 
     if run("story"):
         pg.goto(f"{base}story/?lang=en", wait_until="load")

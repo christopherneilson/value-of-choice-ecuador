@@ -58,7 +58,6 @@ const ES = {
   "sim.row.listed": "Asignados a una escuela de su lista, %",
   "sim.row.first": "Asignados a su primera opción, %",
   "sim.row.km": "Distancia promedio a la escuela, km",
-  "sim.row.welfare": "Bienestar promedio, km equivalentes",
   "sim.recovered": "La aceptación diferida cierra <b>{rec}%</b> de la brecha de bienestar entre la regla de distancia y la referencia (ganancia de {gain} km equivalentes por familia). El {near}% de las familias pone primero a su escuela más cercana; las demás aceptan una mediana de {extra} km más de viaje. Las familias consideran {m} escuelas en promedio.",
   "sim.paper": "<b>Artículo, datos reales ({grade}):</b> regla de distancia {dcl}% en lista · AD {dal}% en lista, {daf}% en primera opción · AD cierra {rec} del rango. <i>Cálculo de los autores a partir de los datos de postulación, no una cifra del artículo:</i> el {near}% pone primero a la más cercana.",
   "sim.paper.rec.4": "cerca de cero (sensible a convenciones)",
@@ -78,7 +77,7 @@ const ES = {
   "fam.first": "primera opción", "fam.choice": "opción n.º {r}", "fam.unlisted": "fuera de su lista", "fam.unassigned": "sin asignar",
   "fam.note": "Último sorteo. «vs. 1.ª» es cuánto le falta a la asignación respecto de la primera opción de la familia, en utilidad equivalente en km. Línea punteada: primera opción; líneas continuas: adónde la envía cada regla.",
 
-  "sim.loading": "cargando…", "fam.number": "Número de familia", "fam.go": "Ir",
+  "fam.number": "Número de familia", "fam.go": "Ir",
   // ----------------------------------------------------------------- story
   "story.crumb.tag": "el argumento, paso a paso",
   "story.h1": "Por qué importa elegir — aunque la mayoría de las familias quiera la escuela de al lado",
@@ -450,6 +449,18 @@ const ES = {
   "nav.t.planner": "¿Podría haberlo adivinado un planificador?", "nav.t.survey": "Lo que dijeron las familias",
   "nav.t.ladder": "Dos escaleras de bienestar", "nav.t.calibration": "¿Reproduce el mercado sintético al artículo?",
   "nav.t.downloads": "Descargas y material didáctico",
+  "sim.building": "Construyendo el mercado…",
+  "sim.more": "Un parámetro más (σ<sub>γ</sub>)",
+  "sim.sgam.note": "Queda aparte porque casi no mueve este mercado: con las demás perillas en ×1, llevarlo de un extremo al otro cambia la ganancia sintética de elegir en menos de 0,1 km en cada nivel.",
+  "sim.row.gain": "Ganancia sobre la regla de distancia, km equivalentes por familia",
+  "sim.cmp.dc": "la regla de distancia", "sim.cmp.da": "la aceptación diferida", "sim.cmp.sic": "la referencia",
+  "sim.legend.moved": "con borde: en otra escuela bajo {rule} ({n} en este mapa)",
+  "sim.status": "{rule}, {grade}: {first}% en su primera opción, {listed}% en una escuela de su lista.",
+  "sim.status.family": "Familia {i}: {rule} la asigna a {s} ({where}).",
+  "sim.status.family0": "Familia {i}: {rule} la deja sin asignar.",
+  "sim.fail.h": "No se pudo construir el mercado",
+  "sim.fail.p": "Sus datos no se cargaron. Revisa la conexión y recarga la página; si vuelve a pasar, los detalles de abajo dicen qué falló.",
+  "sim.fail.details": "Detalles",
   "story.r.whogains.map": "El mapa no es este hallazgo: muestra las familias de Inicial 1 de este modelo bajo la aceptación diferida, y el modelo no reproduce el gradiente {src1}",
 };
 
