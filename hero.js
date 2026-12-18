@@ -134,6 +134,8 @@ async function main() {
   host.hidden = false;
   $("#herobar").addEventListener("click", e => { const b = e.target.closest("[data-rule]"); if (b) { setPlaying(false); go(b.dataset.rule); } });
   host.addEventListener("pointerenter", () => { held = true; });
+  // a pointer already resting on the hero when the page loads never "enters" it; any movement inside counts
+  host.addEventListener("pointermove", () => { held = true; });
   host.addEventListener("pointerleave", () => { held = false; });
   host.addEventListener("focusin", () => { held = true; });
   host.addEventListener("focusout", e => { if (!host.contains(e.relatedTarget)) held = false; });
