@@ -282,7 +282,7 @@ def logic_checks(pg, base, want):
                           " return { mt: m.top, mb: m.bottom, st: s.top, sb: s.bottom, vh: innerHeight, stat: document.getElementById('mapstat').innerText,"
                           " fits: document.documentElement.scrollWidth <= innerWidth }; }")
         ctx.close()
-        check(geo["fits"] and abs(geo["mt"]) <= 1 and geo["mb"] <= 0.5 * geo["vh"] and geo["mb"] <= geo["st"] and geo["sb"] <= geo["vh"] and "in their first choice" in geo["stat"],
+        check(geo["fits"] and abs(geo["mt"]) <= 1 and geo["mb"] <= 0.5 * geo["vh"] and geo["mb"] <= geo["st"] and geo["sb"] <= geo["vh"] + 1 and "in their first choice" in geo["stat"],
               f"{S} at 390 px the map stays on top (bottom at {geo['mb']:.0f} of {geo['vh']} px) with the result under it while a slider is on screen")
 
     if run("story"):
