@@ -524,6 +524,24 @@ def logic_checks(pg, base, want):
         pg.emulate_media(reduced_motion="no-preference")
         pg.set_viewport_size({"width": 1360, "height": 1000})
 
+    if run("gains"):
+        # F48: the lede leads with the finding, the paper's split, and the model's limit sits by the chart
+        pg.goto(f"{base}gains/?lang=en", wait_until="load")
+        pg.wait_for_function("() => window.VOC && window.VOC.gains", timeout=120000)
+        lede = pg.inner_text("header p")
+        cav = pg.evaluate("() => { const c = document.querySelector('.cav'); return c ? [c.closest('.card').contains(document.getElementById('scatter')), c.textContent] : [false, '']; }")
+        check(lede.startswith("The gain from choice is concentrated") and all(x in lede for x in ["51.8%", "1.43", "31.1%", "17.1%"])
+              and len(lede.split()) <= 60 and cav[0] and "does not reproduce" in cav[1],
+              f"{'gains/':26s} the lede states the paper's split in {len(lede.split())} words; the model's limit sits in the chart's card")
+        # F49: while another grade's lotteries run, the old exhibit is dimmed and marked busy
+        before = pg.inner_text("#scatnote")
+        pg.click('#grades [data-grade="3"]')
+        during = pg.evaluate("() => { const e = document.getElementById('exhibit'); return [e.getAttribute('aria-busy'), e.classList.contains('busy')]; }")
+        pg.wait_for_function("() => !document.getElementById('exhibit').hasAttribute('aria-busy')", timeout=120000)
+        after = pg.evaluate("() => document.getElementById('exhibit').classList.contains('busy')")
+        check(during == ["true", True] and not after and pg.inner_text("#scatnote") != before,
+              f"{'gains/':26s} switching grade dims the old exhibit and marks it busy until the new run lands")
+
     if run("hero"):
         # F17: a dot means "placed where it asked" (dark) or not (grey) under either rule; switching the rule
         # moves the lines from one assignment to the other instead of recolouring them

@@ -216,7 +216,6 @@ const ES = {
   // ------------------------------------------------------------- who gains
   "wg.crumb.tag": "quién gana",
   "wg.h1": "¿Quién gana?",
-  "wg.lede": "El promedio esconde a quién le toca. En el mapa, familia por familia: quiénes quedan mejor con la asignación por preferencias que con la regla de distancia y quiénes no. Este mercado sintético reproduce de cerca la incidencia del artículo: concentrada en la mitad de las familias, con la mayor parte del resto sin cambio. No reproduce el otro hallazgo distributivo del artículo, que en Inicial 2 las ganancias caen con la escolaridad del barrio, y el gráfico pone ambos lado a lado porque vale la pena saber por qué no puede.",
   "wg.grade": "Grado", "wg.colour": "Colorear por", "wg.colour.gain": "Ganancia de elegir", "wg.colour.ses": "Escolaridad del barrio",
   "wg.n": "{n} familias · {seats} cupos · promedio de {d} sorteos", "wg.running": "Corriendo los sorteos…",
   "wg.grad.h": "Ganancia por barrio: el artículo frente a este modelo",
@@ -460,6 +459,8 @@ const ES = {
   "ap.s1.note": "Tu casa solo puede ir donde viven familias postulantes, en la grilla de densidad publicada de sus hogares, y las casas típicas se toman de esa misma grilla. Tu postulación nunca sale del navegador salvo que la compartas: tu casa (redondeada a unos 110 m), el nivel y la lista viven solo en la dirección de esta página, así que un enlace que copies los lleva, y nada se guarda ni se envía a ningún otro lugar. La página sí recuerda tu elección de idioma, y los mosaicos del mapa se piden a OpenStreetMap.",
   "ap.next.truth": "Volver a decir la verdad",
   "src.engine.ps1": "motor, sintético, Inicial 1",
+  "wg.lede": "La ganancia de elegir está concentrada. En el nivel de ingreso del artículo, el 51,8% de las familias gana, 1,43 km equivalentes cada una; el 31,1% queda asignada igual bajo ambas reglas y el 17,1% pierde terreno. El mapa muestra la misma división familia por familia, en un mercado sintético que la reproduce de cerca.",
+  "wg.grad.cav": "Este modelo no reproduce el otro hallazgo del artículo, que en Inicial 2 las ganancias caen con la escolaridad del barrio. El gráfico pone ambos lado a lado porque vale la pena saber por qué no puede: ver «Cómo leer esto» más abajo.",
   "story.s6.p1": "En Inicial 2 las ganancias son progresivas: las familias de barrios cuyos adultos tienen menos escolaridad ganan más, y el contraste se sostiene al remuestrear manzanas censales enteras. En Inicial 1 las medias por cuartil también descienden, pero el contraste no se distingue de cero, así que el artículo no lee un gradiente allí. Las familias de barrios con más escolaridad son más reacias a la distancia: la regla de distancia ya les servía.",
   "story.s6.more": "Las cifras del artículo",
   "story.s6.d1": "Ganancia media del artículo por cuartil de escolaridad del barrio, del más bajo al más alto. Inicial 2: +0,49, +0,38, +0,34, +0,15 km equivalentes; el contraste entre extremos, +0,34 km, tiene un intervalo del 95% de +0,09 a +0,61 al remuestrear manzanas censales (p de permutación = 0,010). Inicial 1: +0,79, +0,68, +0,68, +0,59 km; el contraste de +0,20 km cubre el cero cuando el remuestreo respeta la manzana (−0,01 a +0,37; p = 0,075). En Inicial 1 gana el 51,8% de las familias, unos 1,4 km cada una.",

@@ -218,8 +218,10 @@ function render() {
 // -------------------------------------------------------------------------------- wire
 async function reload() {
   $("#nline").textContent = t("wg.running", "Running the lotteries…");
-  await compute();
-  render();
+  const ex = $("#exhibit");
+  ex.classList.add("busy"); ex.setAttribute("aria-busy", "true");
+  try { await compute(); render(); }
+  finally { ex.classList.remove("busy"); ex.removeAttribute("aria-busy"); }
   const u = new URL(location.href); u.searchParams.set("grade", state.grade); u.searchParams.set("colour", state.colour);
   history.replaceState(null, "", u);
 }
