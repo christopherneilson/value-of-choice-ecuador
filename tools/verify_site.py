@@ -74,10 +74,10 @@ PAGES = {
              ["in the configuration the paper analyses no list does better than the truth",
               "static sibling priority, one quota per school", "dynamic sibling priority and family linking"],
              ["en la configuración que analiza el artículo", "prioridad de hermano dinámica"]),
-    "planner/": ("() => /S\d\d/.test(document.querySelector('#school').textContent)",
+    "planner/": (r"() => /S\d\d/.test(document.querySelector('#school').textContent)",
                  ["Could a planner have guessed", "building footprint"],
                  ["¿Podría haberlo adivinado", "Superficie construida"]),
-    "survey/": ("() => /\d/.test(document.querySelector('#nline').textContent)",
+    "survey/": (r"() => /\d/.test(document.querySelector('#nline').textContent)",
                 ["no published count between one and four families", "55.0%", "70.6%", "1,873 respondents"],
                 ["ningún conteo publicado está entre una y cuatro", "55,0%"]),
     "ladder/": (None, ["3.3% of the range"], ["3,3% del rango"]),
@@ -318,6 +318,55 @@ def logic_checks(pg, base, want):
                   f"{'apply/':26s} on a phone, handing in brings the result into view and focuses its heading ({motion})")
         pg.emulate_media(reduced_motion="no-preference")
         pg.set_viewport_size({"width": 1360, "height": 1000})
+
+    if run("hero"):
+        # F17: a dot means "placed where it asked" (dark) or not (grey) under either rule; switching the rule
+        # moves the lines from one assignment to the other instead of recolouring them
+        pg.goto(f"{base}?lang=en", wait_until="load")
+        pg.wait_for_function("() => window.VOC && window.VOC.hero", timeout=60000)
+        st = lambda: pg.evaluate("() => window.VOC.heroState()")
+        fills = lambda: set(pg.evaluate("() => [...document.querySelectorAll('#herosvg .hd circle')].map(c => c.getAttribute('fill'))"))
+        ends = lambda: pg.evaluate("() => [...document.querySelectorAll('#herosvg .hl line')].map(l => l.getAttribute('x2') + ',' + l.getAttribute('y2'))")
+        check(st()["playing"] and pg.is_visible("#heroplay"), f"{'/':26s} the hero switches rules at first, beside a visible Pause button")
+        pg.click("#herobar [data-rule=dc]")
+        pg.wait_for_timeout(1200)
+        f_dc, e_dc = fills(), ends()
+        pg.click("#herobar [data-rule=da]")
+        pg.wait_for_timeout(1200)
+        f_da, e_da = fills(), ends()
+        moved = sum(a != b for a, b in zip(e_dc, e_da))
+        check(f_dc | f_da <= {"#2f3e4c", "#cdcdcd"} and moved > 50,
+              f"{'/':26s} one colour for placed-where-asked under both rules, and {moved} lines move between the assignments")
+        check(not st()["playing"], f"{'/':26s} choosing a rule stops the switching")
+        # F19: each of the paper's figures is named by its rule
+        note = pg.inner_text("#heronote")
+        check("50% under the distance rule and 78% under deferred acceptance" in note, f"{'/':26s} the note names the rule of each paper figure")
+        # F18: the switching holds under the pointer, stops on Pause, and ends on deferred acceptance by itself
+        pg.goto(f"{base}?lang=en", wait_until="load")
+        pg.wait_for_function("() => window.VOC && window.VOC.hero", timeout=60000)
+        pg.hover("#herosvg")
+        r0 = st()["rule"]
+        pg.wait_for_timeout(4200)
+        check(st()["held"] and st()["rule"] == r0, f"{'/':26s} the switching holds while the pointer is on the picture")
+        pg.mouse.move(2, 2)
+        pg.wait_for_function("() => !window.VOC.heroState().playing", timeout=40000)
+        s = st()
+        check(s["rule"] == "da" and s["switches"] >= 3 and "Play" in pg.inner_text("#heroplay"),
+              f"{'/':26s} after a few switches the hero stops on deferred acceptance and offers Play")
+        pg.click("#heroplay")
+        check(st()["playing"] and "Pause" in pg.inner_text("#heroplay"), f"{'/':26s} Play starts it again")
+        pg.click("#heroplay")
+        r0 = st()["rule"]
+        pg.mouse.move(2, 2)
+        pg.wait_for_timeout(4200)
+        check(not st()["playing"] and st()["rule"] == r0, f"{'/':26s} Pause stops it")
+        pg.emulate_media(reduced_motion="reduce")
+        pg.goto(f"{base}?lang=en", wait_until="load")
+        pg.wait_for_function("() => window.VOC && window.VOC.hero", timeout=60000)
+        s = st()
+        check(s["rule"] == "da" and not s["playing"] and pg.query_selector("#heroplay") is None,
+              f"{'/':26s} under reduced motion the hero is still, on deferred acceptance, with no Play control")
+        pg.emulate_media(reduced_motion="no-preference")
 
     if run("design"):
         # one set of colours: every hand-written page links shared/tokens.css, and the stylesheet's values

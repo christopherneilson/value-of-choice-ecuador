@@ -399,10 +399,10 @@ const ES = {
   "dl.terms.p": "Estos archivos son materiales derivados y sintéticos de los autores, publicados junto al documento de trabajo para docencia e investigación; cita el artículo al usarlos. Los registros de postulación y las respuestas de la encuesta subyacentes son datos confidenciales del Ministerio de Educación y respuestas individuales; no están aquí y no pueden compartirse. Consultas y solicitudes: <a href=\"mailto:christopher.neilson@yale.edu\">christopher.neilson@yale.edu</a>.",
   // ------------------------------------------------------------ landing hero
   "hero.stat": "El <b>{p}%</b> queda en una escuela que la familia pidió",
-  "hero.note": "Un sorteo de la Manta sintética, con los tres grados de ingreso. Las cifras del propio artículo para esas dos proporciones son {a}% y {b}%.",
+  "hero.note": "Un sorteo de la Manta sintética, con los tres grados de ingreso. Las cifras del propio artículo para esa misma proporción son {a}% bajo {dc} y {b}% bajo {da}.",
   "hero.cta": "Postula tú mismo →",
   "hero.leg.got": "familia ubicada donde pidió", "hero.leg.not": "ubicada donde no pidió", "hero.leg.school": "escuela",
-  "hero.alt": "Un mapa de la Manta sintética. Cada punto es una familia, coloreada cuando queda en una escuela que pidió y gris cuando no, con una línea hacia la escuela que le tocó. Mostrando: {r}.",
+  "hero.alt": "Un mapa de la Manta sintética. Cada punto es una familia, oscura cuando queda en una escuela que pidió y gris cuando no, con una línea hacia la escuela que le tocó. Mostrando: {r}.",
   // ------------------------------------------------------- landing card tags
   "tag.apply": "POSTULA", "tag.story": "RELATO", "tag.gains": "QUIÉN GANA", "tag.sim": "SIMULADOR", "tag.toy": "MERCADO DE JUGUETE", "tag.game": "JUEGO", "tag.survey": "ENCUESTA", "tag.figure": "FIGURA", "tag.downloads": "DESCARGAS", "tag.calibration": "CALIBRACIÓN", "tag.appendix": "APÉNDICE",
   // --------------------------------------------------------------- landing
@@ -442,6 +442,8 @@ const ES = {
   "sim.tip.seats": "cupos", "sim.tip.placed": "asignados",
   // ---------------------------------------------------------------- added 13 Dec 2026 (design pass), pending native review
   "story.legend.whogains": "Aceptación diferida, Inicial 1",
+  "hero.note.dc": "la regla de distancia", "hero.note.da": "la aceptación diferida",
+  "hero.pause": "Pausa", "hero.play": "Reproducir", "hero.bar": "Regla de asignación",
   "story.r.whogains.map": "El mapa no es este hallazgo: muestra las familias de Inicial 1 de este modelo bajo la aceptación diferida, y el modelo no reproduce el gradiente {src1}",
 };
 
