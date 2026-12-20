@@ -323,9 +323,12 @@ landing page and appendix publication-ready · privacy checks.
    you to C, ranking B first gets B; under DA the truth already gets B and no list beats it. The page
    shows both mechanisms' outcomes, the Boston rounds, a verdict, and every one of the six lists.
 9. **Welfare ladder, live.** *Done 2026-09-05* (`ladder/`). Figure 6 as two stacked bars on a
-   common scale from the figure code's own numbers (NY 6.69/8.54/0.62/3.11 of 18.96 miles; Manta
-   levels −0.1036/0.5832/0.5857/0.6807 km-eq.), click a band for what it can and cannot attribute.
-   No engine; every number labelled paper or AAP (2017).
+   common scale. *Redrawn 2026-12-20* to the paper's December revision (Figure 6 as in the release
+   build): three shared bands per column, NY 15.23/0.62/3.11 of 18.96 miles (AAP's 6.69 + 8.54 drawn
+   as one band, as the paper does, which retires the old "New York bundles coordination" reading) and
+   Manta Preschool 1 at the posterior-mean utilities, 0.188/0.0005/0.025 of 0.214 utility units
+   (88.1/0.2/11.7%); click a band for what it measures. No engine; every number labelled paper or
+   AAP (2017). The site's PDF and landing abstract still predate the revision (republish at the upload).
 10. **Survey explorer.** *Done 2026-09-05* (`survey/`). The pre-results parent survey as aggregates
     sliced by two lenses — application-list length (all / one school / two or more) × entry grade —
     with eight cards: reasons for not listing more (the one information-friction answer highlighted),

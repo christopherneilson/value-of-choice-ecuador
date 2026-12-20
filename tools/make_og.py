@@ -38,7 +38,7 @@ PAGES = [
     ("survey", "survey/", "What families said",
      "The pre-results parent survey as aggregates you can slice: why lists were short, and whether families were right.", "#1a7f37"),
     ("ladder", "ladder/", "Two welfare ladders",
-     "New York's move to coordinated assignment beside Manta's move from a distance rule to preferences, on one scale.", "#3f8f3f"),
+     "New York's high schools beside Manta's preschools on one scale: acting on preferences is most of the range in both.", "#3f8f3f"),
     ("calibration", "calibration/", "Does the synthetic market reproduce the paper?",
      "Every number the synthetic population produces beside the paper's: what matches, what does not, and why.", "#5a5a5a"),
     ("downloads", "downloads/", "Downloads and teaching kit",
