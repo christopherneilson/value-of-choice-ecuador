@@ -66,7 +66,7 @@ PAGES = {
                 "two reasons for the gradient", "51.8"],
                ["no lee un gradiente aquí", "acota el hallazgo a Inicial 2", "dos razones para el gradiente"]),
     "story/": ("() => window.VOC && window.VOC.story === true",
-               ["3.3% of the welfare range", "in Manta, 0.3%", "On this map,"],
+               ["3.3% of the welfare range", "less than half a percent in Manta", "On this map,"],
                ["3,3%", "En este mapa,"]),
     "simulator/": ("() => /\\d+%/.test(document.querySelector('#headline').textContent)",
                    ["Paper, real data", "96.31", "93.31", "Authors' calculation from the application data", "but ranks"],

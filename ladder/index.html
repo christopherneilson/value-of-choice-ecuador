@@ -1,14 +1,14 @@
 <!doctype html><html lang=en><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
 <title>Two welfare ladders — The Value of Choice</title>
-<meta name="description" content="The paper's Figure 6, live: New York's move to coordinated assignment beside Manta's move from a distance rule to preferences, on a common scale — and what each band can and cannot attribute.">
+<meta name="description" content="The paper's welfare ladder (Figure 5 of its December 2026 revision), live: New York's high-school match beside Manta's Preschool 1 on a common scale, where the lowest band, acting on elicited preferences, measures the same thing in both.">
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <!-- og:start (tools/make_og.py) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The Value of Choice">
 <meta property="og:url" content="https://www.christopher-neilson.com/value-of-choice-ecuador/ladder/">
 <meta property="og:title" content="Two welfare ladders">
-<meta property="og:description" content="New York's move to coordinated assignment beside Manta's move from a distance rule to preferences, on one scale.">
+<meta property="og:description" content="New York's high schools beside Manta's Preschool 1 on one scale: acting on preferences is most of the range in both.">
 <meta property="og:image" content="https://www.christopher-neilson.com/value-of-choice-ecuador/og/ladder.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Two welfare ladders">
@@ -35,7 +35,7 @@ h1{font-size:30px;margin:6px 0 6px;letter-spacing:-.01em;line-height:1.2}
 .big{font-size:22px;font-weight:700;line-height:1.2;margin:0 0 6px}
 .sub{font-size:14px;color:#333}
 .src{display:inline-block;font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:10px;padding:0 7px;margin-left:4px;vertical-align:1px}
-.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px;color:#333;margin-top:10px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#333;margin:6px 4px 2px}
 .legend span i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .tiny{font-size:12px;color:var(--mut)}
 .cta{display:inline-block;margin-top:14px;font-size:14px;text-decoration:none;color:var(--ink);border:1px solid #ccc;border-radius:9px;padding:7px 12px}
@@ -44,11 +44,13 @@ h1{font-size:30px;margin:6px 0 6px;letter-spacing:-.01em;line-height:1.2}
 
 <div class=crumb><a href="../" data-i18n="site.title">The Value of Choice in Centralized School Assignment</a> · <span data-i18n="lad.crumb.tag">two welfare ladders</span></div>
 <div id=langtoggle></div>
-<h1 data-i18n="lad.h1">Two reforms, two ladders — and what each rung can claim</h1>
-<p class=lede data-i18n="lad.lede">New York City moved <em>out of</em> an uncoordinated system into coordinated assignment; Manta moved from one coordinated rule to another, changing only the objective. Put the two welfare decompositions on a common scale and the biggest bands look alike — but they are not the same object. Click a band.</p>
+<h1 data-i18n="lad.h1">Two settings, one scale: acting on preferences delivers most of the possible gain</h1>
+<p class=lede data-i18n="lad.lede">New York City's high-school match and Manta's Preschool 1, side by side. Each bar runs from assigning children by proximity (0%) to the assignment that maximizes average utility given only school capacities (100%). The lowest band measures the same thing in both: the gain from switching from proximity to deferred acceptance on the rankings families submit. Click a band.</p>
 
 <div class=grid>
-  <div class=fig id=fig></div>
+  <div class=fig><div id=fig></div>
+    <div class=legend><span><i style="background:var(--slate)"></i><span data-i18n="lad.leg.reform">acting on elicited preferences (the same measure in both)</span></span><span><i style="background:var(--slate-mid)"></i><span data-i18n="lad.leg.algo">algorithm refinements</span></span><span><i style="background:var(--slate-light)"></i><span data-i18n="lad.leg.other">beyond ordinal efficiency</span></span></div>
+  </div>
   <aside>
     <div class=card aria-live=polite>
       <h2 data-i18n="lad.selected">Selected band</h2>
@@ -57,10 +59,9 @@ h1{font-size:30px;margin:6px 0 6px;letter-spacing:-.01em;line-height:1.2}
     </div>
     <div class=card style="margin-top:14px">
       <h2 data-i18n="lad.point">The point</h2>
-      <div class=sub data-i18n="lad.point.body">New York's 45.0% band <b>bundles</b> coordination, digitization and acting on preferences — none of the three can be separated out. Manta held the first two fixed and changed only the objective, so its 87.6% band is <b>acting on preferences alone</b>. Read the thin mid-grey bands too: what a cleverer algorithm adds among coordinated mechanisms is 3.3% of the range in New York and 0.3% in Manta.</div>
+      <div class=sub data-i18n="lad.point.body">Acting on elicited preferences is most of the range in both settings: <b>80.3%</b> in New York and <b>88.1%</b> in Manta's Preschool 1. Refining the algorithm among coordinated mechanisms adds little, 3.3% of the range in New York and 0.2% in Manta. The rest, 16.4% and 11.7%, only cardinal information could close: how much more a family values one school than another, not just their order. The columns differ in units and in setting, so only the shares are compared. In the more congested Preschool 2, deferred acceptance closes 42.8% of the same range.</div>
     </div>
-    <div class=legend><span><i style="background:var(--slate)"></i><span data-i18n="lad.leg.reform">the band each setting is about</span></span><span><i style="background:var(--slate-mid)"></i><span data-i18n="lad.leg.algo">algorithm refinements</span></span><span><i style="background:var(--slate-light)"></i><span data-i18n="lad.leg.other">scaffolding neither setting claims</span></span></div>
-    <p class=tiny data-i18n="lad.sources">Manta: the paper's Table 7 levels (distance rule −0.104, deferred acceptance 0.583, constrained-efficient benchmark 0.586, unconstrained maximum 0.681 km-equivalent; Preschool 1). New York: redrawn from the span totals published in Abdulkadiroğlu, Agarwal and Pathak (2017), 18.96 miles of willingness to travel; their single 3.73-mile "potential algorithm improvements" band is split into its two printed components so the columns compare like with like.</p>
+    <p class=tiny data-i18n="lad.sources">Manta: Figure 5 of the paper's December 2026 revision (Figure 6 in the September version posted on this site, which predates the revision), Preschool 1, at the model's central (posterior-mean) estimates: distance rule to deferred acceptance 0.188, deferred acceptance to the constrained-efficient benchmark 0.0005, that benchmark to the unconstrained maximum 0.025, of a range of 0.214 utility units (the model's own scale, not converted to kilometres). New York: redrawn from Figure 5 and Table 8 of Abdulkadiroğlu, Agarwal and Pathak (2017), a range of 18.96 miles of willingness to travel from their “neighborhood assignment” to their “utilitarian assignment”; their 3.73-mile “potential algorithm improvements” band is divided, as their Table 8 implies, into 0.62 and 3.11 miles.</p>
     <a class=cta href="../story/" data-i18n="lad.cta">Read the argument step by step →</a>
   </aside>
 </div>
