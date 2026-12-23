@@ -323,12 +323,16 @@ landing page and appendix publication-ready · privacy checks.
    you to C, ranking B first gets B; under DA the truth already gets B and no list beats it. The page
    shows both mechanisms' outcomes, the Boston rounds, a verdict, and every one of the six lists.
 9. **Welfare ladder, live.** *Done 2026-09-05* (`ladder/`). Figure 6 as two stacked bars on a
-   common scale. *Redrawn 2026-12-20* to the paper's December revision (Figure 6 as in the release
-   build): three shared bands per column, NY 15.23/0.62/3.11 of 18.96 miles (AAP's 6.69 + 8.54 drawn
+   common scale. *Redrawn 2026-12-20* to the paper's December revision (Figure 5 of the release
+   build; Figure 6 in the September PDF the site serves): three shared bands per column, NY 15.23/0.62/3.11 of 18.96 miles (AAP's 6.69 + 8.54 drawn
    as one band, as the paper does, which retires the old "New York bundles coordination" reading) and
    Manta Preschool 1 at the posterior-mean utilities, 0.188/0.0005/0.025 of 0.214 utility units
-   (88.1/0.2/11.7%); click a band for what it measures. No engine; every number labelled paper or
-   AAP (2017). The site's PDF and landing abstract still predate the revision (republish at the upload).
+   (88.1/0.2/11.7%); click a band for what it measures. The figure is drawn at the width it is shown
+   at (a phone gets 12 px labels, not a shrunk 620-wide drawing), with the legend under it. No engine;
+   every number labelled paper or AAP (2017). The story's step-4 sentence was reworded the same day (no "New York's move to coordinated
+   assignment"; Manta's refinement as "less than half a percent", true in both versions). The site's
+   PDF, landing abstract, the story's benchmark line (99.6/0.3/87.6%) and the simulator's paper
+   shares (99.6/82.3%) still follow the September version (republish at the upload).
 10. **Survey explorer.** *Done 2026-09-05* (`survey/`). The pre-results parent survey as aggregates
     sliced by two lenses — application-list length (all / one school / two or more) × entry grade —
     with eight cards: reasons for not listing more (the one information-friction answer highlighted),

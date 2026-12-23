@@ -23,12 +23,12 @@ const MA = { total: MA_LEVEL.max - MA_LEVEL.dc, dec: 3, unit: "ma", bands: [
   { key: "ma1", v: MA_LEVEL.da - MA_LEVEL.dc, kind: "reform" }, { key: "ma2", v: MA_LEVEL.ttc - MA_LEVEL.da, kind: "algo" }, { key: "ma3", v: MA_LEVEL.max - MA_LEVEL.ttc, kind: "other" } ] };
 
 const TXT = () => ({
-  ny1: [t("lad.ny1.h", "Acting on elicited preferences"), t("lad.ny1.b", "From their “neighborhood assignment”, itself a coordinated assignment (deferred acceptance with applicants and schools ranking one another by distance), to the coordinated mechanism acting on submitted rankings: 80.3% of the range (15.23 miles), the “about 80 percent” Abdulkadiroğlu, Agarwal and Pathak report. Their Figure 5 prints this band as two spans, 6.69 and 8.54 miles, divided at an approximation to the uncoordinated mechanism New York used before 2003; that mechanism has no counterpart in Manta, so the two are drawn as one.")],
-  ny2: [t("lad.ny2.h", "Algorithm refinements"), t("lad.ny2.b", "From deferred acceptance to the ordinal Pareto-efficient matching: 3.3% of the range (0.62 miles), of which 0.11 miles is the step to the student-optimal stable matching.")],
-  ny3: [t("lad.ny3.h", "Beyond ordinal efficiency"), t("lad.ny3.b", "From the ordinally Pareto-efficient assignment — which is not itself stable — to the unconstrained utilitarian optimum: 16.4% (3.11 miles). Only cardinal information could close it.")],
-  ma1: [t("lad.ma1.h", "Acting on elicited preferences"), t("lad.ma1.b", "Manta's move from the distance rule to deferred acceptance, Preschool 1: 88.1% of the range (0.188 of 0.214 utility units), at the posterior-mean utilities. Both endpoints are coordinated assignments made by one centralized algorithm; only what it acts on changes. Unlike New York's hypothetical proximity benchmark, the distance rule is the one that governed the market before the pilot, and it rationed contested seats by a common lottery.")],
-  ma2: [t("lad.ma2.h", "Algorithm refinements"), t("lad.ma2.b", "From deferred acceptance to the constrained-efficient (TTC) benchmark: 0.2% of the range (0.0005 utility units). Where seats are slack, stable improvement cycles and top trading cycles improve almost nothing over deferred acceptance.")],
-  ma3: [t("lad.ma3.h", "Beyond ordinal efficiency"), t("lad.ma3.b", "From the benchmark to the unconstrained cardinal maximum, the capacity-feasible assignment of the same estimated utilities that maximizes mean welfare: 11.7% of the range (0.025 utility units). No priority-respecting mechanism can reach it.")],
+  ny1: [t("lad.ny1.h", "Acting on elicited preferences"), t("lad.ny1.b", "From Abdulkadiroğlu, Agarwal and Pathak's \u201cneighborhood assignment\u201d, itself a coordinated assignment (deferred acceptance with applicants and schools ranking one another by distance), to the coordinated mechanism acting on submitted rankings: 80.3% of the range (15.23 miles), the \u201cabout 80 percent\u201d they report. Their Figure 5 prints this band as two spans, 6.69 and 8.54 miles, divided at their approximation to the best case for the uncoordinated mechanism New York used before 2003, in which applicants rank schools optimally; that mechanism has no counterpart in Manta, so the two are drawn here as one band.")],
+  ny2: [t("lad.ny2.h", "Algorithm refinements"), t("lad.ny2.b", "From deferred acceptance to the ordinally Pareto-efficient assignment: 3.3% of the range (0.62 miles), of which 0.11 miles is the step to the student-optimal stable matching.")],
+  ny3: [t("lad.ny3.h", "Beyond ordinal efficiency"), t("lad.ny3.b", "From the ordinally Pareto-efficient assignment \u2014 which is not itself stable \u2014 to the unconstrained utilitarian optimum: 16.4% of the range (3.11 miles). Only cardinal information, how much more a family values one school than another, could close it.")],
+  ma1: [t("lad.ma1.h", "Acting on elicited preferences"), t("lad.ma1.b", "Manta's move from the distance rule to deferred acceptance, Preschool 1: 88.1% of the range (0.188 of 0.214 utility units), at the model's central estimates. Both endpoints are coordinated assignments made by one centralized algorithm; only what it acts on changes. Where New York's proximity benchmark is hypothetical, Manta's simulates the rule that governed the market before the pilot; and where New York's gives each school's seats to the closest applicants, Manta's rationed contested seats by a common lottery.")],
+  ma2: [t("lad.ma2.h", "Algorithm refinements"), t("lad.ma2.b", "From deferred acceptance to the constrained-efficient benchmark (top trading cycles; stable improvement cycles reach the same assignment): 0.2% of the range (0.0005 utility units). In Preschool 1, 93% of applicants already hold their stated first choice, so there is almost nothing left to trade.")],
+  ma3: [t("lad.ma3.h", "Beyond ordinal efficiency"), t("lad.ma3.b", "From the benchmark to the unconstrained cardinal maximum, the assignment of the same estimated utilities that maximizes average welfare given only school capacities: 11.7% of the range (0.025 utility units). No priority-respecting mechanism can reach it.")],
 });
 const UNIT = () => ({ ny: t("lad.unit.ny", "miles"), ma: t("lad.unit.ma", "utility units") });
 
@@ -36,31 +36,44 @@ let selected = null;
 const attr = s => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
 // Each band is a button: it takes focus, says what it is and whether it is the one described, and
-// answers Enter and Space as well as a click.
-function bar(x, w, spec, label, H, top, T) {
+// answers Enter and Space as well as a click. Under each column, as in the paper's figure: its name,
+// what it covers, and what 100% stands for.
+function bar(x, w, spec, head, H, top, T, narrow) {
   let y = top + H, out = "";
   const scale = H / spec.total;
   for (const b of spec.bands) {
     const h = b.v * scale; y -= h;
     const pct = 100 * b.v / spec.total;
     out += `<rect class="band${selected === b.key ? " on" : ""}" data-key="${b.key}" tabindex="0" role="button" aria-pressed="${selected === b.key}" aria-label="${attr(T[b.key][0])}, ${nf(pct, 1)}%" x="${x}" y="${y.toFixed(2)}" width="${w}" height="${Math.max(h, 1.2).toFixed(2)}" fill="${COL[b.kind]}" stroke="#fff" stroke-width="1"></rect>`;
-    if (h > 14) out += `<text x="${x + w / 2}" y="${(y + h / 2 + 4).toFixed(2)}" font-size="12" text-anchor="middle" fill="${b.kind === "other" ? "#111" : "#fff"}" pointer-events="none">${nf(pct, 1)}%</text>`;
-    else out += `<text x="${x + w + 6}" y="${(y + h / 2 + 4).toFixed(2)}" font-size="11" fill="#333" pointer-events="none">${nf(pct, 1)}%</text>`;
+    if (h > 16) out += `<text x="${x + w / 2}" y="${(y + h / 2 + 4).toFixed(2)}" font-size="12" text-anchor="middle" fill="${b.kind === "other" ? "#111" : "#fff"}" pointer-events="none">${nf(pct, 1)}%</text>`;
+    else out += `<text x="${x + w + 6}" y="${(y + h / 2 + 4).toFixed(2)}" font-size="12" fill="#333" pointer-events="none">${nf(pct, 1)}%</text>`;
   }
-  out += `<text x="${x + w / 2}" y="${top + H + 20}" font-size="13" text-anchor="middle" fill="#111" font-weight="600">${label}</text>`;
-  out += `<text x="${x + w / 2}" y="${top + H + 36}" font-size="11" text-anchor="middle" fill="#666">${nf(spec.total, spec.dec)} ${UNIT()[spec.unit]} = 100%</text>`;
+  const cx = x + w / 2, y0 = top + H;
+  out += `<text x="${cx}" y="${y0 + 19}" font-size="13" text-anchor="middle" fill="#111" font-weight="600">${head[0]}</text>`;
+  out += `<text x="${cx}" y="${y0 + 35}" font-size="12" text-anchor="middle" fill="#555">${head[1]}</text>`;
+  // On a phone the two "100% = ..." lines would run into each other, so each takes two lines there.
+  const total = `${nf(spec.total, spec.dec)} ${UNIT()[spec.unit]}`;
+  if (narrow) out += `<text x="${cx}" y="${y0 + 51}" font-size="12" text-anchor="middle" fill="#555">100% =</text><text x="${cx}" y="${y0 + 66}" font-size="12" text-anchor="middle" fill="#555">${total}</text>`;
+  else out += `<text x="${cx}" y="${y0 + 51}" font-size="12" text-anchor="middle" fill="#555">100% = ${total}</text>`;
   return out;
 }
 
+// The figure is drawn at the width it is shown at, so its 12 px labels stay 12 px on a phone instead
+// of shrinking with a fixed 620-wide drawing.
 function render() {
-  const W = 620, H = 380, top = 30, bh = 300, T = TXT();
+  const box = $("#fig"), T = TXT();
+  const W = Math.round(Math.min(620, Math.max(280, box.clientWidth || 620)));
+  const narrow = W < 460, top = 14, bh = narrow ? 250 : 300, H = top + bh + (narrow ? 74 : 60);
+  const x0 = 44, x1 = W - 8, plot = x1 - x0;
+  const bw = Math.min(150, Math.round(plot * 0.3));
+  const xs = [x0 + plot * 0.27 - bw / 2, x0 + plot * 0.73 - bw / 2].map(Math.round);
   const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t("lad.aria", "Two stacked bars: New York and Manta welfare decompositions on a common scale")}">
-    ${[0, 25, 50, 75, 100].map(p => `<line x1="60" x2="${W - 20}" y1="${(top + bh - bh * p / 100).toFixed(1)}" y2="${(top + bh - bh * p / 100).toFixed(1)}" stroke="#eee"></line><text x="52" y="${(top + bh - bh * p / 100 + 4).toFixed(1)}" font-size="11" text-anchor="end" fill="#666">${p}%</text>`).join("")}
-    ${bar(110, 150, NY, t("lad.ny.label", "New York City (2003–04)"), bh, top, T)}
-    ${bar(380, 150, MA, t("lad.ma.label", "Manta (2021), Preschool 1"), bh, top, T)}
+    ${[0, 25, 50, 75, 100].map(p => `<line x1="${x0}" x2="${x1}" y1="${(top + bh - bh * p / 100).toFixed(1)}" y2="${(top + bh - bh * p / 100).toFixed(1)}" stroke="#eee"></line><text x="${x0 - 6}" y="${(top + bh - bh * p / 100 + 4).toFixed(1)}" font-size="12" text-anchor="end" fill="#666">${p}%</text>`).join("")}
+    ${bar(xs[0], bw, NY, [t("lad.ny.name", "New York City"), t("lad.ny.detail", "high schools, 2003–04")], bh, top, T, narrow)}
+    ${bar(xs[1], bw, MA, [t("lad.ma.name", "Manta"), t("lad.ma.detail", "Preschool 1, 2021")], bh, top, T, narrow)}
   </svg>`;
-  $("#fig").innerHTML = svg;
-  $("#fig").querySelectorAll(".band").forEach(r => {
+  box.innerHTML = svg;
+  box.querySelectorAll(".band").forEach(r => {
     r.addEventListener("click", () => select(r.dataset.key));
     r.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(r.dataset.key); } });
   });
@@ -82,7 +95,7 @@ function describe() {
   const T = TXT();
   if (selected && T[selected]) {
     $("#sel_title").textContent = T[selected][0];
-    $("#sel_body").innerHTML = T[selected][1] + `<span class=src>${selected.startsWith("ma") ? t("src.paper", "paper, real data") : t("lad.src.ny", "Abdulkadiroğlu, Agarwal & Pathak (2017)")}</span>`;
+    $("#sel_body").innerHTML = T[selected][1] + `<span class=src>${selected.startsWith("ma") ? t("src.paper", "paper, real data") : t("lad.src.ny", "Abdulkadiroğlu, Agarwal and Pathak (2017)")}</span>`;
   } else { $("#sel_title").textContent = t("lad.sel.hint", "Choose a band: click it, or Tab to it and press Enter"); $("#sel_body").textContent = ""; }
 }
 
@@ -90,3 +103,6 @@ i18nInit(); mountToggle("#langtoggle");
 if (getLang() === "es") document.title = "Dos escaleras de bienestar — El valor de elegir";
 window.addEventListener("langchange", e => { document.title = e.detail.lang === "es" ? "Dos escaleras de bienestar — El valor de elegir" : "Two welfare ladders — The Value of Choice"; render(); });
 render();
+// Redraw when the figure's width changes (a rotated phone, a resized window), not on every pixel.
+let drawnW = $("#fig").clientWidth;
+new ResizeObserver(() => { const w = $("#fig").clientWidth; if (Math.abs(w - drawnW) > 8) { drawnW = w; render(); } }).observe($("#fig"));
