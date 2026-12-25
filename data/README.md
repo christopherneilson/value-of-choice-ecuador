@@ -33,8 +33,8 @@ band's expected value under N(0, σ_ξ²) with the paper's σ_ξ for that grade.
   "applicants": [ { "id": "g2-0001", "lat": ..., "lon": ..., "gamma": -1.9122, "K": 2, "M": 2,
                     "sib": null, "rol": ["S56", "S63"], "u": [ ...one value per school in `schools` order... ] } ] }
 ```
-The synthetic families of one grade. `params` are the paper's published estimates from Table 9, the
-main specification (not from either robustness table):
+The synthetic families of one grade. `params` are the published estimates from Table 9 of the paper's September 2026 version (Table 26,
+Appendix E, of the December 2026 revision), the main specification (not from either robustness table):
 sibling premium λ, and the standard deviations of school desirability σ_ξ, idiosyncratic taste
 σ_ε and the taste-for-distance heterogeneity σ_γ; `sib` is the sibling rate. Per family: a synthetic
 home (drawn uniformly inside a cell of the density grid, never a real point); `gamma`, its draw of

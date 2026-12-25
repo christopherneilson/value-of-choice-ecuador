@@ -13,7 +13,8 @@ Méndez & Neilson). Served as a static site via **GitHub Pages** at
 index.html                          landing page: title, authors, JEL, hero, abstract, links, cards (generated)
 hero.js                             the landing hero: both rules over the same market, cross-fading
 og/                                 social preview cards, one per page (generated, committed)
-value-of-choice-ecuador.pdf         the paper (the named build submitted to the journal)
+value-of-choice-ecuador.pdf         the paper: the December 2026 revision (release build 096c6f1)
+value-of-choice-ecuador-2026-09.pdf the September 2026 version, whose estimates the exhibits run on
 cite.bib                            BibTeX for the working paper
 apply/                              "Apply to school in Manta": your home, your ranked list, both rules, 25 lotteries
 gains/                              "Who gains?": per-family gains on the map, and against neighbourhood schooling

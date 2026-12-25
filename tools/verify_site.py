@@ -54,9 +54,9 @@ def page_checks(pg, base, path, ready, en, es, extra=None):
 # ready-predicate, English phrases that must appear, Spanish phrases that must appear
 PAGES = {
     "": ("() => window.VOC && window.VOC.hero",
-         ["are placed in a school the family asked for", "50% to 78%", "Apply yourself"],
+         ["are placed in a school the family asked for", "50% to 78%", "Apply yourself", "between 88.1% and 99.7%", "September 2026 version"],
          ["queda en una escuela que la familia pidió", "Postula tú mismo", "POSTULA",
-          "Lo que se puede refutar es la magnitud", "0,0005 km", "Traducción no oficial"]),
+          "entre el 88,1% y el 99,7%", "24 puntos porcentuales", "versión de septiembre de 2026", "Traducción no oficial"]),
     "apply/": ("() => window.VOC && window.VOC.ready",
                ["No home yet", "Your application never leaves the browser", "remember your choice of language"],
                ["Todavía no hay casa", "nunca sale del navegador", "recuerda tu elección de idioma"]),
@@ -739,11 +739,18 @@ def main():
         pg = b.new_page(viewport={"width": 1360, "height": 1000})
 
         # the paper's PDF and every data file the pages fetch must actually be served
-        for f in ["value-of-choice-ecuador.pdf", "data/schools.json", "data/applicants_g2.json",
+        for f in ["value-of-choice-ecuador.pdf", "value-of-choice-ecuador-2026-09.pdf", "data/schools.json", "data/applicants_g2.json",
                   "data/calibration.json", "data/hero_lines.json", "data/survey_aggregates.json",
                   "data/school_attributes.json", "downloads/value_of_choice_teaching.ipynb",
                   "og/landing.png", "engine/engine.js"]:
             check(pg.request.get(a.base + f).ok, f"{'served':26s} {f}")
+
+        # the exhibits built on the September 2026 version's estimates say so, and link that version
+        for vp in ["story", "apply", "gains", "simulator", "planner", "calibration", "downloads"]:
+            for vlg in ("en", "es"):
+                pg.goto(f"{a.base}{vp}/?lang={vlg}", wait_until="load")
+                n = pg.locator('.vernote a[href="../value-of-choice-ecuador-2026-09.pdf"]').count()
+                check(n == 1, f"{vp + '/':26s} {vlg}: names the September 2026 version it runs on")
 
         # the published parameters must be Table 9, the main specification
         params = pg.request.get(a.base + "data/applicants_g2.json").json()["params"]
