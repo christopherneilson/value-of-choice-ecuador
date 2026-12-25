@@ -16,3 +16,5 @@
   --gain:#2166ac;--loss:#8c510a;
   --good:#1a7f37;--bad:#b42318;
 }
+/* the note on pages built on an earlier version of the paper's estimates */
+.vernote{font-size:12px;line-height:1.5;color:var(--mut);margin:8px 0 0}.vernote a{color:inherit}

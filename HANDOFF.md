@@ -119,7 +119,8 @@ repo); if the domain ever changes, change it there, regenerate, and update READM
 - **Real:** school locations, cantons, per-grade regular seats (in-market programmes, `id_program.csv`
   joined to `ProgramsInfo.csv` and `Vacancies.csv`). Two zero-seat programmes per later grade are kept,
   as the deployed DA keeps them.
-- **Published parameters:** λ, σ_ξ, σ_ε, σ_γ from Table 9, the **main** specification (3.043/0.529/1.016/1.225
+- **Published parameters:** λ, σ_ξ, σ_ε, σ_γ from Table 9 of the September 2026 version (Table 26 in Appendix E
+  of the December 2026 revision), the **main** specification (3.043/0.529/1.016/1.225
   for Preschool 1, etc.), list-length histograms, sibling rate and the sibling school's distance rank,
   canton mix from Table 1. *Do not read parameters from `sim_results/*/estimated_parameters_*.csv`* —
   those are the legacy MATLAB run.
@@ -330,9 +331,16 @@ landing page and appendix publication-ready · privacy checks.
    (88.1/0.2/11.7%); click a band for what it measures. The figure is drawn at the width it is shown
    at (a phone gets 12 px labels, not a shrunk 620-wide drawing), with the legend under it. No engine;
    every number labelled paper or AAP (2017). The story's step-4 sentence was reworded the same day (no "New York's move to coordinated
-   assignment"; Manta's refinement as "less than half a percent", true in both versions). The site's
-   PDF, landing abstract, the story's benchmark line (99.6/0.3/87.6%) and the simulator's paper
-   shares (99.6/82.3%) still follow the September version (republish at the upload).
+   assignment"; Manta's refinement as "less than half a percent", true in both versions).
+   *Republished 2026-12-24* (the author's "can we update the page"): the landing page, abstract, JEL,
+   keywords and PDF follow the December 2026 revision (release `096c6f1`, 184 pp, md5 `5d159511`).
+   The exhibits still run on the synthetic market built from the September 2026 version's estimates,
+   so that PDF stays on the site as `value-of-choice-ecuador-2026-09.pdf` (md5 `d7108f35`), and every
+   exhibit page (story, apply, gains, simulator, planner, calibration, downloads) carries the shared
+   note `ver.sep` saying so; the landing says it once under Interactive. The story's benchmark line
+   and the simulator's paper shares are the September version's and stay so until the synthetic
+   market is rebuilt on the revision's model (the joint ranking and enrollment model, walking-time
+   cost, imagery attributes), which is a separate piece of work.
 10. **Survey explorer.** *Done 2026-09-05* (`survey/`). The pre-results parent survey as aggregates
     sliced by two lenses — application-list length (all / one school / two or more) × entry grade —
     with eight cards: reasons for not listing more (the one information-friction answer highlighted),
