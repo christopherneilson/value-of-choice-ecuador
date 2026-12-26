@@ -105,6 +105,11 @@ for (const g of [2, 3]) {
   const s0 = simulate(r0, { draws: 3, seed: 7 }), s3 = simulate(r3, { draws: 3, seed: 7 });
   check(s0.nearestFirst > s3.nearestFirst && s3.nearestFirst > sim.nearestFirst,
     `nearest-first falls as awareness rises: ${(100 * s0.nearestFirst).toFixed(0)}% (nearest only) → ${(100 * s3.nearestFirst).toFixed(0)}% (~3 schools) → ${(100 * sim.nearestFirst).toFixed(0)}% (all, the default)`);
+  // the calibration page's sentence: about six known schools match the data's nearest-first share, and the gain falls by about a tenth
+  const s5 = simulate(rescale(withAwareness(m, 5), { ...m.base }), { draws: 10, seed: 7 }), sAll = simulate(m, { draws: 10, seed: 7 });
+  const nearData = { 2: 0.639, 3: 0.612 }[g], drop = 1 - s5.gainDaOverDc / sAll.gainDaOverDc;
+  check(Math.abs(s5.nearestFirst - nearData) < 0.015 && drop > 0.03 && drop < 0.18,
+    `about six known schools: nearest-first ${(100 * s5.nearestFirst).toFixed(0)}% (data ${(100 * nearData).toFixed(0)}%), gain down ${(100 * drop).toFixed(0)}%, as the calibration page says`);
 }
 // A visitor appended to a market: the "apply to school in Manta" page.
 {

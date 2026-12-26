@@ -137,14 +137,16 @@ repo); if the domain ever changes, change it there, regenerate, and update READM
   straight-line km, `k` fitted per grade on the real home–programme pairs within 3 km (1.061 / 1.059,
   residual SD 0.07), so the browser needs only coordinates.
 - **Homes:** a 300 m density grid of the December estimation sample's homes, both grades pooled
-  (cells with fewer than five households dropped; 224 cells, 78% coverage); each cell carries the mean
+  (cells with fewer than five households dropped; 224 cells, 78% coverage; published counts rounded to
+  the nearest five, so two versions of the grid cannot be differenced); each cell carries the mean
   schooling and poverty of its households' census blocks, so the SES terms act as in the paper.
   Synthetic homes are uniform inside a cell, rounded to 5 dp, and redrawn if within 2 m of any real
   home (closest 2.5 m).
 - **Consideration: nothing is calibrated.** Every family considers every programme of its grade, the
-  paper's convention. Small consideration sets (1 + Poisson(1.5) nearest schools) bring the
-  nearest-first share to the data's but halve the welfare gain, so they are offered only as the
-  simulator's awareness experiment.
+  paper's convention. Consideration sets of about six nearest schools (`withAwareness(market, 5)`) bring
+  the nearest-first share to the data's (64% / 61%) and lower the welfare gain by about a tenth (it
+  halves only near awareness 0, where nearest-first is 88% / 85%). That would be a calibration the paper
+  does not make, so they are offered only as the simulator's awareness experiment.
 - **How close it lands** (20 draws; `calibration/` and `output/site_data/SYNTHETIC_REPORT.md`): share of
   the range recovered 99.7 / 85.1 vs the paper's 99.7 / 88.6; gain 0.164 / 0.130 vs 0.188 / 0.128
   utility units; pooled listed 48.5 → 80.4 vs 54.0 → 83.5, first choice 38.7 → 71.1 vs 46.0 → 75.8.

@@ -80,12 +80,13 @@ curve on straight-line kilometres `d`, `k` fitted per grade on the real home–p
 
 ## `home_density_cells.json`
 ```
-{ "meta": { "cell_m": 300.0, "min_count": 5, "ses": "...", "nbi": "...", ... },
-  "grids": { "0": [ { "lat": ..., "lon": ..., "n": 38, "ses": 10.65, "nbi": 22.3 }, ... ] } }
+{ "meta": { "cell_m": 300.0, "min_count": 5, "count_rounding": 5, "ses": "...", "nbi": "...", ... },
+  "grids": { "0": [ { "lat": ..., "lon": ..., "n": 40, "ses": 10.65, "nbi": 22.3 }, ... ] } }
 ```
 The 300 m grid of the estimation sample's homes (both entry grades) from which synthetic homes are
 drawn: cell centres and counts, cells with fewer than `min_count` households removed (224 cells,
-covering 78% of the sample). `grids["0"]` is the single pooled grid. `ses` is the mean years of
+covering 78% of the sample). `n` is rounded to the nearest five (`count_rounding`), so the file cannot be
+subtracted from an earlier version's to read off one household; the homes were drawn from the exact counts. `grids["0"]` is the single pooled grid. `ses` is the mean years of
 schooling among adults 25+ and `nbi` the mean poverty rate (unmet basic needs, %) in the census
 blocks of that cell's real households, the paper's two neighbourhood measures; they appear only on
 cells where at least `min_count` households carry them, so each is an aggregate of an aggregate.
