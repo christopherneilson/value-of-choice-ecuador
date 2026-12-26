@@ -11,15 +11,20 @@ const C = { dc: RULE.dc, da: RULE.da };
 // How each rule's offer is drawn from your home; the legend is drawn from the same table.
 const LINE = { dc: { color: RULE.dc, weight: 3.5, opacity: 0.85, dashArray: "5 4" },
                da: { color: RULE.da, weight: 3.5, opacity: 0.85, dashArray: null } };
-const GRADE_EN = { 2: "Preschool 1", 3: "Preschool 2", 4: "Primary 1" };
+const GRADE_EN = { 2: "Preschool 1", 3: "Preschool 2" };
 const gradeName = g => t(`grade.${g}`, GRADE_EN[g]);
 const ruleName = r => t(`rule.${r}`, r === "dc" ? "Distance rule" : "Deferred acceptance");
 const ORD_EN = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"];
 const ordinal = k => t(`ap.ord.${k}`, ORD_EN[k] ?? `${k + 1}th`);
 const DRAWS = 25;
+// "S12-PM" is school S12's afternoon programme; a school's morning programme carries the school's own id.
+const progLabel = id => id.endsWith("-PM") ? `${id.slice(0, -3)} ${t("prog.pm", "afternoon")}` : id;
+// The awareness experiment: every family knows every school (the paper's convention and the published
+// market) or only its nearest few, 1 + Poisson(FEW) schools, about two and a half (engine.withAwareness).
+const FEW = 1.5;
 
 const state = { grade: 2, home: null, homeNote: null, moving: false, truth: [], submitted: null, sib: null, seed: 11,
-                aware: "est", showAll: false, res: null, truthful: null, stale: false };
+                aware: "all", showAll: false, res: null, truthful: null, stale: false };
 let schoolsJson = null, cells = null;
 const appsJson = {}, mainMarkets = {};
 let map, cellLayer, schoolLayer, homeLayer, lineLayer, worker = null, jobId = 0;
@@ -61,7 +66,7 @@ async function loadGrade(g) {
 }
 
 function runApply(list, seed, aware = state.aware) {
-  const q = { grade: state.grade, aware: aware === "all" ? null : (appsJson[state.grade].aware ?? 1.5),
+  const q = { grade: state.grade, aware: aware === "all" ? null : FEW,
               sxi: 1, seps: 1, sgam: 1, seats: 1, draws: DRAWS, seed,
               visitor: { lat: state.home.lat, lon: state.home.lon, list, sib: state.sib } };
   if (!worker) return Promise.resolve(runApplication(mainMarket(state.grade), q));
@@ -75,6 +80,14 @@ const kmTo = s => haversineKm(state.home.lat, state.home.lon, s.lat, s.lon);
 const sorted = () => avail().map(s => ({ s, km: kmTo(s) })).sort((a, b) => a.km - b.km);
 const seatsOf = s => s.grades[String(state.grade)].seats;
 const bandOf = s => s.grades[String(state.grade)].xi_band;
+// The programmes of each school offering this grade, morning first; one map marker per school.
+function bySchool() {
+  const m = new Map();
+  for (const p of avail()) { if (!m.has(p.school)) m.set(p.school, []); m.get(p.school).push(p); }
+  for (const ps of m.values()) ps.sort((a, b) => a.shift.localeCompare(b.shift));
+  return m;
+}
+const listedSchools = () => [...new Set(state.truth.map(id => byId(id).school))];
 const sameList = (a, b) => !!a && !!b && a.length === b.length && a.every((x, i) => x === b[i]);
 
 // A home "somewhere typical": a cell of the published density grid, picked in proportion to the
@@ -164,18 +177,40 @@ function drawSchools() {
   if (!schoolLayer) return;
   schoolLayer.clearLayers();
   const placing = !state.home || state.moving, seatsWord = t("sim.tip.seats", "seats");
-  const hint = on => placing ? t("ap.tip.live", "click to live near here")
-    : on ? t("ap.tip.listed", "on your list") : t("ap.tip.add", "click to add to your list");
-  for (const s of avail()) {
-    const on = state.truth.includes(s.id), r = 4 + Math.sqrt(seatsOf(s)) * 1.1;
-    const km = state.home ? ` · ${nf(kmTo(s), 2)} km` : "";
+  for (const [sch, ps] of bySchool()) {
+    const s0 = ps[0], seats = ps.reduce((a, x) => a + seatsOf(x), 0), r = 4 + Math.sqrt(seats) * 1.1;
+    const on = ps.some(x => state.truth.includes(x.id));
+    const km = state.home ? ` · ${nf(kmTo(s0), 2)} km` : "";
+    const shiftWord = x => ps.length > 1 ? (x.shift === "pm" ? t("prog.pm.cap", "Afternoon") : t("prog.am.cap", "Morning")) + ": "
+      : x.shift === "pm" ? t("prog.pmonly", "Afternoon only") + ": " : "";
+    const lines = ps.map(x => `${shiftWord(x)}${seatsOf(x)} ${seatsWord}${ps.length > 1 && state.truth.includes(x.id) ? " · " + t("ap.tip.listed", "on your list") : ""}`).join("<br>");
+    const hint = placing ? t("ap.tip.live", "click to live near here")
+      : ps.length > 1 ? t("ap.tip.shift", "click to choose the morning or the afternoon")
+      : on ? t("ap.tip.listed", "on your list") : t("ap.tip.add", "click to add to your list");
     // a school on the list wears a second, outer ring, which reads on every shade of the band
-    if (on) L.circleMarker([s.lat, s.lon], { radius: r + 4, color: "#111", weight: 2.5, fill: false, interactive: false }).addTo(schoolLayer);
-    L.circleMarker([s.lat, s.lon], { radius: r, color: SCHOOL_STROKE, weight: 1.2, fillColor: bandFill(bandOf(s)), fillOpacity: 0.95, bubblingMouseEvents: false })
-      .bindTooltip(`<b>${s.id}</b> · ${s.canton}${km}<br>${seatsOf(s)} ${seatsWord} · ${bandWords(t, bandOf(s))}<br><i>${hint(on)}</i>`, { direction: "top" })
-      .on("click", () => (placing ? placeHome({ lat: s.lat, lon: s.lon }) : toggle(s.id)))
+    if (on) L.circleMarker([s0.lat, s0.lon], { radius: r + 4, color: "#111", weight: 2.5, fill: false, interactive: false }).addTo(schoolLayer);
+    L.circleMarker([s0.lat, s0.lon], { radius: r, color: SCHOOL_STROKE, weight: 1.2, fillColor: bandFill(bandOf(s0)), fillOpacity: 0.95, bubblingMouseEvents: false })
+      .bindTooltip(`<b>${sch}</b> · ${s0.canton}${km}<br>${lines}<br>${bandWords(t, bandOf(s0))}<br><i>${hint}</i>`, { direction: "top" })
+      .on("click", () => (placing ? placeHome({ lat: s0.lat, lon: s0.lon }) : ps.length === 1 ? toggle(s0.id) : shiftPicker(sch, ps)))
       .addTo(schoolLayer);
   }
+}
+// A school that runs both a morning and an afternoon programme in this grade: a small popup puts either
+// on the list or takes it off. Its buttons are DOM nodes with their own listeners, because a Leaflet popup
+// stops clicks from reaching the map.
+function shiftPicker(sch, ps) {
+  const div = document.createElement("div");
+  div.className = "shiftpick";
+  div.innerHTML = `<b>${sch}</b>`;
+  for (const x of ps) {
+    const b = document.createElement("button"), on = state.truth.includes(x.id);
+    b.className = "btn"; b.dataset.prog = x.id;
+    b.textContent = on ? t("ap.pop.rm", "Take off my list: {p}", { p: progLabel(x.id) }) : t("ap.pop.add", "Add to my list: {p}", { p: progLabel(x.id) });
+    b.addEventListener("click", () => { map.closePopup(); toggle(x.id); });
+    div.appendChild(b);
+  }
+  L.popup({ autoPan: true }).setLatLng([ps[0].lat, ps[0].lon]).setContent(div).openOn(map);
+  div.querySelector("button").focus({ preventScroll: true });
 }
 
 function drawHome() {
@@ -234,7 +269,7 @@ function homeNear(s) {
   const c = cellNear(s.lat, s.lon);
   const h = coarse(c);
   setHome(h, { note: () => t("ap.s1.near.note", "Your home is in the square nearest {s} where applicant families live, {km} km from it.",
-    { s: s.id, km: nf(kmBetween(h, s), 2) }) });
+    { s: s.school, km: nf(kmBetween(h, s), 2) }) });
 }
 const DIRS = { n: [1, 0], s: [-1, 0], e: [0, 1], w: [0, -1] }, DIR_EN = { n: "north", s: "south", e: "east", w: "west" };
 const dirName = d => t(`ap.dir.${d}`, DIR_EN[d]);
@@ -277,7 +312,7 @@ function renderHome() {
   else {
     const n = sorted()[0];
     html = t("ap.s1.set", "Your home is set. The nearest school offering {grade} is <b>{s}</b>, {km} km away.",
-      { grade: gradeName(state.grade), s: n.s.id, km: nf(n.km, 2) }) + (state.homeNote ? `<span class=homenote>${state.homeNote()}</span>` : "");
+      { grade: gradeName(state.grade), s: n.s.school, km: nf(n.km, 2) }) + (state.homeNote ? `<span class=homenote>${state.homeNote()}</span>` : "");
   }
   if (html !== homeHtml) { $("#homeinfo").innerHTML = html; homeHtml = html; }
 }
@@ -299,9 +334,9 @@ function renderHomeControls() {
 
 function fillNear() {
   const sel = $("#nearsel"), keep = sel.value;
-  const list = avail().slice().sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
+  const list = [...bySchool().values()].map(ps => ps[0]).sort((a, b) => a.school.localeCompare(b.school, "en", { numeric: true }));
   sel.innerHTML = `<option value="">${t("ap.s1.near.pick", "choose a school")}</option>` +
-    list.map(s => `<option value="${s.id}">${s.id} · ${s.canton}</option>`).join("");
+    list.map(s => `<option value="${s.id}">${s.school} · ${s.canton}</option>`).join("");
   if (list.some(s => s.id === keep)) sel.value = keep;
 }
 
@@ -309,7 +344,7 @@ function fillNear() {
 function toggle(id) {
   const k = state.truth.indexOf(id);
   if (k >= 0) state.truth.splice(k, 1); else state.truth.push(id);
-  if (state.sib && !state.truth.includes(state.sib)) state.sib = null;
+  if (state.sib && !listedSchools().includes(state.sib)) state.sib = null;
   changed(); drawSchools(); renderList();
 }
 function move(id, dir) {
@@ -348,7 +383,7 @@ function renderList() {
   ol.innerHTML = state.truth.length ? "" : `<div class=empty>${t("ap.s3.empty", "Nothing listed yet. Add a school below, or click one on the map.")}</div>`;
   state.truth.forEach((id, k) => {
     const li = document.createElement("li");
-    li.innerHTML = `<span class=n>${k + 1}.</span><span>${id}${state.sib === id ? " " + t("ap.sibtag", "(sibling)") : ""}</span>` +
+    li.innerHTML = `<span class=n>${k + 1}.</span><span>${progLabel(id)}${state.sib === byId(id).school ? " " + t("ap.sibtag", "(sibling)") : ""}</span>` +
       `<span class=km>${nf(kmTo(byId(id)), 2)} km</span><span class=act></span>`;
     const act = li.querySelector(".act");
     for (const [key, lab, aria, fn, off] of [
@@ -356,7 +391,7 @@ function renderList() {
       ["down", "↓", t("ap.down", "move down"), () => { move(id, 1); refocusMine(id, "down"); }, k === state.truth.length - 1],
       ["rm", "×", t("ap.remove", "remove"), () => removeFromList(id), false]]) {
       const b = document.createElement("button");
-      b.className = "btn"; b.textContent = lab; b.title = aria; b.setAttribute("aria-label", `${aria}: ${id}`); b.disabled = off;
+      b.className = "btn"; b.textContent = lab; b.title = aria; b.setAttribute("aria-label", `${aria}: ${progLabel(id)}`); b.disabled = off;
       b.dataset.act = key; b.dataset.id = id;
       b.style.padding = "2px 6px"; b.addEventListener("click", fn); act.appendChild(b);
     }
@@ -366,17 +401,17 @@ function renderList() {
   const rows = sorted().filter(x => !state.truth.includes(x.s.id));
   const shown = state.showAll ? rows : rows.slice(0, 8);
   $("#nearby").innerHTML = `<table><thead><tr><th>${t("ap.th.school", "School")}</th><th>${t("ap.th.band", "band")}</th><th>${t("ap.th.km", "km")}</th><th>${t("ap.th.seats", "seats")}</th><th></th></tr></thead><tbody>` +
-    shown.map(x => `<tr><td>${x.s.id}</td><td class=bandc><span class=band aria-hidden=true style="background:${bandFill(bandOf(x.s))}"></span>${bandShort(t, bandOf(x.s))}</td>` +
+    shown.map(x => `<tr><td>${progLabel(x.s.id)}</td><td class=bandc><span class=band aria-hidden=true style="background:${bandFill(bandOf(x.s))}"></span>${bandShort(t, bandOf(x.s))}</td>` +
       `<td>${nf(x.km, 2)}</td><td>${seatsOf(x.s)}</td>` +
-      `<td class=act><button class=btn data-add="${x.s.id}" aria-label="${t("ap.add", "add")}: ${x.s.id}">${t("ap.add", "add")}</button></td></tr>`).join("") +
+      `<td class=act><button class=btn data-add="${x.s.id}" aria-label="${t("ap.add", "add")}: ${progLabel(x.s.id)}">${t("ap.add", "add")}</button></td></tr>`).join("") +
     `</tbody></table>`;
   $("#showall").textContent = state.showAll ? t("ap.s3.fewer", "show fewer") : t("ap.s3.all", "show all");
 
   $("#sibwrap").innerHTML = state.truth.length
     ? `<label for=sibsel>${t("ap.sib", "A sibling already attends")}</label> <select id=sibsel style="font:inherit;font-size:12px">` +
       `<option value="">${t("ap.sib.none", "no sibling")}</option>` +
-      state.truth.map(id => `<option value="${id}"${state.sib === id ? " selected" : ""}>${id}</option>`).join("") +
-      `</select> <span>${t("ap.sib.note", "Siblings outrank everyone else at that school.")}</span>` : "";
+      listedSchools().map(sc => `<option value="${sc}"${state.sib === sc ? " selected" : ""}>${sc}</option>`).join("") +
+      `</select> <span>${t("ap.sib.note", "Siblings outrank everyone else at that school, in the morning and the afternoon alike.")}</span>` : "";
 
   $("#submitnote").textContent = state.truth.length
     ? t("ap.s3.note", "You will be assigned with {n} other families competing for the same seats.", { n: nf(appsJson[state.grade] ? appsJson[state.grade].applicants.length : 0) })
@@ -395,11 +430,11 @@ function syncButtons() {
 const swapped = () => !!(state.res && !state.stale && state.submitted && !sameList(state.submitted, state.truth));
 const setSwapLabel = () => { $("#swap").textContent = swapped()
   ? t("ap.next.truth", "Tell the truth again") : t("ap.next.swap", "Swap my first two choices"); };
-const setAwareLabel = () => { $("#awareness").textContent = state.aware === "all"
-  ? t("ap.next.aware.off", "Back to what families really know") : t("ap.next.aware", "Let every family know every school"); };
+const setAwareLabel = () => { $("#awareness").textContent = state.aware === "few"
+  ? t("ap.next.aware.off", "Back to every family knowing every school") : t("ap.next.aware", "Let families know only the schools nearest them"); };
 
 function clearResult() {
-  state.res = null; state.truthful = null; state.submitted = null; state.stale = false; state.aware = "est";
+  state.res = null; state.truthful = null; state.submitted = null; state.stale = false; state.aware = "all";
   $("#c_result").hidden = true; $("#c_result").classList.remove("stale"); $("#stalenote").hidden = true;
   $("#c_next").hidden = true; $("#nextnote").innerHTML = "";
   setAwareLabel(); setSwapLabel();
@@ -409,7 +444,7 @@ function clearResult() {
 // next hand-in: a change of mind never throws away what the visitor has already seen.
 function markStale() {
   if (!state.res) return clearResult();
-  state.stale = true; state.truthful = null; state.aware = "est";
+  state.stale = true; state.truthful = null; state.aware = "all";
   $("#c_result").classList.add("stale"); $("#stalenote").hidden = false;
   $("#c_next").hidden = true; $("#nextnote").innerHTML = "";
   setAwareLabel(); setSwapLabel();
@@ -464,11 +499,11 @@ const listedShare = (r, rule) => r.out[rule].filter(j => rankOf(r, j) >= 0).leng
 
 function renderResult() {
   const r = state.res;
-  const nearestId = sorted()[0].s.id;
+  const nearestSchool = sorted()[0].s.school;
   const cards = ["dc", "da"].map(rule => {
     const j = r.out[rule][0], rk = rankOf(r, j);
     const id = j < 0 ? "—" : r.out.ids[j];
-    const where = j < 0 ? "" : `${id} · ${nf(r.out.km[j], 2)} km`;
+    const where = j < 0 ? "" : `${progLabel(id)} · ${nf(r.out.km[j], 2)} km`;
     // what the rule gave you leads; which school and how far is the detail under it
     return `<div style="border-color:${C[rule]}"><div class=rl style="color:${RULE_TEXT[rule]}">${ruleName(rule)}</div>` +
       `<div class=ch>${choiceLabel(rk)}</div><div class=sc>${where}</div></div>`;
@@ -482,7 +517,7 @@ function renderResult() {
   if (!sameList(r.submitted, r.truth))
     verdict = t("ap.v.lied", "<b>You handed in a list that is not your real ranking.</b> Both offers are scored against what you actually want: the distance rule offered you {dc}, deferred acceptance {da}. Deferred acceptance follows the list it is handed, so in this configuration no list does better than the truth; the {n} draws below show what this list cost you.",
       { dc: choiceLabel(rd), da: choiceLabel(ra), n: DRAWS });
-  else if (r.truth[0] === nearestId)
+  else if (byId(r.truth[0]).school === nearestSchool)
     verdict = t("ap.v.nearest", "Your first choice is the school next door, so the two rules have little to disagree about. <b>Put a school you would actually prefer at the top</b> and hand it in again.");
   else if (better(ra, rd) < 0)
     verdict = t("ap.v.dawins", "<b class=good>The distance rule never read your list.</b> It knows only where you live, so it offered you {dc}. Deferred acceptance read the same list and offered you {da}. That difference, across a whole market, is what the paper measures.",
@@ -503,7 +538,7 @@ function renderResult() {
     `<p class=tiny style="margin-top:8px">${t("ap.odds.note", "Same list, same market, different lottery numbers. Your risk comes from the seats, not from the algorithm.")} ` +
     `<span class=src>${t("src.syn", "synthetic population")}</span></p>` +
     (!sameList(r.submitted, r.truth)
-      ? `<p class=note>${t("ap.lying.now", "You handed in <b>{sub}</b>. Your outcome is still scored against what you actually want, <b>{tru}</b>.", { sub: r.submitted.join(" › "), tru: r.truth.join(" › ") })}</p>` : "");
+      ? `<p class=note>${t("ap.lying.now", "You handed in <b>{sub}</b>. Your outcome is still scored against what you actually want, <b>{tru}</b>.", { sub: r.submitted.map(progLabel).join(" › "), tru: r.truth.map(progLabel).join(" › ") })}</p>` : "");
 }
 
 // ------------------------------------------------------------------------ what next
@@ -552,16 +587,16 @@ function wireNext() {
   $("#awareness").addEventListener("click", () => experiment(async () => {
     const wasSwapped = !sameList(state.submitted, state.truth);
     const before = await truthfulAt(state.seed, state.aware);
-    state.aware = state.aware === "all" ? "est" : "all";
+    state.aware = state.aware === "all" ? "few" : "all";
     await submit(state.truth);
     setAwareLabel();
     if (state.stale) return;
     const a = firstShare(before, "da"), b = firstShare(state.res, "da");
     const tail = wasSwapped ? " " + t("ap.n.aware.truth", "Your list is back to your real ranking, so the change is awareness alone.") : "";
-    noteHtml((state.aware === "all"
-      ? t("ap.n.aware", "Every family now compares all the schools in the market instead of the few nearest, so the desirable ones draw more applications. Your chance of your first choice moved from {a}% to {b}%. Awareness is a different policy lever from acting on the preferences families already hold, and the {sim} lets you move it continuously.",
+    noteHtml((state.aware === "few"
+      ? t("ap.n.aware", "Every other family now knows only the few schools nearest its home, about two and a half, instead of every school of its grade, so applications crowd onto the schools near each family. Your chance of your first choice moved from {a}% to {b}%. How many schools families know is a different policy lever from acting on the preferences they already hold, and the {sim} lets you move it continuously.",
           { a: nf(100 * a, 0), b: nf(100 * b, 0), sim: `<a href="../simulator/">${t("ap.n.sim", "simulator")}</a>` })
-      : t("ap.n.aware.off", "Back to the estimated consideration sets: families compare only their nearest few schools.")) + tail);
+      : t("ap.n.aware.off", "Back to the paper's convention: every family considers every school of its grade.")) + tail);
   }));
 }
 
@@ -577,7 +612,7 @@ function writeUrl() {
 // A shared link is held to the same rules as a click: the home must be where applicant families live.
 function readUrl() {
   const q = new URLSearchParams(location.search);
-  const g = +q.get("grade"); if ([2, 3, 4].includes(g)) state.grade = g;
+  const g = +q.get("grade"); if ([2, 3].includes(g)) state.grade = g;
   const lat = parseFloat(q.get("lat")), lon = parseFloat(q.get("lon"));
   const seed = parseInt(q.get("seed"), 10); if (Number.isFinite(seed)) state.seed = seed;
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
@@ -585,7 +620,7 @@ function readUrl() {
   state.home = home;
   const ok = new Set(avail().map(s => s.id));
   state.truth = [...new Set((q.get("list") ?? "").split(",").filter(x => ok.has(x)))];
-  if (ok.has(q.get("sib")) && state.truth.includes(q.get("sib"))) state.sib = q.get("sib");
+  if (listedSchools().includes(q.get("sib"))) state.sib = q.get("sib");
   return { note: km > 0 ? () => snappedNote(km) : null };
 }
 
@@ -594,7 +629,7 @@ async function setGrade(g) {
   state.grade = g;
   [...$("#grades").children].forEach(b => { const on = +b.dataset.grade === g; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
   state.truth = state.truth.filter(id => byId(id).grades[String(g)]);
-  if (state.sib && !state.truth.includes(state.sib)) state.sib = null;
+  if (state.sib && !listedSchools().includes(state.sib)) state.sib = null;
   changed();
   await loadGrade(g);
   drawSchools(); fillNear(); renderList(); renderGradeInfo();
@@ -604,8 +639,8 @@ function renderGradeInfo() {
   const a = appsJson[state.grade];
   if (!a) return;
   const seats = avail().reduce((s, x) => s + seatsOf(x), 0);
-  $("#gradeinfo").textContent = t("ap.gradeinfo", "{n} families · {J} schools · {seats} seats, {ratio} per family. The tighter the market, the more the rule matters.",
-    { n: nf(a.applicants.length), J: avail().length, seats: nf(seats), ratio: nf(seats / a.applicants.length, 2) });
+  $("#gradeinfo").textContent = t("ap.gradeinfo", "{n} families · {J} schools, {P} programmes · {seats} seats, {ratio} per family. The tighter the market, the more the rule matters.",
+    { n: nf(a.applicants.length), J: bySchool().size, P: avail().length, seats: nf(seats), ratio: nf(seats / a.applicants.length, 2) });
 }
 
 async function main() {

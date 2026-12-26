@@ -6,23 +6,22 @@ import { t, nf, init as i18nInit, mountToggle, getLang } from "../shared/i18n.js
 import { GAIN, LOSS } from "../shared/palette.js";
 
 const $ = s => document.querySelector(s);
-const GRADE_EN = { 2: "Preschool 1", 3: "Preschool 2", 4: "Primary 1" };
+const GRADE_EN = { 2: "Preschool 1", 3: "Preschool 2" };
 const gradeName = g => t(`grade.${g}`, GRADE_EN[g]);
-const EPS = 0.01;          // the paper's threshold for "essentially unaffected", in km-equivalents
-const DRAWS = 30, CAP = 2; // colour scale saturates at +/- CAP km
+const EPS = 0.01;            // the paper's threshold for "essentially unaffected", in utility units
+const DRAWS = 30, CAP = 0.8; // colour scale saturates at +/- CAP utility units (about the 97th percentile of the gains)
 const WIN = GAIN, LOSE = LOSS, FLAT = "#c9c9c9";   // not the DA teal, not the unplaced red
 const rgbOf = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const SES_RAMP = ["#f3e79b", "#c9d98a", "#8ec5a0", "#5aa8b0", "#3d7fa6", "#37518f"];
 
-// The paper's own figures (Section 6, "Who gains"). `reads` is whether the paper reads a gradient in
-// that grade at all: since 2026-09-14 it does so only in Preschool 2. It prints the entry grade's
-// quartile means but declines to read a gradient there, because the contrast covers zero once
-// resampling respects the census block the proxy varies at; Primary 1 has never been read.
+// The paper's own figures (December 2026 version, Section 6.3 "Who gains"; release macros VfIncPsone*/
+// VfIncPstwo*): posterior means over its saved draws for the real families, in utility units. q is the
+// mean gain by quartile of the home block's adult schooling, lowest first. The paper reads only the
+// DIRECTION of the lowest-versus-highest contrast, as a statement about neighbourhoods, and prints no
+// interval for it, so this page compares directions and says nothing about the contrast's size.
 const PAPER = {
-  2: { gain: 51.8, same: 31.1, lose: 17.1, gainKm: 1.43, loseKm: 0.32, reads: false,
-       q: [0.79, 0.68, 0.68, 0.59], grad: 0.196, ci: [-0.010, 0.374], p: 0.075 },
-  3: { lose: 33.7, reads: true, q: [0.49, 0.38, 0.34, 0.15], grad: 0.335, ci: [0.093, 0.614], p: 0.010 },
-  4: { lose: 57.4, reads: false, q: null, grad: 0.075, ci: [-0.354, 0.485] },
+  2: { gain: 53.2, same: 33.6, lose: 13.3, gainU: 0.385, loseU: 0.123, mean: 0.188, q: [0.195, 0.191, 0.188, 0.173] },
+  3: { gain: 57.3, same: 14.5, lose: 28.3, gainU: 0.399, loseU: 0.357, mean: 0.128, q: [0.158, 0.158, 0.110, 0.065] },
 };
 
 const state = { grade: 2, colour: "gain" };
@@ -63,8 +62,8 @@ async function compute() {
     gain: 100 * fin.filter(x => x > EPS).length / fin.length,
     same: 100 * fin.filter(x => Math.abs(x) <= EPS).length / fin.length,
     lose: 100 * fin.filter(x => x < -EPS).length / fin.length,
-    gainKm: mean(fin.filter(x => x > EPS)) || 0,
-    loseKm: -mean(fin.filter(x => x < -EPS)) || 0,
+    gainU: mean(fin.filter(x => x > EPS)) || 0,
+    loseU: -mean(fin.filter(x => x < -EPS)) || 0,
     mean: mean(fin),
   };
 
@@ -99,13 +98,13 @@ function initMap() {
 function drawMap() {
   const m = markets[state.grade];
   homeLayer.clearLayers(); schoolLayer.clearLayers();
-  const kmWord = t("wg.tip.km", "km-equivalents"), sesWord = t("wg.tip.ses", "neighbourhood schooling");
+  const uWord = t("wg.tip.u", "utility units"), sesWord = t("wg.tip.ses", "neighbourhood schooling");
   for (let i = 0; i < D.apps.length; i++) {
     const a = D.apps[i], x = D.gain[i];
     const col = state.colour === "gain" ? gainColour(x) : sesColour(D.ses[i], D.sesLo, D.sesHi);
     const r = state.colour === "gain" ? (Math.abs(x) <= EPS ? 2 : 2.2 + 1.6 * clamp(Math.abs(x) / CAP, 0, 1)) : 2.6;
     L.circleMarker([a.lat, a.lon], { radius: r, color: col, weight: 0.6, fillColor: col, fillOpacity: 0.85, bubblingMouseEvents: false })
-      .bindTooltip(`${x >= 0 ? "+" : "−"}${nf(Math.abs(x), 2)} ${kmWord}` +
+      .bindTooltip(`${x >= 0 ? "+" : "−"}${nf(Math.abs(x), 2)} ${uWord}` +
                    (Number.isFinite(D.ses[i]) ? `<br>${sesWord}: ${nf(D.ses[i], 1)} ${t("wg.years", "years")}` : ""), { direction: "top" })
       .addTo(homeLayer);
   }
@@ -121,7 +120,7 @@ function drawMap() {
     : `<span>${t("wg.leg.ses", "fewer years of schooling")}<span class=ramp style="background:linear-gradient(90deg,${SES_RAMP.join(",")})"></span>${t("wg.leg.ses2", "more")}</span>` +
       `<span><i style="background:#e6e6e6"></i>${t("wg.leg.nod", "no value for this cell")}</span>`;
   $("#mapnote").innerHTML = (state.colour === "gain"
-    ? t("wg.map.note", "Each dot is a synthetic family, sized and coloured by what acting on its preferences is worth to it. The colour saturates at {cap} km-equivalents either way.", { cap: nf(CAP, 0) })
+    ? t("wg.map.note", "Each dot is a synthetic family, sized and coloured by what acting on its preferences is worth to it. The colour saturates at {cap} utility units either way.", { cap: nf(CAP, 1) })
     : t("wg.map.note2", "Each dot is a synthetic family, coloured by the mean years of schooling of adults in the census blocks around its home. Families drawn from the same 300 m cell share one value.")) +
     ` <span class=src>${t("src.syn", "synthetic population")}</span>`;
 }
@@ -131,7 +130,7 @@ function drawScatter() {
   const W = 490, H = 320, L0 = 46, R = 12, T = 12, B = 40;
   const xs = D.paired.map(p => p.s), ys = D.paired.map(p => p.g).sort((a, b) => a - b);
   const x0 = Math.min(...xs) - 0.2, x1 = Math.max(...xs) + 0.2;
-  const y0 = Math.min(-0.5, quantile(ys, 0.02)), y1 = Math.max(1, quantile(ys, 0.98));
+  const y0 = Math.min(-0.2, quantile(ys, 0.02)), y1 = Math.max(0.4, quantile(ys, 0.98));
   const X = v => L0 + (v - x0) / (x1 - x0) * (W - L0 - R);
   const Y = v => T + (y1 - v) / (y1 - y0) * (H - T - B);
   const P = PAPER[state.grade];
@@ -142,7 +141,7 @@ function drawScatter() {
   g += `<line x1="${L0}" y1="${T}" x2="${L0}" y2="${H - B}" stroke="#ddd" stroke-width="1"></line>`;
   for (let k = 0; k <= 4; k++) {
     const v = y0 + (y1 - y0) * k / 4;
-    g += `<text x="${L0 - 6}" y="${(Y(v) + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#888">${nf(v, 1)}</text>`;
+    g += `<text x="${L0 - 6}" y="${(Y(v) + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#888">${nf(v, 2)}</text>`;
   }
   const xt = [Math.ceil(x0), Math.round((x0 + x1) / 2), Math.floor(x1)];
   for (const v of xt) g += `<text x="${X(v).toFixed(1)}" y="${H - B + 15}" text-anchor="middle" font-size="10" fill="#888">${nf(v, 0)}</text>`;
@@ -161,50 +160,49 @@ function drawScatter() {
     if (Number.isFinite(b.se))
       g += `<line x1="${mid.toFixed(1)}" y1="${Y(clamp(b.g - 2 * b.se, y0, y1)).toFixed(1)}" x2="${mid.toFixed(1)}" y2="${Y(clamp(b.g + 2 * b.se, y0, y1)).toFixed(1)}" stroke="${WIN}" stroke-width="1.4" opacity="0.9"></line>`;
     g += `<line x1="${X(cuts[k]).toFixed(1)}" y1="${Y(clamp(b.g, y0, y1)).toFixed(1)}" x2="${X(cuts[k + 1]).toFixed(1)}" y2="${Y(clamp(b.g, y0, y1)).toFixed(1)}" stroke="${WIN}" stroke-width="2.6"></line>`;
-    if (P && P.q) g += `<line x1="${X(cuts[k]).toFixed(1)}" y1="${Y(clamp(P.q[k], y0, y1)).toFixed(1)}" x2="${X(cuts[k + 1]).toFixed(1)}" y2="${Y(clamp(P.q[k], y0, y1)).toFixed(1)}" stroke="#222" stroke-width="2.6" stroke-dasharray="6 3"></line>`;
+    g += `<line x1="${X(cuts[k]).toFixed(1)}" y1="${Y(clamp(P.q[k], y0, y1)).toFixed(1)}" x2="${X(cuts[k + 1]).toFixed(1)}" y2="${Y(clamp(P.q[k], y0, y1)).toFixed(1)}" stroke="#222" stroke-width="2.6" stroke-dasharray="6 3"></line>`;
   });
   g += `<text x="${((L0 + W - R) / 2).toFixed(0)}" y="${H - 6}" text-anchor="middle" font-size="10.5" fill="#666">${t("wg.x", "mean years of schooling in the neighbourhood")}</text>`;
-  g += `<text transform="translate(11,${((T + H - B) / 2).toFixed(0)}) rotate(-90)" text-anchor="middle" font-size="10.5" fill="#666">${t("wg.y", "gain, km-equivalents")}</text>`;
+  g += `<text transform="translate(11,${((T + H - B) / 2).toFixed(0)}) rotate(-90)" text-anchor="middle" font-size="10.5" fill="#666">${t("wg.y", "gain, utility units")}</text>`;
   $("#scatter").innerHTML = g;
 
   const here = D.quart[0].g - D.quart[3].g;
   const seHere = Math.sqrt(D.quart[0].se ** 2 + D.quart[3].se ** 2);
   const flat = Math.abs(here) <= 2 * seHere;
   $("#scatlegend").innerHTML =
-    (P && P.q ? `<span><b style="border-top-style:dashed;border-top-color:#222"></b>${t("wg.leg.qp", "the paper, by quartile")}</span>` : "") +
+    `<span><b style="border-top-style:dashed;border-top-color:#222"></b>${t("wg.leg.qp", "the paper, by quartile")}</span>` +
     `<span><b style="border-top-color:${WIN}"></b>${t("wg.leg.q", "this model, by quartile (±2 standard errors)")}</span>` +
     `<span><b style="border-top-color:#6a6a6a"></b>${t("wg.leg.dec", "this model, by decile")}</span>`;
-  $("#scatnote").innerHTML = (P && P.q && P.reads
-    ? t("wg.grad.note", "In the paper the gain falls with the schooling of the neighbourhood: <b>{paper} km</b> from the lowest quartile to the highest (95% interval {lo} to {hi}, permutation p = {p}). In this model the same contrast is <b>{here} km</b>, give or take {se}, so it is <b>not distinguishable from zero</b>. That is what a synthetic population can be expected to show — see below.",
-        { here: nf(here, 2), se: nf(2 * seHere, 2), paper: nf(P.grad, 3), lo: nf(P.ci[0], 3), hi: nf(P.ci[1], 3), p: nf(P.p, 3) })
-    : P && P.q
-    ? t("wg.grad.note2", "The paper prints these quartile means for the entry grade but <b>does not read a gradient here</b>: the contrast is {paper} km and covers zero once resampling respects the census block the proxy varies at (95% interval {lo} to {hi}, permutation p = {p}). It scopes the finding to Preschool 2. In this model the contrast is {here} km, give or take {se}.",
-        { here: nf(here, 2), se: nf(2 * seHere, 2), paper: nf(P.grad, 3), lo: nf(P.ci[0], 3), hi: nf(P.ci[1], 3), p: nf(P.p, 3) })
-    : t("wg.grad.note4", "The paper's gradient for this grade is {paper} km and not distinguishable from zero (95% interval {lo} to {hi}); the aggregate gain here is near zero too, and the paper scopes its distributional reading to Preschool 2 alone. In this model the contrast is {here} km, give or take {se}.",
-        { here: nf(here, 2), se: nf(2 * seHere, 2), paper: nf(P.grad, 3), lo: nf(P.ci[0], 3), hi: nf(P.ci[1], 3) })) +
+  // The paper reads the direction of the lowest-versus-highest contrast and nothing more; so does this note.
+  const pc = P.q[0] - P.q[3];
+  const verdict = flat ? t("wg.grad.flat", "<b>not distinguishable from zero</b>")
+    : Math.sign(here) === Math.sign(pc) ? t("wg.grad.same", "<b>the same direction</b> as the paper's")
+    : t("wg.grad.opp", "<b>the opposite direction</b> to the paper's");
+  $("#scatnote").innerHTML = t("wg.grad.note", "In the paper the mean gain runs from <b>{p1}</b> in the least-schooled quartile of neighbourhoods to <b>{p4}</b> in the most-schooled; the paper reads the direction of that contrast, not its size. In this model the same contrast is <b>{here}</b>, give or take {se}: {verdict}.",
+      { p1: nf(P.q[0], 3), p4: nf(P.q[3], 3), here: (here >= 0 ? "+" : "−") + nf(Math.abs(here), 3), se: nf(2 * seHere, 3), verdict }) +
     ` <span class=src>${t("src.syn", "synthetic population")}</span> <span class=src>${t("src.paper", "paper, real data")}</span>`;
   $("#scatter").setAttribute("aria-label", t("wg.scat.alt",
-    "Each family's gain in kilometre-equivalents plotted against the mean years of schooling in its neighbourhood, for {grade}. In this synthetic model the quartile means are {a}, {b}, {c} and {d} kilometres, which is flat; the paper's own quartile means fall with status.",
-    { grade: gradeName(state.grade), a: nf(D.quart[0].g, 2), b: nf(D.quart[1].g, 2), c: nf(D.quart[2].g, 2), d: nf(D.quart[3].g, 2) }));
+    "Each family's gain in utility units plotted against the mean years of schooling in its neighbourhood, for {grade}. In this synthetic model the quartile means are {a}, {b}, {c} and {d}; the paper's are {pa}, {pb}, {pc} and {pd}.",
+    { grade: gradeName(state.grade), a: nf(D.quart[0].g, 3), b: nf(D.quart[1].g, 3), c: nf(D.quart[2].g, 3), d: nf(D.quart[3].g, 3),
+      pa: nf(P.q[0], 3), pb: nf(P.q[1], 3), pc: nf(P.q[2], 3), pd: nf(P.q[3], 3) }));
   return flat;
 }
 
 // --------------------------------------------------------------------------- incidence
 function drawIncidence() {
   const I = D.inc, P = PAPER[state.grade];
-  $("#inchead").innerHTML = t("wg.inc.head", "<b>{g}%</b> of families gain, by <b>{k} km</b> each. <b>{s}%</b> are placed the same way under both rules.",
-    { g: nf(I.gain, 0), k: nf(I.gainKm, 2), s: nf(I.same, 0) });
+  $("#inchead").innerHTML = t("wg.inc.head", "<b>{g}%</b> of families gain, by <b>{k}</b> utility units each. <b>{s}%</b> are essentially unaffected, and <b>{l}%</b> lose.",
+    { g: nf(I.gain, 0), k: nf(I.gainU, 2), s: nf(I.same, 0), l: nf(I.lose, 0) });
   const row = (lab, a, b) => `<tr><td>${lab}</td><td class=big>${a}</td><td>${b}</td></tr>`;
-  const pc = v => v === undefined ? "—" : nf(v, 1) + "%";
-  const km = v => v === undefined ? "—" : nf(v, 2);
+  const pc = v => nf(v, 1) + "%", u = v => nf(v, 3);
   $("#incrows").innerHTML =
-    row(t("wg.r.gain", "Gain (more than 0.01 km)"), nf(I.gain, 1) + "%", pc(P.gain)) +
-    row(t("wg.r.same", "Essentially unaffected"), nf(I.same, 1) + "%", pc(P.same)) +
-    row(t("wg.r.lose", "Lose ground"), nf(I.lose, 1) + "%", pc(P.lose)) +
-    row(t("wg.r.gainkm", "Mean gain among those who gain, km"), km(I.gainKm), km(P.gainKm)) +
-    row(t("wg.r.losekm", "Mean loss among those who lose, km"), km(I.loseKm), km(P.loseKm)) +
-    row(t("wg.r.mean", "Mean over everyone, km"), km(I.mean), km(({ 2: 0.686, 3: 0.354, 4: 0.012 })[state.grade]));
-  $("#incnote").innerHTML = t("wg.inc.note", "A family counts as unaffected when its mean gain across the lottery draws is within 0.01 km of zero, the paper's own threshold. The paper reports the full split for the entry grade and the losing share for the others.") +
+    row(t("wg.r.gain", "Gain (by more than 0.01)"), pc(I.gain), pc(P.gain)) +
+    row(t("wg.r.same", "Essentially unaffected"), pc(I.same), pc(P.same)) +
+    row(t("wg.r.lose", "Lose (by more than 0.01)"), pc(I.lose), pc(P.lose)) +
+    row(t("wg.r.gainu", "Mean gain among those who gain"), u(I.gainU), u(P.gainU)) +
+    row(t("wg.r.loseu", "Mean loss among those who lose"), u(I.loseU), u(P.loseU)) +
+    row(t("wg.r.mean", "Mean over everyone"), u(I.mean), u(P.mean));
+  $("#incnote").innerHTML = t("wg.inc.note", "Gains and losses in utility units. A family counts as essentially unaffected when its mean gain across the lottery draws is within 0.01 of zero, the paper's own threshold. The paper's figures are posterior means over its saved draws, for the real families.") +
     ` <span class=src>${t("src.syn", "synthetic population")}</span> <span class=src>${t("src.paper", "paper, real data")}</span>`;
 }
 
@@ -229,7 +227,7 @@ async function reload() {
 async function main() {
   schoolsJson = await fetch("../data/schools.json").then(r => r.json());
   const q = new URLSearchParams(location.search);
-  if ([2, 3, 4].includes(+q.get("grade"))) state.grade = +q.get("grade");
+  if ([2, 3].includes(+q.get("grade"))) state.grade = +q.get("grade");
   if (["gain", "ses"].includes(q.get("colour"))) state.colour = q.get("colour");
   for (const [sel, key, val] of [["#grades", "grade", b => +b.dataset.grade], ["#colour", "colour", b => b.dataset.c]])
     [...$(sel).children].forEach(b => { if (!b.dataset) return; const on = val(b) === state[key]; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });

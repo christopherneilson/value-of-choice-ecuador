@@ -17,7 +17,7 @@ const calib = data("calibration.json");
 let failures = 0;
 const check = (ok, msg) => { console.log((ok ? "  [ok ] " : "  [XX ] ") + msg); if (!ok) failures++; };
 
-for (const g of [2, 3, 4]) {
+for (const g of [2, 3]) {
   const app = data(`applicants_g${g}.json`);
   const f = fix(`fixture_g${g}.json`);
   const m = buildMarket(schools, app);
@@ -60,7 +60,7 @@ for (const g of [2, 3, 4]) {
 
   // welfare on the fixture draw: SIC utility ≥ DA utility ≥ (typically) DC
   const wDa = metricsOf(m, muDa).utility, wSic = metricsOf(m, muSic).utility, wDc = metricsOf(m, muDc).utility;
-  check(wSic >= wDa - 1e-12, `mean utility: DC ${wDc.toFixed(3)}  DA ${wDa.toFixed(3)}  SIC ${wSic.toFixed(3)} km`);
+  check(wSic >= wDa - 1e-12, `mean utility: DC ${wDc.toFixed(3)}  DA ${wDa.toFixed(3)}  SIC ${wSic.toFixed(3)} utility units`);
 
   // seeded simulation vs the generator's 20-draw calibration
   const t2 = performance.now();
@@ -71,7 +71,10 @@ for (const g of [2, 3, 4]) {
   check(near(sim.rules.da.first, c.da.first, 2.5) && near(sim.rules.da.listed, c.da.listed, 2.5) && near(sim.rules.dc.listed, c.dc.listed, 2.5),
     `10-draw simulation matches Python calibration within 2.5 pts: DA first ${sim.rules.da.first.toFixed(1)} (py ${c.da.first.toFixed(1)}), ` +
     `DA listed ${sim.rules.da.listed.toFixed(1)} (py ${c.da.listed.toFixed(1)}), DC listed ${sim.rules.dc.listed.toFixed(1)} (py ${c.dc.listed.toFixed(1)}) — ${tSim.toFixed(0)} ms`);
-  console.log(`       recovered share ${sim.recoveredShare.toFixed(1)}% (py ${c.recovered_share.toFixed(1)}), gain ${sim.gainKmDaOverDc.toFixed(3)} km (py ${c.gain_km_da_over_dc.toFixed(3)}), nearest-first ${(100 * sim.nearestFirst).toFixed(0)}% (py ${(100 * c.nearest_first).toFixed(0)})`);
+  console.log(`       recovered share ${sim.recoveredShare.toFixed(1)}% (py ${c.recovered_share.toFixed(1)}), gain ${sim.gainDaOverDc.toFixed(3)} (py ${c.gain_da_over_dc.toFixed(3)}), ` +
+    `nearest-first ${(100 * sim.nearestFirst).toFixed(0)}% (py ${(100 * c.nearest_first).toFixed(0)}), afternoon first ${(100 * sim.afternoonFirst).toFixed(0)}% (py ${(100 * c.afternoon_first).toFixed(0)})`);
+  check(Math.abs(sim.nearestFirst - c.nearest_first) < 1e-12 && Math.abs(sim.afternoonFirst - c.afternoon_first) < 1e-12,
+    `the lists' descriptives are the generator's exactly (nearest school first, afternoon programme first)`);
 
   // per-family utilities: their mean over seated families must reproduce the aggregate utility
   const pf = simulate(m, { draws: 4, seed: 11, rules: ["dc", "da"], perFamily: true });
@@ -82,27 +85,31 @@ for (const g of [2, 3, 4]) {
   check(okPf, `per-family utilities average to the aggregate (DC ${meanOf(pf.perFamily.dc).toFixed(3)} vs ${pf.rules.dc.utility.toFixed(3)}, ` +
     `DA ${meanOf(pf.perFamily.da).toFixed(3)} vs ${pf.rules.da.utility.toFixed(3)})`);
   check(Math.abs(meanOf(gain) - (pf.rules.da.utility - pf.rules.dc.utility)) < 0.02,
-    `mean per-family gain equals the aggregate gain (${meanOf(gain).toFixed(3)} km); ` +
+    `mean per-family gain equals the aggregate gain (${meanOf(gain).toFixed(3)} utility units); ` +
     `${(100 * win / gain.length).toFixed(0)}% gain, ${(100 * lose / gain.length).toFixed(0)}% lose`);
 
-  // awareness: identity at the generated default, monotone in the slider, lists re-form identically at default
-  const mSame = withAwareness(m, m.baseAware);
-  let sameM = 0; for (let i = 0; i < m.n; i++) if (mSame.M[i] === m.M[i]) sameM++;
-  check(sameM === m.n, `awareness at the generated default reproduces every family's consideration set (${sameM}/${m.n})`);
-  const m0 = withAwareness(m, 0), m3 = withAwareness(m, 3), mAll = withAwareness(m, null);
-  let mono = true; for (let i = 0; i < m.n; i++) if (!(m0.M[i] <= m.M[i] && m.M[i] <= m3.M[i] && m3.M[i] <= mAll.M[i])) mono = false;
-  check(mono, `consideration sets grow monotonically with awareness (0 ≤ default ≤ 3 ≤ all)`);
-  const re = rescale(mSame, { ...m.base });
+  // the model: re-forming every list from the recovered ε, at the estimates, reproduces the published lists
+  const re = rescale(m, { ...m.base }, { reform: true });
   let sameRol = 0; for (let i = 0; i < m.n; i++) if (re.rol[i].length === m.rol[i].length && re.rol[i].every((j, k) => j === m.rol[i][k])) sameRol++;
-  check(sameRol === m.n, `re-forming lists at default parameters reproduces every list (${sameRol}/${m.n})`);
-  const sAll = simulate(rescale(mAll, { ...m.base }), { draws: 3, seed: 7 }), s0 = simulate(rescale(m0, { ...m.base }), { draws: 3, seed: 7 });
-  check(s0.nearestFirst > sim.nearestFirst && sim.nearestFirst > sAll.nearestFirst,
-    `nearest-first falls as awareness rises: ${(100 * s0.nearestFirst).toFixed(0)}% (nearest only) → ${(100 * sim.nearestFirst).toFixed(0)}% (default) → ${(100 * sAll.nearestFirst).toFixed(0)}% (all)`);
+  check(sameRol === m.n, `re-forming lists from the recovered utilities reproduces every published list (${sameRol}/${m.n})`);
+  let maxDu = 0; for (let q = 0; q < m.n * m.J; q++) maxDu = Math.max(maxDu, Math.abs(re.u[q] - m.u[q]));
+  check(maxDu < 1e-9, `utilities rebuilt from the model's parts equal the published ones (max difference ${maxDu.toExponential(1)})`);
+
+  // awareness: every programme by default (the paper's convention); fewer known schools → more nearest-first
+  check(m.baseAware === null && Array.from(m.M).every(x => x === m.J), `every family considers all ${m.J} programmes, as in the paper`);
+  const m0 = withAwareness(m, 0), m3 = withAwareness(m, 3), mAll = withAwareness(m, null);
+  let mono = true; for (let i = 0; i < m.n; i++) if (!(m0.know[i] <= m3.know[i] && m3.know[i] <= mAll.know[i])) mono = false;
+  check(mono, `known schools grow monotonically with awareness (nearest only ≤ ~3 ≤ all)`);
+  const r0 = rescale(m0, { ...m.base }), r3 = rescale(m3, { ...m.base });
+  check(Array.from(r0.rol).every((l, i) => l.length === m.K[i]), `with only the nearest school known, every family still fills its list`);
+  const s0 = simulate(r0, { draws: 3, seed: 7 }), s3 = simulate(r3, { draws: 3, seed: 7 });
+  check(s0.nearestFirst > s3.nearestFirst && s3.nearestFirst > sim.nearestFirst,
+    `nearest-first falls as awareness rises: ${(100 * s0.nearestFirst).toFixed(0)}% (nearest only) → ${(100 * s3.nearestFirst).toFixed(0)}% (~3 schools) → ${(100 * sim.nearestFirst).toFixed(0)}% (all, the default)`);
 }
 // A visitor appended to a market: the "apply to school in Manta" page.
 {
   const { withApplicant } = await import("./engine.js");
-  const g = 4;                                   // the congested grade, where competition bites
+  const g = 3;                                   // Preschool 2, the tighter grade, where competition bites
   const m0 = buildMarket(schools, data(`applicants_g${g}.json`));
   const home = { lat: m0.aLat[0], lon: m0.aLon[0] };
   const near = k => m0.distOrder[k];             // applicant 0 shares this home, so its row is the visitor's

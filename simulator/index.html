@@ -74,7 +74,6 @@ details.more{margin-top:6px}details.more summary{font-size:13px;cursor:pointer}
   <h1 data-i18n="sim.h1">Choose the rule</h1>
   <p data-i18n="sim.lede">Manta's real schools, a synthetic population of families drawn from the paper's estimated model, and the three rules the paper compares.
   Switch the rule and watch who is placed where; then tighten the seats or change how families' tastes are distributed.</p>
-  <p class=vernote data-i18n="ver.sep">This page runs on the estimates of the paper's <a href="../value-of-choice-ecuador-2026-09.pdf">September 2026 version</a>: where it cites the paper, the figures and table numbers are that version's. The December 2026 revision re-estimates the model; this page does not yet reflect it.</p>
 </header>
 
 <div class=layout>
@@ -83,7 +82,7 @@ details.more{margin-top:6px}details.more summary{font-size:13px;cursor:pointer}
     <div class=card>
       <h2 id=gradeh data-i18n="sim.grade">Grade</h2>
       <div class=seg id=grades role=group aria-labelledby=gradeh>
-        <button data-grade=2 class=on aria-pressed=true data-i18n="grade.2">Preschool 1</button><button data-grade=3 aria-pressed=false data-i18n="grade.3">Preschool 2</button><button data-grade=4 aria-pressed=false data-i18n="grade.4">Primary 1</button>
+        <button data-grade=2 class=on aria-pressed=true data-i18n="grade.2">Preschool 1</button><button data-grade=3 aria-pressed=false data-i18n="grade.3">Preschool 2</button>
       </div>
       <div class=tiny id=gradeinfo style="margin-top:6px"></div>
     </div>
@@ -109,16 +108,16 @@ details.more{margin-top:6px}details.more summary{font-size:13px;cursor:pointer}
       <div class=slider><label for=seats data-i18n="sim.seats">Seats (congestion dial)</label><output id=seats_o>×1.00</output><input type=range id=seats min=0.4 max=2 step=0.05 value=1></div>
       <div class=slider><label for=sxi data-i18n="sim.sxi">How different schools are (σ<sub>ξ</sub>)</label><output id=sxi_o></output><input type=range id=sxi min=0 max=3 step=0.05 value=1></div>
       <div class=slider><label for=seps data-i18n="sim.seps">Idiosyncratic taste (σ<sub>ε</sub>)</label><output id=seps_o></output><input type=range id=seps min=0.2 max=3 step=0.05 value=1></div>
-      <div class=slider><label for=aware data-i18n="sim.aware">How many schools families know (awareness)</label><output id=aware_o></output><input type=range id=aware min=0 max=9 step=0.5 value=1.5></div>
-      <details class=more id=moreparams><summary data-i18n="sim.more">One more parameter (σ<sub>γ</sub>)</summary>
-        <div class=slider><label for=sgam data-i18n="sim.sgam">Distance-taste heterogeneity (σ<sub>γ</sub>)</label><output id=sgam_o></output><input type=range id=sgam min=0 max=2 step=0.05 value=1></div>
-        <div class=tiny data-i18n="sim.sgam.note">Kept apart because it barely moves this market: with the other sliders at ×1, taking it from one end to the other changes the synthetic gain from choice by less than 0.1 km in every grade.</div>
+      <div class=slider><label for=aware data-i18n="sim.aware">How many schools families know (awareness)</label><output id=aware_o></output><input type=range id=aware min=0 max=9 step=0.5 value=9></div>
+      <details class=more id=moreparams><summary data-i18n="sim.more">One more parameter (σ<sub>w</sub>)</summary>
+        <div class=slider><label for=sgam data-i18n="sim.sgam">Spread of distaste for travel (σ<sub>w</sub>)</label><output id=sgam_o></output><input type=range id=sgam min=0 max=2 step=0.05 value=1></div>
+        <div class=tiny data-i18n="sim.sgam.note">Kept apart because it moves this market less: with the other sliders at ×1, taking it from one end to the other changes the synthetic gain from choice by less than 0.07 utility units in either grade.</div>
       </details>
       <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
         <button class=btn id=reset data-i18n="sim.reset">Reset</button>
         <label class=chk><input type=checkbox id=lines checked> <span data-i18n="sim.lines">show a sample of home→school links</span></label>
       </div>
-      <div class=tiny style="margin-top:6px" data-i18n="sim.play.note">Sliders multiply the paper's estimates (×1 = Table 9 of the September 2026 version). Utilities are re-composed from each family's own taste draws, so the same families are re-assigned under new tastes. Awareness sets how many of its nearest schools each family compares before listing (the survey suggests only a few); at the far right every family knows every school.</div>
+      <div class=tiny style="margin-top:6px" data-i18n="sim.play.note">Sliders multiply the paper's estimates (×1 = Table 3 of the December 2026 version). Utilities are re-composed from each family's own taste draws, so the same families are re-assigned under new tastes. Awareness sets how many of its nearest schools each family compares before listing: the paper's model gives every family every programme of its grade, the slider's right end and the default; the survey suggests many families know only a few.</div>
     </div>
     <div class=card>
       <h2 data-i18n="sim.family">Follow one family</h2>
@@ -130,15 +129,15 @@ details.more{margin-top:6px}details.more summary{font-size:13px;cursor:pointer}
 
 <div class=try>
   <div class=card><h2 data-i18n="sim.try1.h">Try: switch the rule</h2><p data-i18n="sim.try1.p">Go from the <a href="?grade=2&rule=dc">distance rule</a> to <a href="?grade=2&rule=da">deferred acceptance</a>. The share of families placed in a school they asked for jumps; the share placed in their first choice jumps more. Then switch to the <a href="?grade=2&rule=sic">benchmark</a> and notice how little changes — that gap is the value of the <em>algorithm</em>, and it is small.</p></div>
-  <div class=card><h2 data-i18n="sim.try2.h">Try: tighten the seats</h2><p data-i18n="sim.try2.p">Drag seats below ×1 — or jump to <a href="?grade=2&rule=da&seats=0.6">seats ×0.6</a>. As congestion rises, the first-choice share under deferred acceptance falls and the gain over the distance rule shrinks. This is why <a href="?grade=4&rule=da">Primary 1</a>, the most congested grade, gains least in the paper.</p></div>
-  <div class=card><h2 data-i18n="sim.try3.h">Try: make families alike</h2><p data-i18n="sim.try3.p">Turn idiosyncratic taste σ<sub>ε</sub> down to <a href="?grade=2&rule=da&seps=0.2">×0.2</a>: most families now want their nearest school, the distance rule nearly matches deferred acceptance, and the gain from choice shrinks from about 0.5 to 0.1 km per family. Turn it up to <a href="?grade=2&rule=da&seps=3">×3</a> and the gain triples. Now try σ<sub>ξ</sub> instead — making every school <a href="?grade=2&rule=dc&sxi=0">equally desirable</a> changes almost nothing, because families compare only a few nearby schools. The value of choice lives in what each family wants, not in a ranking of schools a planner could observe — the paper's imagery result, in one slider.</p></div>
-  <div class=card><h2 data-i18n="sim.try4.h">Try: follow one family</h2><p><span id=tryfam data-i18n="sim.try4.fam0">Click any dot, or <a href="?grade=2&rule=dc&family=16">open family 16</a>.</span> <span data-i18n="sim.try4.p">Each family's card shows its list, the school next door, and where each rule sends it — with the shortfall from its first choice in km-equivalent. Then <a href="?grade=2&rule=da&aware=0">make families know only their nearest school</a> and watch nearly everyone ask for it, or <a href="?grade=2&rule=da&aware=all">let every family know every school</a> and watch the value of choice grow as lists reach further.</span></p></div>
+  <div class=card><h2 data-i18n="sim.try2.h">Try: tighten the seats</h2><p data-i18n="sim.try2.p">Drag seats below ×1 — or jump to <a href="?grade=2&rule=da&seats=0.6">seats ×0.6</a>. As congestion rises, the first-choice share under deferred acceptance falls and so does the share of the welfare range it closes. That is the paper's contrast between its two grades: in <a href="?grade=3&rule=da">Preschool 2</a>, where seats are tighter, deferred acceptance closes 88.6% of the range, against 99.7% in Preschool 1.</p></div>
+  <div class=card><h2 data-i18n="sim.try3.h">Try: make families alike</h2><p data-i18n="sim.try3.p">Turn idiosyncratic taste σ<sub>ε</sub> down to <a href="?grade=2&rule=da&seps=0.2">×0.2</a>: more families now want their nearest school, the distance rule comes closer to deferred acceptance, and the gain from choice falls from about 0.16 to 0.07 utility units per family. Turn it up to <a href="?grade=2&rule=da&seps=3">×3</a> and the gain more than quadruples. Now try σ<sub>ξ</sub> instead — making every school <a href="?grade=2&rule=dc&sxi=0">equally desirable</a> barely moves the gain, because what a family wants from a school is mostly its own taste, not a ranking every family shares. The value of choice lives in what each family wants, not in a ranking of schools a planner could observe — the paper's imagery result, in one slider.</p></div>
+  <div class=card><h2 data-i18n="sim.try4.h">Try: follow one family</h2><p><span id=tryfam data-i18n="sim.try4.fam0">Click any dot, or <a href="?grade=2&rule=dc&family=16">open family 16</a>.</span> <span data-i18n="sim.try4.p">Each family's card shows its list, the school next door, and where each rule sends it — with the shortfall from its first choice in utility units. Then <a href="?grade=2&rule=da&aware=0">make families know only their nearest school</a> and watch most of them ask for it, and the gain from choice halve. The paper assumes the opposite end: every family considers every programme of its grade.</span></p></div>
 </div>
 
 <nav id=pathnav></nav>
 
-<footer data-i18n="sim.footer">Families are synthetic: drawn from the paper's estimated demand model over the real schools, with homes sampled from a coarse density grid — no real applicant appears. School desirability is shown as a quintile band only.
-Rules follow the deployed design: deferred acceptance runs on the reported list with the remaining schools appended in distance order (priorities: sibling, reported, appended; one lottery per applicant–school pair); the distance rule assigns in distance order with one lottery per applicant; the benchmark applies stable improvement cycles to deferred acceptance (paper, Proposition 2). Basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</footer>
+<footer data-i18n="sim.footer">Families are synthetic: drawn from the paper's estimated demand model (December 2026) over the real schools, with homes sampled from a coarse density grid — no real applicant appears. School desirability is shown as a quintile band only. A school's morning and afternoon programmes are separate entries with their own seats.
+Rules follow the deployed design: deferred acceptance runs on the reported list with the remaining programmes appended in distance order (priorities: sibling, reported, appended, a sibling's priority holding at every programme of its school; one lottery per applicant–programme pair); the distance rule assigns in distance order with one lottery per applicant; the benchmark applies stable improvement cycles to deferred acceptance (paper, Proposition 2). Basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script type=module src="app.js"></script>
