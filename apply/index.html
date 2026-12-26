@@ -81,6 +81,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 22px 60px;font-size:12px;color:v
 .stalenote{border:1px solid var(--ink);color:var(--ink);margin:0 0 8px}
 #c_result{scroll-margin-top:12px}#reshead:focus{outline:none}#reshead:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 @media (max-width:900px){.layout{grid-template-columns:1fr}#map{height:420px;position:static}.res{grid-template-columns:1fr}}
+.shiftpick{display:flex;flex-direction:column;gap:6px;min-width:190px}.shiftpick b{font-size:13px}
 </style></head><body>
 
 <header>
@@ -88,7 +89,6 @@ footer{max-width:1240px;margin:0 auto;padding:0 22px 60px;font-size:12px;color:v
   <div id=langtoggle></div>
   <h1 data-i18n="ap.h1">Apply to school in Manta</h1>
   <p data-i18n="ap.lede">Put your home on the map, look at the schools around it, and hand in a ranked list. You are then assigned alongside the synthetic families, competing for the same real seats. Two rules run on your application: the distance rule Manta used before the reform, and the deferred acceptance it adopted. The paper's whole argument, from where you are standing.</p>
-  <p class=vernote data-i18n="ver.sep">This page runs on the estimates of the paper's <a href="../value-of-choice-ecuador-2026-09.pdf">September 2026 version</a>: where it cites the paper, the figures and table numbers are that version's. The December 2026 revision re-estimates the model; this page does not yet reflect it.</p>
 </header>
 
 <div class=layout>
@@ -107,7 +107,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 22px 60px;font-size:12px;color:v
     <div class="card off" id=c_grade>
       <h2><span class=step>2</span> <span data-i18n="ap.s2">Which grade?</span></h2>
       <div class=seg id=grades role=group aria-label="Grade">
-        <button data-grade=2 class=on aria-pressed=true data-i18n="grade.2">Preschool 1</button><button data-grade=3 aria-pressed=false data-i18n="grade.3">Preschool 2</button><button data-grade=4 aria-pressed=false data-i18n="grade.4">Primary 1</button>
+        <button data-grade=2 class=on aria-pressed=true data-i18n="grade.2">Preschool 1</button><button data-grade=3 aria-pressed=false data-i18n="grade.3">Preschool 2</button>
       </div>
       <div class=tiny id=gradeinfo style="margin-top:6px"></div>
     </div>
@@ -136,7 +136,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 22px 60px;font-size:12px;color:v
       <div class=acts>
         <button class=btn id=again data-i18n="ap.next.again">Run the lottery again</button>
         <button class=btn id=swap>Swap my first two choices</button>
-        <button class=btn id=awareness>Let every family know every school</button>
+        <button class=btn id=awareness>Let families know only the schools nearest them</button>
       </div>
       <div id=nextnote></div>
     </div>
@@ -151,7 +151,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 22px 60px;font-size:12px;color:v
 
 <nav id=pathnav></nav>
 
-<footer data-i18n="ap.footer">The families you compete against are synthetic: drawn from the paper's estimated demand model over Manta's real schools, seats and cantons, with homes sampled from a coarse density grid. School desirability is shown as a quintile band only, and school names are not published here. Your own ranking is an order, not a scale, so this page reports which of your choices you were given and never a welfare number in kilometres. Deferred acceptance runs as it was deployed: your list first, then the remaining schools appended in distance order, with sibling priority above listed schools above appended ones and one lottery number per applicant and school. The distance rule assigns in distance order with one lottery number per applicant. Basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</footer>
+<footer data-i18n="ap.footer">The families you compete against are synthetic: drawn from the paper's estimated demand model over Manta's real schools, shifts, seats and cantons, with homes sampled from a coarse density grid. School desirability is shown as a quintile band only, and school names are not published here; a school's afternoon programme is listed as its own entry. Your own ranking is an order, not a scale, so this page reports which of your choices you were given and never a welfare number. Deferred acceptance runs as it was deployed: your list first, then the remaining programmes appended in distance order, with sibling priority (at both shifts of the sibling's school) above listed programmes above appended ones and one lottery number per applicant and programme. The distance rule assigns in distance order with one lottery number per applicant. Basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script type=module src="apply.js"></script>

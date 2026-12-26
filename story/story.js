@@ -11,6 +11,7 @@ const ruleName = r => t(`rule.${r}`, RULE_EN[r]);
 const fmt = (x, d = 0) => nf(x, d);
 
 let map, schoolLayer, homeLayer, lineLayer, activeStep = "hero";
+const CONG = 0.7;   // the congestion scene's seats multiplier
 const S = { m: null, res: null, sweep: null, alike: null, diverse: null, congested: null, ready: false };
 
 async function load() {
@@ -18,9 +19,10 @@ async function load() {
   S.schools = schools;
   S.m = buildMarket(schools, a2);
   // All the scenes' lotteries run in the simulator's worker (main thread if it cannot start): the base
-  // scene, the congestion sweep (only where every family is seated), the x0.6 scene, and the sigma_eps cases.
-  const KS = [1.6, 1.4, 1.2, 1.0, 0.9, 0.8, 0.7, 0.6];
-  const jobs = { base: { draws: 10 }, congested: { seats: 0.6, draws: 10 }, alike: { seps: 0.2, draws: 10 }, diverse: { seps: 3, draws: 10 } };
+  // scene, the congestion sweep (only where every family is seated: below x0.7 some are not), the x0.7
+  // scene, and the sigma_eps cases.
+  const KS = [1.6, 1.4, 1.2, 1.0, 0.9, 0.8, 0.7];
+  const jobs = { base: { draws: 10 }, congested: { seats: CONG, draws: 10 }, alike: { seps: 0.2, draws: 10 }, diverse: { seps: 3, draws: 10 } };
   for (const k of KS) jobs["sweep" + k] = { seats: k, draws: 6 };
   const out = await runJobs(schools, a2, S.m, jobs);
   S.res = out.base; S.congested = out.congested; S.alike = out.alike; S.diverse = out.diverse;
@@ -38,12 +40,15 @@ function initMap() {
   drawSchools(m.caps);
 }
 
+// One marker per school, sized by the seats of all its programmes (a morning and an afternoon one share a site).
 function drawSchools(caps) {
   schoolLayer.clearLayers();
   const m = S.m, byId = new Map(S.schools.schools.map(s => [s.id, s]));
-  for (let j = 0; j < m.J; j++) {
-    const band = byId.get(m.ids[j]).grades["2"].xi_band;
-    L.circleMarker([m.sLat[j], m.sLon[j]], { radius: 3.5 + Math.sqrt(caps[j]) * 0.9, color: SCHOOL_STROKE, weight: 1.2, fillColor: bandFill(band), fillOpacity: 0.95, interactive: false }).addTo(schoolLayer);
+  const seats = new Float64Array(m.nS), at = new Int32Array(m.nS).fill(-1);
+  for (let j = 0; j < m.J; j++) { seats[m.schoolOf[j]] += caps[j]; if (at[m.schoolOf[j]] < 0) at[m.schoolOf[j]] = j; }
+  for (let s = 0; s < m.nS; s++) {
+    const j = at[s], band = byId.get(m.ids[j]).grades["2"].xi_band;
+    L.circleMarker([m.sLat[j], m.sLon[j]], { radius: 3.5 + Math.sqrt(seats[s]) * 0.9, color: SCHOOL_STROKE, weight: 1.2, fillColor: bandFill(band), fillOpacity: 0.95, interactive: false }).addTo(schoolLayer);
   }
 }
 
@@ -96,10 +101,7 @@ function nearestFirstColor() {
   const m = S.m, J = m.J;
   const st = { near: { fill: C.near, op: 0.55, r: 2.4, label: t("story.legend.near", "wants nearest school") },
                away: { fill: C.away, r: 3.2, label: t("story.legend.away", "wants another school") } };
-  const f = i => {
-    let jn = 0; for (let j = 1; j < J; j++) if (m.d[i * J + j] < m.d[i * J + jn]) jn = j;
-    return m.rol[i][0] === jn ? st.near : st.away;
-  };
+  const f = i => (m.schoolOf[m.rol[i][0]] === m.schoolOf[m.distOrder[i * J]] ? st.near : st.away);   // either programme of the nearest school
   f.title = t("story.legend.families", "Families"); f.key = [st.near, st.away];
   return f;
 }
@@ -136,13 +138,13 @@ const sub = (txt) => `<div class=sub>${txt}</div>`;
 
 function chartSweep() {
   const W = 340, H = 150, L0 = 36, R0 = 10, T0 = 12, B0 = 26;
-  const xs = S.sweep.map(s => s.k), x = k => L0 + (W - L0 - R0) * (1.6 - k) / (1.6 - 0.6);
+  const xs = S.sweep.map(s => s.k), x = k => L0 + (W - L0 - R0) * (1.6 - k) / (1.6 - 0.7);
   const y = v => T0 + (H - T0 - B0) * (1 - Math.max(0, Math.min(100, v)) / 100);
   // NB: inside innerHTML, unquoted SVG attribute values swallow a trailing "/" (stroke=#eee/> parses
   // as stroke="#eee/" with no self-close), so every attribute is quoted and every tag closed explicitly.
   const line = (vals, col) => `<polyline fill="none" stroke="${col}" stroke-width="2.2" points="${vals.map((v, i) => `${x(xs[i])},${y(v)}`).join(" ")}"></polyline>`;
   const first = S.sweep.map(s => s.r.rules.da.first), rec = S.sweep.map(s => Math.max(0, s.r.recoveredShare));
-  const ticks = [1.5, 1.0, 0.75, 0.6].map(k => `<text x="${x(k)}" y="${H - 8}" font-size="10" text-anchor="middle" fill="#666">×${nf(k, k === 1 ? 0 : k === 0.75 ? 2 : 1)}</text>`).join("");
+  const ticks = [1.5, 1.0, 0.8, 0.7].map(k => `<text x="${x(k)}" y="${H - 8}" font-size="10" text-anchor="middle" fill="#666">×${nf(k, k === 1 ? 0 : 1)}</text>`).join("");
   const grid = [0, 50, 100].map(v => `<line x1="${L0}" x2="${W - R0}" y1="${y(v)}" y2="${y(v)}" stroke="#eee"></line><text x="${L0 - 4}" y="${y(v) + 3}" font-size="10" text-anchor="end" fill="#666">${v}</text>`).join("");
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${t("story.chart.aria", "First-choice share and share of the gap closed as seats shrink")}">${grid}${line(first, C.da)}${line(rec, "#333")}${ticks}
   <text x="${L0}" y="10" font-size="10" fill="${RULE_TEXT.da}">${t("story.chart.first", "DA: % in first choice")}</text><text x="${L0 + 140}" y="10" font-size="10" fill="#333">${t("story.chart.rec", "% of the gap DA closes")}</text></svg>`;
@@ -151,13 +153,13 @@ function chartSweep() {
 const STEPS = {
   hero() {
     drawHomes(() => null);
-    readout(big(t("story.r.hero.h", "55 schools · 1,098 families")) + sub(t("story.r.hero.s", "Preschool 1, the entry grade. Schools sized by seats and coloured by desirability band; the families are synthetic, drawn from the paper's estimated model.")));
+    readout(big(t("story.r.hero.h", "{S} schools · {n} families", { S: S.m.nS, n: nf(S.m.n) })) + sub(t("story.r.hero.s", "Preschool 1, the entry grade: {J} programmes, morning and afternoon. Schools sized by seats and coloured by desirability band; the families are synthetic, drawn from the paper's estimated model.", { J: S.m.J })));
   },
   nearest() {
     drawHomes(nearestFirstColor());
     const r = S.res;
     readout(big(t("story.r.nearest.h", "{p}% want a school that is not their nearest", { p: notNearestPct() }), C.away) +
-      sub(t("story.r.nearest.s", "{near}% rank their nearest school first; the rest accept a median {extra} km more travel for their first choice {src1}<br>Paper: across grades more than a quarter of families choose a school more than 100 metres farther than their nearest, and pay a median 0.6 km for it {src2}. The 65% nearest-first figure for this grade is the authors' calculation from the application data, not a number the paper reports.",
+      sub(t("story.r.nearest.s", "{near}% rank their nearest school first; the rest accept a median {extra} km more travel for their first choice {src1}<br>Paper: across grades 28% of families rank first a school other than their nearest, a median 0.59 km farther {src2}. The 64% nearest-first figure for this grade is the authors' calculation from the application data, not a number the paper reports.",
         { near: fmt(100 * r.nearestFirst), extra: fmt(r.medianExtraKm, 2), src1: src1(), src2: src2() })));
   },
   distance() {
@@ -178,33 +180,33 @@ const STEPS = {
     drawHomes(outcomeColor("sic", S.res), S.res.last.sic);
     const d = S.res.rules.da, s = S.res.rules.sic;
     readout(big(t("story.r.benchmark.h", "{p}% — versus {p0}% under DA", { p: fmt(s.first), p0: fmt(d.first) }), C.sic) +
-      sub(t("story.r.benchmark.s", "The benchmark is the most any priority-respecting mechanism can do. DA already closes {rec}% of the gap between the distance rule and it {src1}<br>Paper: 99.6% in Preschool 1; algorithm refinements are worth 0.3% of the range, acting on preferences 87.6% {src2}",
+      sub(t("story.r.benchmark.s", "The benchmark is the most any priority-respecting mechanism can do. DA already closes {rec}% of the gap between the distance rule and it {src1}<br>Paper: 99.7% in Preschool 1; algorithm refinements are worth 0.2% of the range, acting on preferences 88.1% {src2}",
         { rec: fmt(S.res.recoveredShare, 1), src1: src1(), src2: src2() })));
   },
   congestion() {
-    drawHomes(outcomeColor("da", S.congested, t("story.legend.congested", "Deferred acceptance, seats ×0.6")), S.congested.last.da);
-    drawSchools(Int32Array.from(S.m.caps, c => Math.round(c * 0.6)));
+    drawHomes(outcomeColor("da", S.congested, t("story.legend.congested", "Deferred acceptance, seats ×0.7")), S.congested.last.da);
+    drawSchools(Int32Array.from(S.m.caps, c => Math.round(c * CONG)));
     const d = S.congested.rules.da;
-    readout(big(t("story.r.congestion.h", "seats ×0.6: {p}% first choice, {rec}% of the gap closed", { p: fmt(d.first), rec: fmt(S.congested.recoveredShare) }), C.da) + chartSweep() +
-      sub(t("story.r.congestion.s", "As seats shrink, deferred acceptance places fewer families in their first choice and the value it adds over the distance rule collapses {src1}<br>Paper: DA first-choice share 93% in Preschool 1, 58% in Preschool 2, 33% in Primary 1 — the congested grade gains least {src2}",
+    readout(big(t("story.r.congestion.h", "seats ×0.7: {p}% first choice, {rec}% of the gap closed", { p: fmt(d.first), rec: fmt(S.congested.recoveredShare) }), C.da) + chartSweep() +
+      sub(t("story.r.congestion.s", "As seats shrink, deferred acceptance places fewer families in their first choice and closes less of the gap to the benchmark {src1}<br>Paper: DA places 93% in their first choice in Preschool 1 and 58% in the tighter Preschool 2, where it closes 88.6% of the range against 99.7% {src2}",
         { src1: src1(), src2: src2() })));
   },
   whogains() {
     drawSchools(S.m.caps);
-    // The gradient is the paper's, in Preschool 2. The map can only show this model's Preschool 1
-    // placements, which do not reproduce it, so the key and the readout say which grade is drawn.
+    // The gradient is the paper's, from its posterior. The map shows this model's Preschool 1 placements,
+    // so the key and the readout say which grade is drawn; the who-gains page computes it family by family.
     drawHomes(outcomeColor("da", S.res, t("story.legend.whogains", "Deferred acceptance, Preschool 1")), null);
-    readout(big(t("story.r.whogains.h", "Progressive in Preschool 2")) +
-      sub(`<i>${t("story.r.whogains.map", "The map is not this finding: it shows this model’s Preschool 1 families under deferred acceptance, and the model does not reproduce the gradient {src1}", { src1: src1() })}</i>`) +
-      sub(t("story.r.whogains.s", "Mean gain by neighbourhood-schooling quartile, lowest to highest — Preschool 2: <b>+0.49, +0.38, +0.34, +0.15</b> km; Preschool 1: <b>+0.79, +0.68, +0.68, +0.59</b> km, where the paper reads no gradient {src2}",
+    readout(big(t("story.r.whogains.h", "Larger for less-advantaged neighbourhoods")) +
+      sub(`<i>${t("story.r.whogains.map", "The map is not this finding: it shows this model’s Preschool 1 families under deferred acceptance; the who-gains page computes the gradient on them {src1}", { src1: src1() })}</i>`) +
+      sub(t("story.r.whogains.s", "Mean gain by neighbourhood-schooling quartile, lowest to highest, in utility units — Preschool 1: <b>+0.195, +0.191, +0.188, +0.173</b>; Preschool 2: <b>+0.158, +0.158, +0.110, +0.065</b> {src2}",
         { src2: src2() })));
   },
   planner() {
     drawHomes(outcomeColor("da", S.alike, t("story.legend.alike", "Deferred acceptance, families alike")), S.alike.last.da);
     const a = S.alike, dv = S.diverse, r = S.res;
     readout(big(t("story.r.planner.h", "What choice is worth depends on how much families differ")) +
-      sub(t("story.r.planner.s", "Gain from acting on preferences, km-equivalent per family — families alike (σ<sub>ε</sub>×0.2): <b>{a}</b> · as estimated: <b>{b}</b> · very diverse (×3): <b>{c}</b>. Making every <em>school</em> identical instead changes almost nothing {src1}<br>Paper: even with ten imagery-derived attributes and learned image features, most of what makes a school desirable to a given family stays unexplained {src2}",
-        { a: fmt(a.gainKmDaOverDc, 2), b: fmt(r.gainKmDaOverDc, 2), c: fmt(dv.gainKmDaOverDc, 2), src1: src1(), src2: src2() })));
+      sub(t("story.r.planner.s", "Gain from acting on preferences, utility units per family — families alike (σ<sub>ε</sub>×0.2): <b>{a}</b> · as estimated: <b>{b}</b> · very diverse (×3): <b>{c}</b>. Making every <em>school</em> identical instead barely moves it {src1}<br>Paper: imagery-derived attributes move a school's average desirability along one of their components, by little beside the dispersion they leave unexplained {src2}",
+        { a: fmt(a.gainDaOverDc, 3), b: fmt(r.gainDaOverDc, 3), c: fmt(dv.gainDaOverDc, 3), src1: src1(), src2: src2() })));
   },
   end() {
     drawSchools(S.m.caps); drawHomes(outcomeColor("da", S.res), S.res.last.da);

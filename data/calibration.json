@@ -1,216 +1,237 @@
 {
+ "model": "R1 (December 2026)",
  "homes": "grid",
  "draws": 20,
  "seed": 7,
- "gamma_cap": 1.0,
- "eps_scale": 1.0,
+ "aware": null,
+ "unit": "utility units",
+ "cost": {
+  "form": "log(1 + k d)",
+  "k": {
+   "2": 1.061,
+   "3": 1.059
+  },
+  "note": "fitted per grade on the real home-programme pairs within 3 km to the paper's log(1 + s_g w)"
+ },
  "grid": {
   "cell_m": 300.0,
   "min_count": 5,
   "by_grade": false,
   "grids": {
    "0": {
-    "n_cells": 187,
-    "coverage": 0.718,
-    "applicants": 2372,
-    "cells_with_ses": 180
+    "n_cells": 224,
+    "coverage": 0.777,
+    "applicants": 2953,
+    "cells_with_ses": 213,
+    "cells_with_nbi": 213
    }
   },
-  "ses": "mean years of schooling among adults 25+ in the census blocks of the cell's real households (paper's socio-economic proxy); published only for cells where at least min_count households carry it",
-  "source": "applicant homes aggregated to a grid; cells below the minimum count dropped"
+  "ses": "mean years of schooling among adults 25+ in the census blocks of the cell's real households (the paper's neighbourhood schooling measure); published only where at least min_count households carry it",
+  "nbi": "mean poverty rate (unmet basic needs, %) in the census blocks of the cell's real households (the paper's second neighbourhood measure); published only where at least min_count households carry it",
+  "source": "the December 2026 estimation sample's homes (both entry grades) aggregated to a grid; cells below the minimum count dropped"
  },
  "per_grade": {
   "Preschool 1": {
    "dc": {
-    "listed": 73.42440801457195,
-    "first": 55.200364298724956,
-    "km": 0.46468873442746583,
-    "utility": -0.5096398153769479,
+    "listed": 58.8784067085954,
+    "first": 47.6554856743536,
+    "km": 0.44016282925301453,
+    "utility": -0.47330804328381504,
     "assigned": 100.0
    },
    "da": {
-    "listed": 96.49817850637523,
-    "first": 94.3032786885246,
-    "km": 0.5762625184356741,
-    "utility": -0.01386201656210918,
+    "listed": 93.76310272536686,
+    "first": 88.38923829489866,
+    "km": 0.7816597185676104,
+    "utility": -0.3088882731594453,
     "assigned": 100.0
    },
    "sic": {
-    "listed": 96.49817850637523,
-    "first": 94.59016393442624,
-    "km": 0.5756405591580621,
-    "utility": -0.009793695898712965,
+    "listed": 93.76659678546471,
+    "first": 88.6093640810622,
+    "km": 0.7812105427835443,
+    "utility": -0.3083119629249291,
     "assigned": 100.0
    },
    "ttc": {
-    "listed": 95.78020643594414,
-    "first": 94.74802671523985,
-    "km": 0.5749420492205987,
-    "utility": -0.011826355694439072,
+    "listed": 92.17330538085257,
+    "first": 89.02865129280224,
+    "km": 0.7657343782611724,
+    "utility": -0.30907392815185536,
     "assigned": 100.0
    },
-   "recovered_share": 99.18608537610677,
-   "gain_km_da_over_dc": 0.49577779881483874,
-   "nearest_first": 0.5856102003642987,
-   "median_extra_km_nonnearest": 0.2671658717564916,
-   "near_km_p10_p50_p90": [
-    0.13,
-    0.32,
-    0.94
+   "recovered_share": 99.65071277253213,
+   "gain_da_over_dc": 0.16441977012436976,
+   "incidence": {
+    "gain": 64.15094339622641,
+    "same": 26.834381551362686,
+    "lose": 9.014675052410901,
+    "gain_mean": 0.2809017935505947,
+    "lose_mean": 0.1749213029121101
+   },
+   "quartile_gain": [
+    0.1490499077856499,
+    0.21771661660124494,
+    0.17812769580608642,
+    0.11345213359430688
    ],
-   "gap_2nd_minus_1st_p50": 0.21
+   "nearest_first": 0.5814116002795248,
+   "median_extra_km_nonnearest": 0.3815165537447805,
+   "near_km_p10_p50_p90": [
+    0.12,
+    0.32,
+    0.87
+   ],
+   "afternoon_first": 0.13067784765897975,
+   "mean_list_len": 2.0307477288609364,
+   "mean_considered": 72.0
   },
   "Preschool 2": {
    "dc": {
-    "listed": 46.16949152542374,
-    "first": 35.72316384180791,
-    "km": 1.1658938149839575,
-    "utility": -1.5557393156179933,
+    "listed": 38.68265440210249,
+    "first": 30.272667542706966,
+    "km": 1.0008426913368962,
+    "utility": -1.8210536860729825,
     "assigned": 100.0
    },
    "da": {
-    "listed": 68.46892655367233,
-    "first": 60.05649717514123,
-    "km": 1.2375327677771648,
-    "utility": -1.3047702264262815,
+    "listed": 67.86793692509855,
+    "first": 54.829172141918534,
+    "km": 1.1937189634929786,
+    "utility": -1.6907342803055898,
     "assigned": 100.0
    },
    "sic": {
-    "listed": 68.46892655367233,
-    "first": 60.25423728813559,
-    "km": 1.2197968906045564,
-    "utility": -1.2743599180515834,
+    "listed": 67.99934296977659,
+    "first": 56.097240473061746,
+    "km": 1.1478867471332035,
+    "utility": -1.6678353865625486,
     "assigned": 100.0
    },
    "ttc": {
-    "listed": 68.0225988700565,
-    "first": 60.301318267419965,
-    "km": 1.2206224322439452,
-    "utility": -1.2685151526453369,
+    "listed": 66.9513797634691,
+    "first": 56.592203241349104,
+    "km": 1.141733603722964,
+    "utility": -1.660189660292901,
     "assigned": 100.0
    },
-   "recovered_share": 89.19241826597458,
-   "gain_km_da_over_dc": 0.2509690891917118,
-   "nearest_first": 0.607909604519774,
-   "median_extra_km_nonnearest": 0.2767807803920984,
-   "near_km_p10_p50_p90": [
-    0.12,
-    0.31,
-    0.82
+   "recovered_share": 85.05472661150253,
+   "gain_da_over_dc": 0.13031940576739265,
+   "incidence": {
+    "gain": 61.16951379763469,
+    "same": 11.235216819973719,
+    "lose": 27.595269382391592,
+    "gain_mean": 0.37788636273954535,
+    "lose_mean": 0.3653941773890166
+   },
+   "quartile_gain": [
+    0.12838409876518259,
+    0.171833167711267,
+    0.12197796767418372,
+    0.11110275638825498
    ],
-   "gap_2nd_minus_1st_p50": 0.25
-  },
-  "Primary 1": {
-   "dc": {
-    "listed": 25.39845758354756,
-    "first": 17.60925449871465,
-    "km": 2.583332104824531,
-    "utility": -3.398733581406309,
-    "assigned": 100.0
-   },
-   "da": {
-    "listed": 44.03598971722364,
-    "first": 31.812339331619544,
-    "km": 2.6244075468036407,
-    "utility": -3.214746000793448,
-    "assigned": 100.0
-   },
-   "sic": {
-    "listed": 44.048843187660665,
-    "first": 32.15938303341902,
-    "km": 2.5671811941686284,
-    "utility": -3.1254842092324866,
-    "assigned": 100.0
-   },
-   "ttc": {
-    "listed": 44.2159383033419,
-    "first": 32.4764353041988,
-    "km": 2.575406648077933,
-    "utility": -3.1576634674183897,
-    "assigned": 100.0
-   },
-   "recovered_share": 67.3332125703187,
-   "gain_km_da_over_dc": 0.18398758061286102,
-   "nearest_first": 0.5475578406169666,
-   "median_extra_km_nonnearest": 0.27901158875934345,
+   "nearest_first": 0.5755584756898817,
+   "median_extra_km_nonnearest": 0.33216181778834597,
    "near_km_p10_p50_p90": [
-    0.15,
-    0.33,
-    0.69
+    0.11,
+    0.29,
+    0.65
    ],
-   "gap_2nd_minus_1st_p50": 0.23
+   "afternoon_first": 0.3107752956636005,
+   "mean_list_len": 2.128777923784494,
+   "mean_considered": 85.0
   }
  },
  "pooled": {
   "dc": {
-   "listed": 55.379426644182125,
-   "first": 41.7685497470489,
-   "km": 1.073760727419436
+   "listed": 48.46935320013546,
+   "first": 38.696241110734846,
+   "km": 0.7291417490266915
   },
   "da": {
-   "listed": 77.43676222596964,
-   "first": 71.27740303541316,
-   "km": 1.1588732210926547
+   "listed": 80.41652556721975,
+   "first": 71.0921097189299,
+   "km": 0.994038374435003
   },
   "sic": {
-   "listed": 77.43887015177066,
-   "first": 71.54089376053963,
-   "km": 1.142583080384562
+   "listed": 80.48594649508973,
+   "first": 71.85235353877412,
+   "km": 0.9701984137690443
   }
  },
  "targets": {
-  "listed_dc": 50.07,
-  "listed_da": 78.22,
-  "first_dc": 42.32,
-  "first_da": 69.68,
-  "km_dc": 1.01,
-  "km_da": 1.33,
-  "rec": {
-   "2": 99.6,
-   "3": 82.3,
-   "4": 3.9
+  "pooled": {
+   "listed_dc": 54.02765845070422,
+   "listed_da": 83.45510563380282,
+   "first_dc": 45.99728286384977,
+   "first_da": 75.82554577464789,
+   "km_dc": 0.7996713615023475,
+   "km_da": 1.1096948356807512
   },
-  "nearest_first": {
-   "2": 0.652,
-   "3": 0.634,
-   "4": 0.535
+  "by_grade": {
+   "2": {
+    "listed_dc": 64.8,
+    "listed_da": 96.31,
+    "first_dc": 56.45,
+    "first_da": 93.31,
+    "km_dc": 0.52,
+    "km_da": 0.85,
+    "rec": 99.7,
+    "gain": 0.188,
+    "inc_gain": 53.2,
+    "inc_same": 33.6,
+    "inc_lose": 13.3,
+    "inc_gain_mean": 0.385,
+    "inc_lose_mean": 0.123,
+    "quartiles": [
+     0.195,
+     0.191,
+     0.188,
+     0.173
+    ],
+    "nearest_first": 0.6387141858839972,
+    "near_km": [
+     0.1,
+     0.32,
+     1.08
+    ],
+    "afternoon_first": 0.14814814814814814,
+    "median_extra_km": 0.36054749248381857
+   },
+   "3": {
+    "listed_dc": 43.23,
+    "listed_da": 70.57,
+    "first_dc": 35.52,
+    "first_da": 58.3,
+    "km_dc": 1.08,
+    "km_da": 1.37,
+    "rec": 88.6,
+    "gain": 0.128,
+    "inc_gain": 57.3,
+    "inc_same": 14.5,
+    "inc_lose": 28.3,
+    "inc_gain_mean": 0.399,
+    "inc_lose_mean": 0.357,
+    "quartiles": [
+     0.158,
+     0.158,
+     0.11,
+     0.065
+    ],
+    "nearest_first": 0.6116951379763469,
+    "near_km": [
+     0.1,
+     0.3,
+     0.83
+    ],
+    "afternoon_first": 0.27660972404730616,
+    "median_extra_km": 0.33205206539858323
+   }
   },
-  "near_km": {
-   "2": [
-    0.09,
-    0.31,
-    1.01
-   ],
-   "3": [
-    0.1,
-    0.3,
-    0.79
-   ],
-   "4": [
-    0.14,
-    0.42,
-    1.17
-   ]
-  },
-  "listed_dc_g": {
-   "2": 65,
-   "3": 43,
-   "4": 26
-  },
-  "listed_da_g": {
-   "2": 96,
-   "3": 70,
-   "4": 46
-  },
-  "first_da_g": {
-   "2": 93,
-   "3": 58,
-   "4": 33
-  },
-  "gain_km_g": {
-   "2": 0.686,
-   "3": 0.354,
-   "4": 0.012
+  "source": {
+   "access": "tables/table_comparison_grade{2,3}.tex (Tables 13-14), all applicants of the assignment files",
+   "welfare": "tables/v5_numbers.tex (Table 10 and the incidence paragraph, Section 6.3)",
+   "descriptive": "the December estimation sample (nearest-first by school, km to the nearest school, afternoon first choices)"
   }
  }
 }

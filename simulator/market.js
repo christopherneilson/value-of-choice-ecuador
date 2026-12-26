@@ -3,7 +3,7 @@
 // it from the same base market and the same parameters, so they agree exactly.
 import { rescale, withAwareness } from "../engine/engine.js";
 
-// q: { aware (Poisson mean or null = every school), sxi, seps, sgam (multipliers of the estimates), seats (multiplier) }
+// q: { aware (Poisson mean, or null = every programme of the grade, the published market), sxi, seps, sgam (multipliers of the estimates; sgam scales sigma_w), seats (multiplier) }
 export function deriveMarket(base, q) {
   let m = base;
   const b = m.base;

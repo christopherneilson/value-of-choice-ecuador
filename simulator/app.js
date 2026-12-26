@@ -4,16 +4,16 @@ import { deriveMarket } from "./market.js";
 import { t, nf, init as i18nInit, mountToggle, getLang } from "../shared/i18n.js";
 import { RULE, RULE_TEXT, UNPLACED, SCHOOL_STROKE, bandFill, bandWords, bandScale } from "../shared/palette.js";
 
-const GRADE_EN = { 2: "Preschool 1", 3: "Preschool 2", 4: "Primary 1" };
+const GRADE_EN = { 2: "Preschool 1", 3: "Preschool 2" };
 const gradeName = g => t(`grade.${g}`, GRADE_EN[g]);
-// The paper's real-data numbers by grade, verbatim from tables/table_comparison_grade{2,3,4}.tex.
-// `near` is NOT one of them: the manuscript reports only the pooled share (28% do not rank their
-// nearest school first). The per-grade split is the authors' own calculation from the application
-// data, and the page labels it as such.
+// The paper's real-data numbers by grade: access verbatim from tables/table_comparison_grade{2,3}.tex,
+// the share of the range and the gain from its Table 10 (tables/v5_numbers.tex). `near` is NOT one of
+// them: the manuscript reports only the pooled share (28% do not rank their nearest school first). The
+// per-grade split is the authors' own calculation from the December estimation sample, and the page
+// labels it as such.
 const PAPER = {
-  2: { dc_listed: 64.80, da_listed: 96.31, da_first: 93.31, rec: "99.6%", near: 65 },
-  3: { dc_listed: 43.23, da_listed: 70.57, da_first: 58.30, rec: "82.3%", near: 63 },
-  4: { dc_listed: 26.29, da_listed: 46.81, da_first: 32.72, rec: "near zero (sensitive to conventions)", near: 54 },
+  2: { dc_listed: 64.80, da_listed: 96.31, da_first: 93.31, rec: 99.7, gain: 0.188, near: 64 },
+  3: { dc_listed: 43.23, da_listed: 70.57, da_first: 58.30, rec: 88.6, gain: 0.128, near: 61 },
 };
 const RULE_EN = {
   dc: { name: "Distance rule", color: RULE.dc, info: "The status quo: each family is offered its nearest school with a seat; ties by one lottery per family. Families' stated preferences play no role." },
@@ -35,11 +35,13 @@ const MOVED = "#111";
 // drift from what the card shows; until then (or if the family stops illustrating the point) the card
 // keeps its claim-free fallback.
 const TRY_FAMILY = 16;
+// A programme's label: the school's id, and "afternoon" for its afternoon programme (S12-PM).
+const progLabel = id => id.endsWith("-PM") ? `${id.slice(0, -3)} ${t("prog.pm", "afternoon")}` : id;
 const ORD_EN = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"];
 const ordinal = k => t(`ap.ord.${k}`, ORD_EN[k] ?? `${k + 1}th`);
 const $ = s => document.querySelector(s);
 
-const state = { grade: 2, rule: "da", draws: 10, seed: 7, seats: 1, sxi: 1, seps: 1, sgam: 1, aware: 1.5, lines: true, family: null };
+const state = { grade: 2, rule: "da", draws: 10, seed: 7, seats: 1, sxi: 1, seps: 1, sgam: 1, aware: AWARE_ALL, lines: true, family: null };
 const markets = {}, loading = {}, schoolsJson = { ref: null };
 let map, schoolLayer, homeLayer, lineLayer, familyLayer, lastRes = null, lastMarket = null, busy = false, pending = false;
 let worker = null, jobId = 0, inflight = null, tryFam = null;
@@ -87,7 +89,8 @@ const fmt = (x, d = 1) => nf(x, d);
 function renderMetrics(m, res) {
   const r = res.rules, cur = state.rule;
   const f1 = x => fmt(x, 1), f2 = x => fmt(x, 2);
-  const signed = x => { const v = Math.abs(x) < 0.005 ? 0 : x; return (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v), 2); };
+  // three decimals: in utility units two would show deferred acceptance and the benchmark as the same gain
+  const signed = x => { const v = Math.abs(x) < 0.0005 ? 0 : x; return (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v), 3); };
   const rows = [
     [t("sim.row.listed", "Placed in a listed school, %"), r.dc.listed, r.da.listed, r.sic.listed, f1],
     [t("sim.row.first", "Placed in first choice, %"), r.dc.first, r.da.first, r.sic.first, f1],
@@ -95,7 +98,7 @@ function renderMetrics(m, res) {
     // Welfare is a level with an arbitrary zero, and its negative values read as losses. Shown as the gain
     // over the distance rule instead, it is zero there by construction and the deferred-acceptance cell is
     // the gain the note below quotes.
-    [t("sim.row.gain", "Gain over the distance rule, km-equivalent per family"), 0, r.da.utility - r.dc.utility, r.sic.utility - r.dc.utility, signed],
+    [t("sim.row.gain", "Gain over the distance rule, utility units per family"), 0, r.da.utility - r.dc.utility, r.sic.utility - r.dc.utility, signed],
   ];
   $("#metrics").innerHTML = rows.map(([lab, a, b, c, f]) =>
     `<tr><td>${lab}</td><td class="${cur === "dc" ? "cur" : ""}">${f(a)}</td><td class="${cur === "da" ? "cur" : ""}">${f(b)}</td><td class="${cur === "sic" ? "cur" : ""}">${f(c)}</td></tr>`).join("");
@@ -109,14 +112,13 @@ function renderMetrics(m, res) {
     { listed: fmt(R.listed, 0), km: fmt(R.km, 2), n: nf(m.n), seats: nf(seatsTot), draws: res.draws });
   let meanM = 0; for (let i = 0; i < m.n; i++) meanM += m.M[i]; meanM /= m.n;
   $("#recovered").innerHTML = t("sim.recovered",
-    "Deferred acceptance closes <b>{rec}%</b> of the welfare gap between the distance rule and the benchmark (gain {gain} km-equivalent per family). {near}% of families rank their nearest school first; those who don't accept a median {extra} km more travel. Families consider {m} schools on average.",
-    { rec: fmt(res.recoveredShare, 1), gain: fmt(res.gainKmDaOverDc, 2), near: fmt(100 * res.nearestFirst, 0), extra: fmt(res.medianExtraKm, 2), m: fmt(meanM, 1) });
+    "Deferred acceptance closes <b>{rec}%</b> of the welfare gap between the distance rule and the benchmark (gain {gain} utility units per family). {near}% of families rank their nearest school first; those who don't accept a median {extra} km more travel. {pm}% rank an afternoon programme first. Families consider {m} programmes on average.",
+    { rec: fmt(res.recoveredShare, 1), gain: fmt(res.gainDaOverDc, 3), near: fmt(100 * res.nearestFirst, 0), extra: fmt(res.medianExtraKm, 2), pm: fmt(100 * res.afternoonFirst, 0), m: fmt(meanM, 1) });
   const P = PAPER[state.grade];
-  const rec = state.grade === 4 ? t("sim.paper.rec.4", P.rec) : P.rec;
-  $("#paper").innerHTML = t("sim.paper", "<b>Paper, real data ({grade}):</b> distance rule {dcl}% listed · DA {dal}% listed, {daf}% first choice · DA closes {rec} of the range. <i>Authors' calculation from the application data, not a figure in the paper:</i> {near}% rank their nearest school first.",
-    { grade: gradeName(state.grade), dcl: nf(P.dc_listed, 2), dal: nf(P.da_listed, 2), daf: nf(P.da_first, 2), rec, near: P.near });
-  $("#gradeinfo").textContent = t("sim.gradeinfo", "{n} families · {J} schools · {seats} seats ({ratio} per family)",
-    { n: nf(m.n), J: m.J, seats: nf(seatsTot), ratio: nf(seatsTot / m.n, 2) });
+  $("#paper").innerHTML = t("sim.paper", "<b>Paper, real data ({grade}):</b> distance rule {dcl}% listed · DA {dal}% listed, {daf}% first choice · DA closes {rec}% of the range, a gain of {gain} utility units per family. <i>Authors' calculation from the application data, not a figure in the paper:</i> {near}% rank their nearest school first.",
+    { grade: gradeName(state.grade), dcl: nf(P.dc_listed, 2), dal: nf(P.da_listed, 2), daf: nf(P.da_first, 2), rec: nf(P.rec, 1), gain: nf(P.gain, 3), near: P.near });
+  $("#gradeinfo").textContent = t("sim.gradeinfo", "{n} families · {J} programmes at {S} schools · {seats} seats ({ratio} per family)",
+    { n: nf(m.n), J: m.J, S: m.nS, seats: nf(seatsTot), ratio: nf(seatsTot / m.n, 2) });
   $("#ruleinfo").textContent = ruleInfo(cur);
 }
 
@@ -175,12 +177,15 @@ function renderMap(m, res) {
   const g = String(state.grade);
   const byId = new Map(schoolsJson.ref.schools.map(s => [s.id, s]));
   const seatsWord = t("sim.tip.seats", "seats"), placedWord = t("sim.tip.placed", "placed");
-  for (let j = 0; j < J; j++) {
-    const s = byId.get(m.ids[j]); const band = s.grades[g].xi_band;
-    const seats = m.caps[j];
-    const filled = assign.reduce((c, p) => c + (p === j ? 1 : 0), 0);
-    L.circleMarker([m.sLat[j], m.sLon[j]], { radius: 3 + Math.sqrt(seats) * 0.6, color: SCHOOL_STROKE, weight: 1.5, fillColor: bandFill(band), fillOpacity: 0.95 })
-      .bindTooltip(`<b>${s.id}</b> · ${s.canton}<br>${seats} ${seatsWord}, ${filled} ${placedWord}<br>${bandWords(t, band)}`, { direction: "top" })
+  // one marker per school, sized by all its seats; the tooltip lists its programmes (morning, afternoon)
+  const filled = new Int32Array(J); for (const p of assign) if (p >= 0) filled[p]++;
+  for (let s = 0; s < m.nS; s++) {
+    const js = []; for (let j = 0; j < J; j++) if (m.schoolOf[j] === s) js.push(j);
+    const e = byId.get(m.ids[js[0]]), band = e.grades[g].xi_band;
+    const seats = js.reduce((c, j) => c + m.caps[j], 0);
+    const lines = js.map(j => `${js.length > 1 ? (m.kind[j] ? t("prog.pm.cap", "Afternoon") : t("prog.am.cap", "Morning")) + ": " : (m.kind[j] ? t("prog.pmonly", "Afternoon only") + ": " : "")}${m.caps[j]} ${seatsWord}, ${filled[j]} ${placedWord}`).join("<br>");
+    L.circleMarker([m.sLat[js[0]], m.sLon[js[0]]], { radius: 3 + Math.sqrt(seats) * 0.6, color: SCHOOL_STROKE, weight: 1.5, fillColor: bandFill(band), fillOpacity: 0.95 })
+      .bindTooltip(`<b>${e.school}</b> · ${e.canton}<br>${lines}<br>${bandWords(t, band)}`, { direction: "top" })
       .addTo(schoolLayer);
   }
   renderLegend(st, used, moved);
@@ -208,7 +213,7 @@ function renderFamily(m, res) {
     announceFam = false;
     const o = f.outcomes[state.rule], rl = ruleLower(state.rule);
     say(o.school === null ? t("sim.status.family0", "Family {i}: {rule} leaves it unassigned.", { i: i + 1, rule: rl })
-      : t("sim.status.family", "Family {i}: {rule} places it at {s} ({where}).", { i: i + 1, rule: rl, s: o.school, where: whereText(o) }));
+      : t("sim.status.family", "Family {i}: {rule} places it at {s} ({where}).", { i: i + 1, rule: rl, s: progLabel(o.school), where: whereText(o) }));
   }
   // a bullseye, which no school marker resembles (band 1 schools are near-white discs)
   L.circleMarker([m.aLat[i], m.aLon[i]], { radius: 7, color: "#111", weight: 2.5, fillColor: "#fff", fillOpacity: 0.95, interactive: false }).addTo(familyLayer);
@@ -219,16 +224,16 @@ function renderFamily(m, res) {
     const p = res.last[r][i]; if (p < 0) continue;
     L.polyline([[m.aLat[i], m.aLon[i]], [m.sLat[p], m.sLon[p]]], { color: RULE_EN[r].color, weight: 3, opacity: 0.8, interactive: false }).addTo(familyLayer);
   }
-  const listRows = f.list.map((s, k) => `<tr><td>${k + 1}. ${s.school}${s.school === f.sib ? t("fam.sibtag", " (sibling)") : ""}</td><td>${fmt(s.km, 2)} km</td></tr>`).join("");
+  const listRows = f.list.map((s, k) => `<tr><td>${k + 1}. ${progLabel(s.school)}${s.school.replace(/-PM$/, "") === f.sib ? t("fam.sibtag", " (sibling)") : ""}</td><td>${fmt(s.km, 2)} km</td></tr>`).join("");
   const outRows = ["dc", "da", "sic"].map(r => {
     const o = f.outcomes[r], where = whereText(o);
-    return `<tr><td style="color:${RULE_TEXT[r]};font-weight:600">${ruleName(r)}</td><td>${o.school ?? "—"}</td><td>${where}</td><td>${o.school === null ? "—" : fmt(o.km, 2) + " km"}</td><td>${o.school === null ? "—" : (o.lossKm < 0.005 ? "0" : "−" + fmt(o.lossKm, 2))}</td></tr>`;
+    return `<tr><td style="color:${RULE_TEXT[r]};font-weight:600">${ruleName(r)}</td><td>${o.school === null ? "—" : progLabel(o.school)}</td><td>${where}</td><td>${o.school === null ? "—" : fmt(o.km, 2) + " km"}</td><td>${o.school === null ? "—" : (o.loss < 0.0005 ? "0" : "−" + fmt(o.loss, 3))}</td></tr>`;
   }).join("");
   card.innerHTML = `
-    <div class=sub>${t("fam.head", "<b>Family {i}</b> · nearest school {s} at {km} km · knows {M} schools · listed {K}", { i: i + 1, s: f.nearest.school, km: fmt(f.nearest.km, 2), M: f.M, K: f.K })}${f.sib ? t("fam.sib", " · sibling at {s}", { s: f.sib }) : ""}</div>
+    <div class=sub>${t("fam.head", "<b>Family {i}</b> · nearest school {s} at {km} km · considers {M} programmes · listed {K}", { i: i + 1, s: f.nearest.school.replace(/-PM$/, ""), km: fmt(f.nearest.km, 2), M: f.M, K: f.K })}${f.sib ? t("fam.sib", " · sibling at {s}", { s: f.sib }) : ""}</div>
     <table style="margin-top:6px"><thead><tr><th>${t("fam.th.list", "Their list")}</th><th>${t("fam.th.dist", "distance")}</th></tr></thead><tbody>${listRows}</tbody></table>
-    <table style="margin-top:8px"><thead><tr><th>${t("fam.th.rule", "Rule")}</th><th>${t("fam.th.placed", "placed at")}</th><th></th><th>${t("fam.th.dist", "distance")}</th><th>${t("fam.th.vs", "vs 1st, km-eq.")}</th></tr></thead><tbody>${outRows}</tbody></table>
-    <div class=tiny style="margin-top:6px">${t("fam.note", "Last lottery draw. \"vs 1st\" is how far the placement falls short of the family's first choice in km-equivalent utility. Dashed line: first choice; solid lines: where each rule places them.")} <button class=btn id=randomfam>${t("fam.another", "another family")}</button> <button class=btn id=clearfam>${t("fam.clear", "clear")}</button></div>`;
+    <table style="margin-top:8px"><thead><tr><th>${t("fam.th.rule", "Rule")}</th><th>${t("fam.th.placed", "placed at")}</th><th></th><th>${t("fam.th.dist", "distance")}</th><th>${t("fam.th.vs", "vs 1st, utility")}</th></tr></thead><tbody>${outRows}</tbody></table>
+    <div class=tiny style="margin-top:6px">${t("fam.note", "Last lottery draw. \"vs 1st\" is how far the placement falls short of the family's first choice, in utility units. Dashed line: first choice; solid lines: where each rule places them.")} <button class=btn id=randomfam>${t("fam.another", "another family")}</button> <button class=btn id=clearfam>${t("fam.clear", "clear")}</button></div>`;
   $("#randomfam").addEventListener("click", () => selectFamily(Math.floor(Math.random() * m.n)));
   $("#clearfam").addEventListener("click", () => { state.family = null; renderFamily(m, res); writeUrl(); });
 }
@@ -257,7 +262,7 @@ function writeUrl() {
   const put = (k, v, dflt) => (v === null || v === dflt ? q.delete(k) : q.set(k, v));
   put("grade", state.grade, 2); put("rule", state.rule, "da");
   for (const k of ["seats", "sxi", "seps", "sgam"]) put(k, state[k], 1);
-  put("aware", state.aware >= AWARE_ALL ? "all" : state.aware, markets[state.grade] ? markets[state.grade].baseAware : null);
+  put("aware", state.aware >= AWARE_ALL ? null : state.aware, null);           // every programme is the default
   put("lines", state.lines ? null : 0, null);
   put("family", state.family === null ? null : state.family + 1, null);
   history.replaceState(null, "", url);
@@ -297,16 +302,16 @@ function finish(m, res) {
   if (res.draws === state.draws) sayOutcome();       // a settled run, not a drag preview
 }
 
-// The scenario the try card's link opens: Preschool 1, every slider at x1, estimated awareness, full draws.
+// The scenario the try card's link opens: Preschool 1, every slider at x1, every programme known, full draws.
 function isDefaultRun(res) {
   return state.grade === 2 && state.seats === 1 && state.sxi === 1 && state.seps === 1 && state.sgam === 1 &&
-    state.aware === markets[2].baseAware && state.seed === 7 && res.draws === 10;
+    state.aware >= AWARE_ALL && state.seed === 7 && res.draws === 10;
 }
 
 const distText = km => km < 1 ? `${nf(Math.round(km * 100) * 10, 0)} m` : `${nf(km, 1)} km`;
 function placedText(o) {
   if (o.school === null) return t("sim.try4.none", "no school");
-  return `${o.school}, ` + (o.rank ? t("sim.try4.rank", "its {o} choice", { o: ordinal(o.rank - 1) }) : t("sim.try4.unl", "a school it did not list"));
+  return `${progLabel(o.school)}, ` + (o.rank ? t("sim.try4.rank", "its {o} choice", { o: ordinal(o.rank - 1) }) : t("sim.try4.unl", "a school it did not list"));
 }
 function renderTry() {
   const el = $("#tryfam"), f = tryFam;
@@ -315,9 +320,10 @@ function renderTry() {
   // Only say it if the card will show it: the first choice is not the nearest school, and deferred
   // acceptance places the family higher on its own list than the distance rule does.
   const rk = o => (o.school === null ? 99 : o.rank ?? 98);
-  if (!first || first.school === f.nearest.school || !(rk(da) < rk(dc))) return;
+  const sch = id => id.replace(/-PM$/, "");
+  if (!first || sch(first.school) === sch(f.nearest.school) || !(rk(da) < rk(dc))) return;
   el.innerHTML = t("sim.try4.fam", "Click any dot, or <a href=\"?grade=2&rule=dc&family={i}\">open family {i}</a>, which lives {nkm} from {ns} but ranks {fs}, {fkm} away, first: the distance rule sends it to {dc}; deferred acceptance sends it to {da}.",
-    { i: TRY_FAMILY, nkm: distText(f.nearest.km), ns: f.nearest.school, fs: first.school, fkm: distText(first.km), dc: placedText(dc), da: placedText(da) });
+    { i: TRY_FAMILY, nkm: distText(f.nearest.km), ns: sch(f.nearest.school), fs: progLabel(first.school), fkm: distText(first.km), dc: placedText(dc), da: placedText(da) });
 }
 function done() { busy = false; if (pending) { pending = false; run(); } }
 
@@ -331,19 +337,17 @@ function initMap() {
 }
 
 function awareLabel() {
-  if (state.aware >= AWARE_ALL) return t("sim.aware.all", "every school");
-  if (state.aware === 0) return t("sim.aware.zero", "only the nearest few (as many as they list)");
-  const k = nf(1 + state.aware, 1);
-  if (state.aware === markets[state.grade].baseAware) return t("sim.aware.est", "as estimated (≈{k} nearest)", { k });
-  return t("sim.aware.k", "≈{k} nearest schools", { k });
+  if (state.aware >= AWARE_ALL) return t("sim.aware.all", "every school (as in the paper)");
+  if (state.aware === 0) return t("sim.aware.zero", "only the nearest (and as many as they list)");
+  return t("sim.aware.k", "≈{k} nearest schools", { k: nf(1 + state.aware, 1) });
 }
 
 function showSliders() {
   const b = markets[state.grade].base;
   const out = {
     seats: `×${nf(state.seats, 2)}`,
-    sxi: `×${nf(state.sxi, 2)} = ${nf(b.sxi * state.sxi, 2)} km`,
-    seps: `×${nf(state.seps, 2)} = ${nf(b.seps * state.seps, 2)} km`,
+    sxi: `×${nf(state.sxi, 2)} = ${nf(b.sxi * state.sxi, 3)}`,
+    seps: `×${nf(state.seps, 2)} = ${nf(b.seps * state.seps, 3)}`,
     sgam: `×${nf(state.sgam, 2)} = ${nf(b.sgam * state.sgam, 2)}`,
     aware: awareLabel(),
   };
@@ -370,19 +374,20 @@ function wire() {
     el.addEventListener("change", () => { state[k] = +el.value; interacted = true; showSliders(); run(); writeUrl(); });
   }
   $("#lines").addEventListener("change", e => { state.lines = e.target.checked; writeUrl(); if (lastRes) renderMap(lastMarket, lastRes); });
-  $("#reset").addEventListener("click", () => { for (const k of ["seats", "sxi", "seps", "sgam"]) { state[k] = 1; $("#" + k).value = 1; } state.aware = markets[state.grade].baseAware; $("#aware").value = state.aware; interacted = true; showSliders(); run(); writeUrl(); });
+  $("#reset").addEventListener("click", () => { for (const k of ["seats", "sxi", "seps", "sgam"]) { state[k] = 1; $("#" + k).value = 1; } state.aware = AWARE_ALL; $("#aware").value = state.aware; interacted = true; showSliders(); run(); writeUrl(); });
   window.addEventListener("langchange", () => { showSliders(); renderTry(); if (lastRes) { renderMetrics(lastMarket, lastRes); renderMap(lastMarket, lastRes); } });
   showSliders();
 }
 
 // Scenario presets via the URL, e.g. ?grade=2&rule=dc&seats=0.6&sxi=0&aware=0&family=42&lines=0&lang=es
+// (aware: a number moves the awareness slider; "all", or nothing, is every programme, the default)
 function applyPresets() {
   const q = new URLSearchParams(location.search);
   const num = (k, lo, hi) => { const v = parseFloat(q.get(k)); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : null; };
-  const g = num("grade", 2, 4); if (g !== null && [2, 3, 4].includes(g)) state.grade = g;
+  const g = num("grade", 2, 3); if (g !== null && [2, 3].includes(g)) state.grade = g;
   if (["dc", "da", "sic"].includes(q.get("rule"))) state.rule = q.get("rule");
   for (const [k, lo, hi] of [["seats", 0.4, 2], ["sxi", 0, 3], ["seps", 0.2, 3], ["sgam", 0, 2]]) { const v = num(k, lo, hi); if (v !== null) { state[k] = v; $("#" + k).value = v; } }
-  if (state.sgam !== 1) $("#moreparams").open = true;    // a link that moves σγ shows it
+  if (state.sgam !== 1) $("#moreparams").open = true;    // a link that moves σw shows it
   if (q.get("aware") === "all") { state.aware = AWARE_ALL; } else { const a = num("aware", 0, AWARE_ALL); if (a !== null) state.aware = a; }
   $("#aware").value = state.aware;
   const fam = num("family", 1, 5000); if (fam !== null) state.family = Math.round(fam) - 1;

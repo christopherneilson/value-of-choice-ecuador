@@ -1,1473 +1,2505 @@
 {
- "note": "Real school locations, cantons and per-grade regular seats. Desirability is published as a quintile band only; xi_km is the band's expected value under N(0, sigma_xi^2).",
+ "note": "One entry per school and shift: id S12 is school S12's morning programme, S12-PM its afternoon one; `grades` lists the entry grades it offers. Real locations, cantons and regular seats. Desirability is published as a quintile band of the school's estimated effect, one band per school; xi is the band's expected value under N(0, sigma_xi^2), in utility units. kind: 0 morning, 1 afternoon twin (the school also runs a morning programme in that grade), 2 afternoon-only (it does not). x: the school's three imagery principal components, standardized, as the model enters them.",
  "schools": [
   {
    "id": "S01",
+   "school": "S01",
+   "shift": "am",
    "lat": -0.96424,
    "lon": -80.69697,
    "canton": "Manta",
+   "x": [
+    0.2089,
+    0.1754,
+    -1.271
+   ],
    "grades": {
     "2": {
      "seats": 25,
-     "xi_band": 3,
-     "xi_km": 0.0
-    },
-    "4": {
-     "seats": 2,
-     "xi_band": 3,
-     "xi_km": 0.0
+     "kind": 0,
+     "xi_band": 2,
+     "xi": -0.0574
+    }
+   }
+  },
+  {
+   "id": "S01-PM",
+   "school": "S01",
+   "shift": "pm",
+   "lat": -0.96424,
+   "lon": -80.69697,
+   "canton": "Manta",
+   "x": [
+    0.2089,
+    0.1754,
+    -1.271
+   ],
+   "grades": {
+    "3": {
+     "seats": 30,
+     "kind": 2,
+     "xi_band": 2,
+     "xi": -0.0574
     }
    }
   },
   {
    "id": "S02",
+   "school": "S02",
+   "shift": "am",
    "lat": -0.95379,
    "lon": -80.67715,
    "canton": "Manta",
+   "x": [
+    -2.3984,
+    1.0043,
+    0.7913
+   ],
    "grades": {
     "3": {
      "seats": 60,
+     "kind": 0,
      "xi_band": 5,
-     "xi_km": 0.777
-    },
-    "4": {
-     "seats": 2,
-     "xi_band": 5,
-     "xi_km": 1.0
+     "xi": 0.1506
     }
    }
   },
   {
    "id": "S03",
+   "school": "S03",
+   "shift": "am",
    "lat": -0.96835,
    "lon": -80.69377,
    "canton": "Manta",
+   "x": [
+    -0.8108,
+    -0.2926,
+    -0.6178
+   ],
    "grades": {
     "2": {
      "seats": 25,
-     "xi_band": 2,
-     "xi_km": -0.282
+     "kind": 0,
+     "xi_band": 4,
+     "xi": 0.0574
     },
     "3": {
      "seats": 5,
-     "xi_band": 3,
-     "xi_km": 0.0
-    },
-    "4": {
-     "seats": 2,
-     "xi_band": 5,
-     "xi_km": 1.0
+     "kind": 0,
+     "xi_band": 4,
+     "xi": 0.0574
     }
    }
   },
   {
    "id": "S04",
+   "school": "S04",
+   "shift": "am",
    "lat": -0.95087,
    "lon": -80.69985,
    "canton": "Manta",
+   "x": [
+    1.4158,
+    -1.6195,
+    0.6867
+   ],
    "grades": {
     "2": {
      "seats": 25,
-     "xi_band": 3,
-     "xi_km": 0.0
+     "kind": 0,
+     "xi_band": 2,
+     "xi": -0.0574
     },
     "3": {
      "seats": 6,
-     "xi_band": 4,
-     "xi_km": 0.296
-    },
-    "4": {
-     "seats": 2,
-     "xi_band": 4,
-     "xi_km": 0.381
+     "kind": 0,
+     "xi_band": 2,
+     "xi": -0.0574
     }
    }
   },
   {
    "id": "S05",
+   "school": "S05",
+   "shift": "am",
    "lat": -0.95453,
    "lon": -80.70014,
    "canton": "Manta",
+   "x": [
+    1.3251,
+    0.921,
+    1.0354
+   ],
    "grades": {
     "2": {
      "seats": 50,
-     "xi_band": 4,
-     "xi_km": 0.282
+     "kind": 0,
+     "xi_band": 3,
+     "xi": 0.0
     },
     "3": {
      "seats": 24,
-     "xi_band": 5,
-     "xi_km": 0.777
+     "kind": 0,
+     "xi_band": 3,
+     "xi": 0.0
     }
    }
   },
   {
    "id": "S06",
+   "school": "S06",
+   "shift": "am",
    "lat": -0.97955,
    "lon": -80.68882,
    "canton": "Manta",
+   "x": [
+    1.5394,
+    0.1442,
+    -0.3431
+   ],
    "grades": {
     "2": {
      "seats": 25,
+     "kind": 0,
      "xi_band": 4,
-     "xi_km": 0.282
+     "xi": 0.0574
+    }
+   }
+  },
+  {
+   "id": "S06-PM",
+   "school": "S06",
+   "shift": "pm",
+   "lat": -0.97955,
+   "lon": -80.68882,
+   "canton": "Manta",
+   "x": [
+    1.5394,
+    0.1442,
+    -0.3431
+   ],
+   "grades": {
+    "2": {
+     "seats": 25,
+     "kind": 1,
+     "xi_band": 4,
+     "xi": 0.0574
+    },
+    "3": {
+     "seats": 0,
+     "kind": 2,
+     "xi_band": 4,
+     "xi": 0.0574
     }
    }
   },
   {
    "id": "S07",
+   "school": "S07",
+   "shift": "am",
    "lat": -0.96977,
    "lon": -80.67655,
    "canton": "Manta",
+   "x": [
+    -0.0137,
+    -0.1971,
+    -1.2627
+   ],
    "grades": {
     "2": {
      "seats": 75,
+     "kind": 0,
      "xi_band": 5,
-     "xi_km": 0.741
+     "xi": 0.1506
     },
     "3": {
      "seats": 2,
-     "xi_band": 3,
-     "xi_km": 0.0
-    },
-    "4": {
-     "seats": 1,
+     "kind": 0,
      "xi_band": 5,
-     "xi_km": 1.0
+     "xi": 0.1506
+    }
+   }
+  },
+  {
+   "id": "S07-PM",
+   "school": "S07",
+   "shift": "pm",
+   "lat": -0.96977,
+   "lon": -80.67655,
+   "canton": "Manta",
+   "x": [
+    -0.0137,
+    -0.1971,
+    -1.2627
+   ],
+   "grades": {
+    "2": {
+     "seats": 25,
+     "kind": 1,
+     "xi_band": 5,
+     "xi": 0.1506
+    },
+    "3": {
+     "seats": 17,
+     "kind": 1,
+     "xi_band": 5,
+     "xi": 0.1506
     }
    }
   },
   {
    "id": "S08",
+   "school": "S08",
+   "shift": "am",
    "lat": -0.9516,
    "lon": -80.69498,
    "canton": "Manta",
+   "x": [
+    0.2644,
+    0.3763,
+    0.1392
+   ],
    "grades": {
     "2": {
      "seats": 25,
+     "kind": 0,
      "xi_band": 1,
-     "xi_km": -0.741
+     "xi": -0.1506
     },
     "3": {
      "seats": 12,
-     "xi_band": 2,
-     "xi_km": -0.296
+     "kind": 0,
+     "xi_band": 1,
+     "xi": -0.1506
     }
    }
   },
   {
    "id": "S09",
+   "school": "S09",
+   "shift": "am",
    "lat": -0.96826,
    "lon": -80.69605,
    "canton": "Manta",
+   "x": [
+    0.3027,
+    0.7963,
+    -1.6929
+   ],
    "grades": {
     "3": {
      "seats": 44,
+     "kind": 0,
      "xi_band": 3,
-     "xi_km": 0.0
+     "xi": 0.0
+    }
+   }
+  },
+  {
+   "id": "S09-PM",
+   "school": "S09",
+   "shift": "pm",
+   "lat": -0.96826,
+   "lon": -80.69605,
+   "canton": "Manta",
+   "x": [
+    0.3027,
+    0.7963,
+    -1.6929
+   ],
+   "grades": {
+    "2": {
+     "seats": 25,
+     "kind": 2,
+     "xi_band": 3,
+     "xi": 0.0
     }
    }
   },
   {
    "id": "S10",
+   "school": "S10",
+   "shift": "am",
    "lat": -0.95202,
    "lon": -80.70554,
    "canton": "Manta",
+   "x": [
+    1.1689,
+    0.7463,
+    1.0386
+   ],
    "grades": {
     "2": {
      "seats": 25,
+     "kind": 0,
      "xi_band": 4,
-     "xi_km": 0.282
+     "xi": 0.0574
     },
     "3": {
      "seats": 9,
+     "kind": 0,
      "xi_band": 4,
-     "xi_km": 0.296
+     "xi": 0.0574
     }
    }
   },
   {
    "id": "S11",
+   "school": "S11",
+   "shift": "am",
    "lat": -0.95365,
    "lon": -80.70642,
    "canton": "Manta",
+   "x": [
+    0.4802,
+    -0.8526,
+    -1.7712
+   ],
    "grades": {
     "2": {
      "seats": 25,
-     "xi_band": 2,
-     "xi_km": -0.282
+     "kind": 0,
+     "xi_band": 1,
+     "xi": -0.1506
     },
     "3": {
      "seats": 12,
-     "xi_band": 3,
-     "xi_km": 0.0
-    },
-    "4": {
-     "seats": 2,
-     "xi_band": 2,
-     "xi_km": -0.381
+     "kind": 0,
+     "xi_band": 1,
+     "xi": -0.1506
     }
    }
   },
   {
    "id": "S12",
+   "school": "S12",
+   "shift": "am",
    "lat": -0.96412,
    "lon": -80.69046,
    "canton": "Manta",
+   "x": [
+    -0.9466,
+    0.5808,
+    -0.3245
+   ],
    "grades": {
     "3": {
      "seats": 39,
+     "kind": 0,
      "xi_band": 3,
-     "xi_km": 0.0
-    },
-    "4": {
-     "seats": 2,
-     "xi_band": 5,
-     "xi_km": 1.0
+     "xi": 0.0
+    }
+   }
+  },
+  {
+   "id": "S12-PM",
+   "school": "S12",
+   "shift": "pm",
+   "lat": -0.96412,
+   "lon": -80.69046,
+   "canton": "Manta",
+   "x": [
+    -0.9466,
+    0.5808,
+    -0.3245
+   ],
+   "grades": {
+    "2": {
+     "seats": 50,
+     "kind": 2,
+     "xi_band": 3,
+     "xi": 0.0
     }
    }
   },
   {
    "id": "S13",
+   "school": "S13",
+   "shift": "am",
    "lat": -0.98505,
    "lon": -80.68976,
    "canton": "Manta",
+   "x": [
+    0.135,
+    -0.8223,
+    -1.6707
+   ],
    "grades": {
     "2": {
      "seats": 25,
+     "kind": 0,
      "xi_band": 1,
-     "xi_km": -0.741
+     "xi": -0.1506
     },
     "3": {
      "seats": 2,
+     "kind": 0,
      "xi_band": 1,
-     "xi_km": -0.777
-    },
-    "4": {
-     "seats": 6,
-     "xi_band": 3,
-     "xi_km": 0.0
+     "xi": -0.1506
+    }
+   }
+  },
+  {
+   "id": "S13-PM",
+   "school": "S13",
+   "shift": "pm",
+   "lat": -0.98505,
+   "lon": -80.68976,
+   "canton": "Manta",
+   "x": [
+    0.135,
+    -0.8223,
+    -1.6707
+   ],
+   "grades": {
+    "3": {
+     "seats": 30,
+     "kind": 1,
+     "xi_band": 1,
+     "xi": -0.1506
     }
    }
   },
   {
    "id": "S14",
+   "school": "S14",
+   "shift": "am",
    "lat": -0.95015,
    "lon": -80.729,
    "canton": "Manta",
+   "x": [
+    2.2841,
+    -0.0214,
+    -0.9294
+   ],
    "grades": {
     "2": {
      "seats": 25,
-     "xi_band": 5,
-     "xi_km": 0.741
+     "kind": 0,
+     "xi_band": 4,
+     "xi": 0.0574
     },
     "3": {
      "seats": 1,
+     "kind": 0,
      "xi_band": 4,
-     "xi_km": 0.296
-    },
-    "4": {
-     "seats": 6,
-     "xi_band": 1,
-     "xi_km": -1.0
+     "xi": 0.0574
     }
    }
   },
   {
    "id": "S15",
+   "school": "S15",
+   "shift": "am",
    "lat": -0.95543,
    "lon": -80.72903,
    "canton": "Manta",
+   "x": [
+    0.1016,
+    0.6158,
+    0.2579
+   ],
    "grades": {
     "2": {
      "seats": 25,
+     "kind": 0,
      "xi_band": 4,
-     "xi_km": 0.282
+     "xi": 0.0574
     },
     "3": {
      "seats": 1,
+     "kind": 0,
      "xi_band": 4,
-     "xi_km": 0.296
-    },
-    "4": {
-     "seats": 1,
-     "xi_band": 3,
-     "xi_km": 0.0
+     "xi": 0.0574
     }
    }
   },
   {
    "id": "S16",
+   "school": "S16",
+   "shift": "am",
    "lat": -0.94751,
    "lon": -80.72966,
    "canton": "Manta",
+   "x": [
+    1.0674,
+    0.9533,
+    -0.6785
+   ],
    "grades": {
     "2": {
      "seats": 25,
-     "xi_band": 3,
-     "xi_km": 0.0
+     "kind": 0,
+     "xi_band": 2,
+     "xi": -0.0574
     },
     "3": {
      "seats": 3,
-     "xi_band": 4,
-     "xi_km": 0.296
-    },
-    "4": {
-     "seats": 1,
-     "xi_band": 3,
-     "xi_km": 0.0
+     "kind": 0,
+     "xi_band": 2,
+     "xi": -0.0574
     }
    }
   },
   {
    "id": "S17",
+   "school": "S17",
+   "shift": "am",
    "lat": -0.95701,
    "lon": -80.73488,
    "canton": "Manta",
+   "x": [
+    0.8966,
+    1.0775,
+    -0.5692
+   ],
    "grades": {
     "2": {
      "seats": 50,
-     "xi_band": 3,
-     "xi_km": 0.0
+     "kind": 0,
+     "xi_band": 2,
+     "xi": -0.0574
     },
     "3": {
      "seats": 22,
-     "xi_band": 3,
-     "xi_km": 0.0
-    },
-    "4": {
-     "seats": 13,
-     "xi_band": 1,
-     "xi_km": -1.0
+     "kind": 0,
+     "xi_band": 2,
+     "xi": -0.0574
     }
    }
   },
   {
    "id": "S18",
+   "school": "S18",
+   "shift": "am",
    "lat": -0.99641,
    "lon": -80.76092,
    "canton": "Manta",
+   "x": [
+    -0.6739,
+    0.57,
+    -0.4947
+   ],
    "grades": {
     "2": {
      "seats": 25,
-     "xi_band": 5,
-     "xi_km": 0.741
+     "kind": 0,
+     "xi_band": 4,
+     "xi": 0.0574
     }
    }
   },
   {
    "id": "S19",
+   "school": "S19",
+   "shift": "am",
    "lat": -0.94428,
    "lon": -80.72684,
    "canton": "Manta",
+   "x": [
+    1.2163,
+    0.4697,
+    0.7296
+   ],
    "grades": {
     "2": {
      "seats": 25,
+     "kind": 0,
      "xi_band": 5,
-     "xi_km": 0.741
+     "xi": 0.1506
     },
     "3": {
      "seats": 2,
+     "kind": 0,
      "xi_band": 5,
-     "xi_km": 0.777
+     "xi": 0.1506
     }
    }
   },
   {
    "id": "S20",
+   "school": "S20",
+   "shift": "am",
    "lat": -0.94296,
    "lon": -80.72595,
    "canton": "Manta",
+   "x": [
+    0.4461,
+    0.2535,
+    1.8186
+   ],
    "grades": {
     "2": {
      "seats": 25,
+     "kind": 0,
      "xi_band": 5,
-     "xi_km": 0.741
+     "xi": 0.1506
     },
     "3": {
      "seats": 2,
+     "kind": 0,
      "xi_band": 5,
-     "xi_km": 0.777
-    },
-    "4": {
-     "seats": 1,
-     "xi_band": 5,
-     "xi_km": 1.0
+     "xi": 0.1506
     }
    }
   },
   {
    "id": "S21",
+   "school": "S21",
+   "shift": "am",
    "lat": -0.94962,
    "lon": -80.73922,
    "canton": "Manta",
+   "x": [
+    -1.1976,
+    1.8925,
+    0.809
+   ],
    "grades": {
     "2": {
      "seats": 25,
+     "kind": 0,
      "xi_band": 5,
-     "xi_km": 0.741
+     "xi": 0.1506
     },
     "3": {
      "seats": 5,
+     "kind": 0,
      "xi_band": 5,
-     "xi_km": 0.777
+     "xi": 0.1506
+    }
+   }
+  },
+  {
+   "id": "S21-PM",
+   "school": "S21",
+   "shift": "pm",
+   "lat": -0.94962,
+   "lon": -80.73922,
+   "canton": "Manta",
+   "x": [
+    -1.1976,
+    1.8925,
+    0.809
+   ],
+   "grades": {
+    "2": {
+     "seats": 25,
+     "kind": 1,
+     "xi_band": 5,
+     "xi": 0.1506
+    },
+    "3": {
+     "seats": 25,
+     "kind": 1,
+     "xi_band": 5,
+     "xi": 0.1506
     }
    }
   },
   {
    "id": "S22",
+   "school": "S22",
+   "shift": "am",
    "lat": -0.96813,
    "lon": -80.7137,
    "canton": "Manta",
+   "x": [
+    -1.3173,
+    -2.0184,
+    0.4927
+   ],
    "grades": {
     "3": {
      "seats": 60,
-     "xi_band": 3,
-     "xi_km": 0.0
-    },
-    "4": {
-     "seats": 5,
+     "kind": 0,
      "xi_band": 4,
-     "xi_km": 0.381
+     "xi": 0.0574
     }
    }
   },
   {
    "id": "S23",
+   "school": "S23",
+   "shift": "am",
    "lat": -0.97381,
    "lon": -80.70782,
    "canton": "Manta",
+   "x": [
+    -0.1807,
+    -0.4937,
+    -0.996
+   ],
    "grades": {
     "2": {
      "seats": 25,
+     "kind": 0,
      "xi_band": 2,
-     "xi_km": -0.282
+     "xi": -0.0574
     }
    }
   },
   {
    "id": "S24",
+   "school": "S24",
+   "shift": "am",
    "lat": -0.96967,
    "lon": -80.72262,
    "canton": "Manta",
+   "x": [
+    0.3534,
+    0.5261,
+    0.2196
+   ],
    "grades": {
     "2": {
      "seats": 25,
-     "xi_band": 2,
-     "xi_km": -0.282
+     "kind": 0,
+     "xi_band": 1,
+     "xi": -0.1506
     },
     "3": {
      "seats": 2,
-     "xi_band": 3,
-     "xi_km": 0.0
+     "kind": 0,
+     "xi_band": 1,
+     "xi": -0.1506
+    }
+   }
+  },
+  {
+   "id": "S24-PM",
+   "school": "S24",
+   "shift": "pm",
+   "lat": -0.96967,
+   "lon": -80.72262,
+   "canton": "Manta",
+   "x": [
+    0.3534,
+    0.5261,
+    0.2196
+   ],
+   "grades": {
+    "2": {
+     "seats": 25,
+     "kind": 1,
+     "xi_band": 1,
+     "xi": -0.1506
     },
-    "4": {
-     "seats": 1,
-     "xi_band": 2,
-     "xi_km": -0.381
+    "3": {
+     "seats": 17,
+     "kind": 1,
+     "xi_band": 1,
+     "xi": -0.1506
     }
    }
   },
   {
    "id": "S25",
+   "school": "S25",
+   "shift": "am",
    "lat": -0.97046,
    "lon": -80.71101,
    "canton": "Manta",
+   "x": [
+    0.4714,
+    0.0699,
+    1.7862
+   ],
    "grades": {
     "3": {
      "seats": 30,
-     "xi_band": 2,
-     "xi_km": -0.296
+     "kind": 0,
+     "xi_band": 1,
+     "xi": -0.1506
     }
    }
   },
   {
    "id": "S26",
+   "school": "S26",
+   "shift": "am",
    "lat": -0.97567,
    "lon": -80.71169,
    "canton": "Manta",
+   "x": [
+    0.3309,
+    1.347,
+    -0.1074
+   ],
    "grades": {
     "2": {
      "seats": 25,
-     "xi_band": 3,
-     "xi_km": 0.0
+     "kind": 0,
+     "xi_band": 2,
+     "xi": -0.0574
     },
     "3": {
      "seats": 2,
-     "xi_band": 4,
-     "xi_km": 0.296
-    },
-    "4": {
-     "seats": 6,
+     "kind": 0,
      "xi_band": 2,
-     "xi_km": -0.381
+     "xi": -0.0574
+    }
+   }
+  },
+  {
+   "id": "S26-PM",
+   "school": "S26",
+   "shift": "pm",
+   "lat": -0.97567,
+   "lon": -80.71169,
+   "canton": "Manta",
+   "x": [
+    0.3309,
+    1.347,
+    -0.1074
+   ],
+   "grades": {
+    "3": {
+     "seats": 30,
+     "kind": 1,
+     "xi_band": 2,
+     "xi": -0.0574
     }
    }
   },
   {
    "id": "S27",
+   "school": "S27",
+   "shift": "am",
    "lat": -0.96214,
    "lon": -80.71292,
    "canton": "Manta",
+   "x": [
+    1.2581,
+    0.1692,
+    1.2831
+   ],
    "grades": {
     "2": {
      "seats": 25,
-     "xi_band": 3,
-     "xi_km": 0.0
+     "kind": 0,
+     "xi_band": 2,
+     "xi": -0.0574
     },
     "3": {
      "seats": 6,
-     "xi_band": 3,
-     "xi_km": 0.0
-    },
-    "4": {
-     "seats": 4,
+     "kind": 0,
      "xi_band": 2,
-     "xi_km": -0.381
+     "xi": -0.0574
     }
    }
   },
   {
    "id": "S28",
+   "school": "S28",
+   "shift": "am",
    "lat": -0.96601,
    "lon": -80.70812,
    "canton": "Manta",
+   "x": [
+    1.0195,
+    0.5412,
+    0.846
+   ],
    "grades": {
     "3": {
      "seats": 30,
+     "kind": 0,
      "xi_band": 4,
-     "xi_km": 0.296
+     "xi": 0.0574
+    }
+   }
+  },
+  {
+   "id": "S28-PM",
+   "school": "S28",
+   "shift": "pm",
+   "lat": -0.96601,
+   "lon": -80.70812,
+   "canton": "Manta",
+   "x": [
+    1.0195,
+    0.5412,
+    0.846
+   ],
+   "grades": {
+    "3": {
+     "seats": 30,
+     "kind": 1,
+     "xi_band": 4,
+     "xi": 0.0574
     }
    }
   },
   {
    "id": "S29",
+   "school": "S29",
+   "shift": "am",
    "lat": -0.95785,
    "lon": -80.71566,
    "canton": "Manta",
+   "x": [
+    1.373,
+    -0.2147,
+    1.1139
+   ],
    "grades": {
     "2": {
      "seats": 24,
-     "xi_band": 4,
-     "xi_km": 0.282
-    },
-    "4": {
-     "seats": 9,
-     "xi_band": 4,
-     "xi_km": 0.381
+     "kind": 0,
+     "xi_band": 3,
+     "xi": 0.0
     }
    }
   },
   {
    "id": "S30",
+   "school": "S30",
+   "shift": "am",
    "lat": -0.95767,
    "lon": -80.71115,
    "canton": "Manta",
+   "x": [
+    1.1125,
+    -1.3732,
+    -0.6681
+   ],
    "grades": {
     "2": {
      "seats": 25,
-     "xi_band": 4,
-     "xi_km": 0.282
+     "kind": 0,
+     "xi_band": 3,
+     "xi": 0.0
     },
     "3": {
      "seats": 9,
-     "xi_band": 4,
-     "xi_km": 0.296
-    },
-    "4": {
-     "seats": 10,
-     "xi_band": 2,
-     "xi_km": -0.381
+     "kind": 0,
+     "xi_band": 3,
+     "xi": 0.0
+    }
+   }
+  },
+  {
+   "id": "S30-PM",
+   "school": "S30",
+   "shift": "pm",
+   "lat": -0.95767,
+   "lon": -80.71115,
+   "canton": "Manta",
+   "x": [
+    1.1125,
+    -1.3732,
+    -0.6681
+   ],
+   "grades": {
+    "3": {
+     "seats": 30,
+     "kind": 1,
+     "xi_band": 3,
+     "xi": 0.0
     }
    }
   },
   {
    "id": "S31",
+   "school": "S31",
+   "shift": "am",
    "lat": -0.95816,
    "lon": -80.71415,
    "canton": "Manta",
+   "x": [
+    1.2234,
+    1.1238,
+    -0.6348
+   ],
    "grades": {
     "3": {
      "seats": 30,
-     "xi_band": 5,
-     "xi_km": 0.777
+     "kind": 0,
+     "xi_band": 3,
+     "xi": 0.0
     }
    }
   },
   {
    "id": "S32",
+   "school": "S32",
+   "shift": "am",
    "lat": -0.95353,
    "lon": -80.71213,
    "canton": "Manta",
+   "x": [
+    0.3142,
+    0.6043,
+    0.132
+   ],
    "grades": {
     "2": {
      "seats": 25,
+     "kind": 0,
      "xi_band": 5,
-     "xi_km": 0.741
+     "xi": 0.1506
     },
     "3": {
      "seats": 13,
+     "kind": 0,
      "xi_band": 5,
-     "xi_km": 0.777
-    },
-    "4": {
-     "seats": 3,
-     "xi_band": 4,
-     "xi_km": 0.381
+     "xi": 0.1506
     }
    }
   },
   {
    "id": "S33",
+   "school": "S33",
+   "shift": "am",
    "lat": -0.97461,
    "lon": -80.72014,
    "canton": "Manta",
+   "x": [
+    -0.1468,
+    -1.8708,
+    -0.1418
+   ],
    "grades": {
     "2": {
      "seats": 25,
+     "kind": 0,
      "xi_band": 1,
-     "xi_km": -0.741
+     "xi": -0.1506
     },
     "3": {
      "seats": 6,
-     "xi_band": 2,
-     "xi_km": -0.296
-    },
-    "4": {
-     "seats": 1,
-     "xi_band": 2,
-     "xi_km": -0.381
+     "kind": 0,
+     "xi_band": 1,
+     "xi": -0.1506
     }
    }
   },
   {
    "id": "S34",
+   "school": "S34",
+   "shift": "am",
    "lat": -0.95723,
    "lon": -80.72526,
    "canton": "Manta",
+   "x": [
+    -0.361,
+    -1.3638,
+    -0.8251
+   ],
    "grades": {
     "2": {
      "seats": 25,
-     "xi_band": 5,
-     "xi_km": 0.741
+     "kind": 0,
+     "xi_band": 4,
+     "xi": 0.0574
     },
     "3": {
      "seats": 1,
-     "xi_band": 5,
-     "xi_km": 0.777
-    },
-    "4": {
-     "seats": 2,
+     "kind": 0,
      "xi_band": 4,
-     "xi_km": 0.381
+     "xi": 0.0574
+    }
+   }
+  },
+  {
+   "id": "S34-PM",
+   "school": "S34",
+   "shift": "pm",
+   "lat": -0.95723,
+   "lon": -80.72526,
+   "canton": "Manta",
+   "x": [
+    -0.361,
+    -1.3638,
+    -0.8251
+   ],
+   "grades": {
+    "3": {
+     "seats": 30,
+     "kind": 1,
+     "xi_band": 4,
+     "xi": 0.0574
     }
    }
   },
   {
    "id": "S35",
+   "school": "S35",
+   "shift": "am",
    "lat": -0.95926,
    "lon": -80.71949,
    "canton": "Manta",
+   "x": [
+    -0.2272,
+    1.0155,
+    -1.3676
+   ],
    "grades": {
     "2": {
      "seats": 50,
-     "xi_band": 4,
-     "xi_km": 0.282
+     "kind": 0,
+     "xi_band": 3,
+     "xi": 0.0
     },
     "3": {
      "seats": 21,
-     "xi_band": 5,
-     "xi_km": 0.777
+     "kind": 0,
+     "xi_band": 3,
+     "xi": 0.0
     }
    }
   },
   {
    "id": "S36",
+   "school": "S36",
+   "shift": "am",
    "lat": -0.95638,
    "lon": -80.7069,
    "canton": "Manta",
+   "x": [
+    1.5598,
+    -0.8065,
+    -0.3362
+   ],
    "grades": {
     "2": {
      "seats": 25,
-     "xi_band": 3,
-     "xi_km": 0.0
+     "kind": 0,
+     "xi_band": 2,
+     "xi": -0.0574
     },
     "3": {
      "seats": 9,
-     "xi_band": 4,
-     "xi_km": 0.296
+     "kind": 0,
+     "xi_band": 2,
+     "xi": -0.0574
     }
    }
   },
   {
    "id": "S37",
+   "school": "S37",
+   "shift": "am",
    "lat": -0.9989,
    "lon": -80.73902,
    "canton": "Manta",
+   "x": [
+    -0.4035,
+    1.4851,
+    0.4535
+   ],
    "grades": {
     "2": {
      "seats": 25,
-     "xi_band": 3,
-     "xi_km": 0.0
+     "kind": 0,
+     "xi_band": 5,
+     "xi": 0.1506
     },
     "3": {
      "seats": 0,
-     "xi_band": 2,
-     "xi_km": -0.296
+     "kind": 0,
+     "xi_band": 5,
+     "xi": 0.1506
+    }
+   }
+  },
+  {
+   "id": "S37-PM",
+   "school": "S37",
+   "shift": "pm",
+   "lat": -0.9989,
+   "lon": -80.73902,
+   "canton": "Manta",
+   "x": [
+    -0.4035,
+    1.4851,
+    0.4535
+   ],
+   "grades": {
+    "3": {
+     "seats": 30,
+     "kind": 1,
+     "xi_band": 5,
+     "xi": 0.1506
     }
    }
   },
   {
    "id": "S38",
+   "school": "S38",
+   "shift": "am",
    "lat": -0.95081,
    "lon": -80.73619,
    "canton": "Manta",
+   "x": [
+    0.4514,
+    -0.3604,
+    0.1856
+   ],
    "grades": {
     "2": {
      "seats": 25,
+     "kind": 0,
      "xi_band": 5,
-     "xi_km": 0.741
+     "xi": 0.1506
     },
     "3": {
      "seats": 2,
+     "kind": 0,
      "xi_band": 5,
-     "xi_km": 0.777
+     "xi": 0.1506
+    }
+   }
+  },
+  {
+   "id": "S38-PM",
+   "school": "S38",
+   "shift": "pm",
+   "lat": -0.95081,
+   "lon": -80.73619,
+   "canton": "Manta",
+   "x": [
+    0.4514,
+    -0.3604,
+    0.1856
+   ],
+   "grades": {
+    "2": {
+     "seats": 25,
+     "kind": 1,
+     "xi_band": 5,
+     "xi": 0.1506
     },
-    "4": {
-     "seats": 4,
-     "xi_band": 4,
-     "xi_km": 0.381
+    "3": {
+     "seats": 9,
+     "kind": 1,
+     "xi_band": 5,
+     "xi": 0.1506
     }
    }
   },
   {
    "id": "S39",
+   "school": "S39",
+   "shift": "am",
    "lat": -0.97921,
    "lon": -80.72707,
    "canton": "Manta",
+   "x": [
+    -1.6536,
+    -1.8762,
+    0.4328
+   ],
    "grades": {
     "3": {
      "seats": 30,
+     "kind": 0,
      "xi_band": 2,
-     "xi_km": -0.296
-    },
-    "4": {
-     "seats": 0,
-     "xi_band": 3,
-     "xi_km": 0.0
+     "xi": -0.0574
     }
    }
   },
   {
    "id": "S40",
+   "school": "S40",
+   "shift": "am",
    "lat": -0.98157,
    "lon": -80.70208,
    "canton": "Manta",
+   "x": [
+    0.6685,
+    -1.2881,
+    -0.2067
+   ],
    "grades": {
     "3": {
      "seats": 30,
+     "kind": 0,
      "xi_band": 1,
-     "xi_km": -0.777
+     "xi": -0.1506
+    }
+   }
+  },
+  {
+   "id": "S40-PM",
+   "school": "S40",
+   "shift": "pm",
+   "lat": -0.98157,
+   "lon": -80.70208,
+   "canton": "Manta",
+   "x": [
+    0.6685,
+    -1.2881,
+    -0.2067
+   ],
+   "grades": {
+    "2": {
+     "seats": 25,
+     "kind": 2,
+     "xi_band": 1,
+     "xi": -0.1506
     },
-    "4": {
-     "seats": 6,
+    "3": {
+     "seats": 12,
+     "kind": 1,
      "xi_band": 1,
-     "xi_km": -1.0
+     "xi": -0.1506
     }
    }
   },
   {
    "id": "S41",
+   "school": "S41",
+   "shift": "am",
    "lat": -0.9887,
    "lon": -80.7122,
    "canton": "Manta",
+   "x": [
+    -0.5891,
+    0.8603,
+    -0.9928
+   ],
    "grades": {
     "3": {
      "seats": 30,
+     "kind": 0,
      "xi_band": 1,
-     "xi_km": -0.777
+     "xi": -0.1506
+    }
+   }
+  },
+  {
+   "id": "S41-PM",
+   "school": "S41",
+   "shift": "pm",
+   "lat": -0.9887,
+   "lon": -80.7122,
+   "canton": "Manta",
+   "x": [
+    -0.5891,
+    0.8603,
+    -0.9928
+   ],
+   "grades": {
+    "2": {
+     "seats": 25,
+     "kind": 2,
+     "xi_band": 1,
+     "xi": -0.1506
     },
-    "4": {
-     "seats": 2,
-     "xi_band": 2,
-     "xi_km": -0.381
+    "3": {
+     "seats": 5,
+     "kind": 1,
+     "xi_band": 1,
+     "xi": -0.1506
     }
    }
   },
   {
    "id": "S42",
+   "school": "S42",
+   "shift": "am",
    "lat": -0.98589,
    "lon": -80.7014,
    "canton": "Manta",
+   "x": [
+    0.4005,
+    -0.4184,
+    0.3516
+   ],
    "grades": {
     "2": {
      "seats": 25,
-     "xi_band": 2,
-     "xi_km": -0.282
+     "kind": 0,
+     "xi_band": 1,
+     "xi": -0.1506
+    }
+   }
+  },
+  {
+   "id": "S42-PM",
+   "school": "S42",
+   "shift": "pm",
+   "lat": -0.98589,
+   "lon": -80.7014,
+   "canton": "Manta",
+   "x": [
+    0.4005,
+    -0.4184,
+    0.3516
+   ],
+   "grades": {
+    "2": {
+     "seats": 25,
+     "kind": 1,
+     "xi_band": 1,
+     "xi": -0.1506
+    },
+    "3": {
+     "seats": 21,
+     "kind": 2,
+     "xi_band": 1,
+     "xi": -0.1506
     }
    }
   },
   {
    "id": "S43",
+   "school": "S43",
+   "shift": "am",
    "lat": -0.99548,
    "lon": -80.70596,
    "canton": "Montecristi",
+   "x": [
+    -0.3637,
+    -1.9777,
+    -1.8363
+   ],
    "grades": {
     "2": {
      "seats": 25,
+     "kind": 0,
      "xi_band": 2,
-     "xi_km": -0.282
-    },
-    "4": {
-     "seats": 35,
-     "xi_band": 3,
-     "xi_km": 0.0
+     "xi": -0.0574
+    }
+   }
+  },
+  {
+   "id": "S43-PM",
+   "school": "S43",
+   "shift": "pm",
+   "lat": -0.99548,
+   "lon": -80.70596,
+   "canton": "Montecristi",
+   "x": [
+    -0.3637,
+    -1.9777,
+    -1.8363
+   ],
+   "grades": {
+    "3": {
+     "seats": 5,
+     "kind": 2,
+     "xi_band": 2,
+     "xi": -0.0574
     }
    }
   },
   {
    "id": "S44",
+   "school": "S44",
+   "shift": "am",
    "lat": -0.98075,
    "lon": -80.70543,
    "canton": "Manta",
+   "x": [
+    1.4786,
+    0.4348,
+    -0.534
+   ],
    "grades": {
     "3": {
      "seats": 60,
+     "kind": 0,
      "xi_band": 5,
-     "xi_km": 0.777
+     "xi": 0.1506
+    }
+   }
+  },
+  {
+   "id": "S44-PM",
+   "school": "S44",
+   "shift": "pm",
+   "lat": -0.98075,
+   "lon": -80.70543,
+   "canton": "Manta",
+   "x": [
+    1.4786,
+    0.4348,
+    -0.534
+   ],
+   "grades": {
+    "3": {
+     "seats": 60,
+     "kind": 1,
+     "xi_band": 5,
+     "xi": 0.1506
     }
    }
   },
   {
    "id": "S45",
+   "school": "S45",
+   "shift": "am",
    "lat": -0.97981,
    "lon": -80.70012,
    "canton": "Manta",
+   "x": [
+    1.0351,
+    0.4805,
+    -0.27
+   ],
    "grades": {
     "2": {
      "seats": 50,
+     "kind": 0,
      "xi_band": 3,
-     "xi_km": 0.0
+     "xi": 0.0
     },
     "3": {
      "seats": 23,
-     "xi_band": 2,
-     "xi_km": -0.296
-    },
-    "4": {
-     "seats": 1,
-     "xi_band": 4,
-     "xi_km": 0.381
-    }
-   }
-  },
-  {
-   "id": "S46",
-   "lat": -0.9871,
-   "lon": -80.70779,
-   "canton": "Manta",
-   "grades": {
-    "4": {
-     "seats": 52,
+     "kind": 0,
      "xi_band": 3,
-     "xi_km": 0.0
+     "xi": 0.0
     }
    }
   },
   {
    "id": "S47",
+   "school": "S47",
+   "shift": "am",
    "lat": -0.98915,
    "lon": -80.70663,
    "canton": "Manta",
+   "x": [
+    -0.7272,
+    0.3422,
+    -1.283
+   ],
    "grades": {
     "2": {
      "seats": 50,
-     "xi_band": 4,
-     "xi_km": 0.282
+     "kind": 0,
+     "xi_band": 5,
+     "xi": 0.1506
     }
    }
   },
   {
    "id": "S48",
+   "school": "S48",
+   "shift": "am",
    "lat": -0.9751,
    "lon": -80.7049,
    "canton": "Manta",
+   "x": [
+    1.0827,
+    -0.2993,
+    1.1575
+   ],
    "grades": {
     "2": {
      "seats": 25,
-     "xi_band": 4,
-     "xi_km": 0.282
+     "kind": 0,
+     "xi_band": 3,
+     "xi": 0.0
+    }
+   }
+  },
+  {
+   "id": "S48-PM",
+   "school": "S48",
+   "shift": "pm",
+   "lat": -0.9751,
+   "lon": -80.7049,
+   "canton": "Manta",
+   "x": [
+    1.0827,
+    -0.2993,
+    1.1575
+   ],
+   "grades": {
+    "2": {
+     "seats": 25,
+     "kind": 1,
+     "xi_band": 3,
+     "xi": 0.0
     }
    }
   },
   {
    "id": "S49",
+   "school": "S49",
+   "shift": "am",
    "lat": -0.97814,
    "lon": -80.70778,
    "canton": "Manta",
+   "x": [
+    -1.0032,
+    -0.3823,
+    -0.5253
+   ],
    "grades": {
     "2": {
      "seats": 25,
+     "kind": 0,
      "xi_band": 1,
-     "xi_km": -0.741
-    },
-    "4": {
-     "seats": 4,
-     "xi_band": 1,
-     "xi_km": -1.0
+     "xi": -0.1506
     }
    }
   },
   {
    "id": "S50",
+   "school": "S50",
+   "shift": "am",
    "lat": -0.99016,
    "lon": -80.70492,
    "canton": "Manta",
+   "x": [
+    -0.4342,
+    0.9918,
+    -1.2561
+   ],
    "grades": {
     "3": {
      "seats": 60,
-     "xi_band": 3,
-     "xi_km": 0.0
-    },
-    "4": {
-     "seats": 11,
-     "xi_band": 3,
-     "xi_km": 0.0
+     "kind": 0,
+     "xi_band": 4,
+     "xi": 0.0574
+    }
+   }
+  },
+  {
+   "id": "S50-PM",
+   "school": "S50",
+   "shift": "pm",
+   "lat": -0.99016,
+   "lon": -80.70492,
+   "canton": "Manta",
+   "x": [
+    -0.4342,
+    0.9918,
+    -1.2561
+   ],
+   "grades": {
+    "3": {
+     "seats": 60,
+     "kind": 1,
+     "xi_band": 4,
+     "xi": 0.0574
     }
    }
   },
   {
    "id": "S51",
+   "school": "S51",
+   "shift": "am",
    "lat": -1.04203,
    "lon": -80.65453,
    "canton": "Montecristi",
+   "x": [
+    -0.6708,
+    0.6457,
+    0.6918
+   ],
    "grades": {
     "2": {
      "seats": 25,
+     "kind": 0,
      "xi_band": 1,
-     "xi_km": -0.741
+     "xi": -0.1506
     },
     "3": {
      "seats": 18,
+     "kind": 0,
      "xi_band": 1,
-     "xi_km": -0.777
+     "xi": -0.1506
     }
    }
   },
   {
    "id": "S52",
+   "school": "S52",
+   "shift": "am",
    "lat": -0.99171,
    "lon": -80.68822,
    "canton": "Montecristi",
+   "x": [
+    -0.1105,
+    -2.6194,
+    -0.4962
+   ],
    "grades": {
     "3": {
      "seats": 30,
+     "kind": 0,
      "xi_band": 2,
-     "xi_km": -0.296
+     "xi": -0.0574
     }
    }
   },
   {
    "id": "S53",
+   "school": "S53",
+   "shift": "am",
    "lat": -1.0403,
    "lon": -80.66209,
    "canton": "Montecristi",
+   "x": [
+    -0.8412,
+    0.5295,
+    0.8369
+   ],
    "grades": {
     "2": {
      "seats": 25,
+     "kind": 0,
      "xi_band": 1,
-     "xi_km": -0.741
+     "xi": -0.1506
     },
     "3": {
      "seats": 22,
+     "kind": 0,
      "xi_band": 1,
-     "xi_km": -0.777
-    },
-    "4": {
-     "seats": 7,
-     "xi_band": 1,
-     "xi_km": -1.0
+     "xi": -0.1506
     }
    }
   },
   {
    "id": "S54",
+   "school": "S54",
+   "shift": "am",
    "lat": -1.04255,
    "lon": -80.66148,
    "canton": "Montecristi",
+   "x": [
+    0.5306,
+    -0.2844,
+    1.4659
+   ],
    "grades": {
     "2": {
      "seats": 25,
+     "kind": 0,
      "xi_band": 1,
-     "xi_km": -0.741
+     "xi": -0.1506
     },
     "3": {
      "seats": 11,
+     "kind": 0,
      "xi_band": 1,
-     "xi_km": -0.777
-    },
-    "4": {
-     "seats": 3,
-     "xi_band": 1,
-     "xi_km": -1.0
+     "xi": -0.1506
     }
    }
   },
   {
    "id": "S55",
+   "school": "S55",
+   "shift": "am",
    "lat": -0.98969,
    "lon": -80.63141,
    "canton": "Jaramijo",
+   "x": [
+    -2.0898,
+    0.8503,
+    0.0829
+   ],
    "grades": {
     "3": {
      "seats": 25,
-     "xi_band": 1,
-     "xi_km": -0.777
-    },
-    "4": {
-     "seats": 20,
-     "xi_band": 2,
-     "xi_km": -0.381
+     "kind": 0,
+     "xi_band": 3,
+     "xi": 0.0
     }
    }
   },
   {
    "id": "S56",
+   "school": "S56",
+   "shift": "am",
    "lat": -1.0545,
    "lon": -80.65889,
    "canton": "Montecristi",
+   "x": [
+    -1.3789,
+    -0.9418,
+    0.9156
+   ],
    "grades": {
     "2": {
      "seats": 25,
-     "xi_band": 1,
-     "xi_km": -0.741
+     "kind": 0,
+     "xi_band": 2,
+     "xi": -0.0574
     },
     "3": {
      "seats": 14,
-     "xi_band": 1,
-     "xi_km": -0.777
-    },
-    "4": {
-     "seats": 31,
-     "xi_band": 1,
-     "xi_km": -1.0
-    }
-   }
-  },
-  {
-   "id": "S57",
-   "lat": -1.04309,
-   "lon": -80.68017,
-   "canton": "Montecristi",
-   "grades": {
-    "4": {
-     "seats": 15,
-     "xi_band": 3,
-     "xi_km": 0.0
+     "kind": 0,
+     "xi_band": 2,
+     "xi": -0.0574
     }
    }
   },
   {
    "id": "S58",
+   "school": "S58",
+   "shift": "am",
    "lat": -1.0139,
    "lon": -80.68462,
    "canton": "Montecristi",
+   "x": [
+    0.3506,
+    -0.4156,
+    0.6391
+   ],
    "grades": {
     "2": {
      "seats": 50,
-     "xi_band": 2,
-     "xi_km": -0.282
+     "kind": 0,
+     "xi_band": 4,
+     "xi": 0.0574
     },
     "3": {
      "seats": 23,
-     "xi_band": 2,
-     "xi_km": -0.296
-    },
-    "4": {
-     "seats": 18,
-     "xi_band": 3,
-     "xi_km": 0.0
+     "kind": 0,
+     "xi_band": 4,
+     "xi": 0.0574
     }
    }
   },
   {
    "id": "S59",
+   "school": "S59",
+   "shift": "am",
    "lat": -1.0239,
    "lon": -80.68078,
    "canton": "Montecristi",
+   "x": [
+    -0.487,
+    0.327,
+    -0.3341
+   ],
    "grades": {
     "2": {
      "seats": 25,
-     "xi_band": 1,
-     "xi_km": -0.741
+     "kind": 0,
+     "xi_band": 2,
+     "xi": -0.0574
     },
     "3": {
      "seats": 23,
-     "xi_band": 1,
-     "xi_km": -0.777
-    },
-    "4": {
-     "seats": 15,
-     "xi_band": 4,
-     "xi_km": 0.381
-    }
-   }
-  },
-  {
-   "id": "S60",
-   "lat": -1.01542,
-   "lon": -80.68065,
-   "canton": "Montecristi",
-   "grades": {
-    "4": {
-     "seats": 35,
-     "xi_band": 4,
-     "xi_km": 0.381
-    }
-   }
-  },
-  {
-   "id": "S61",
-   "lat": -1.05223,
-   "lon": -80.65173,
-   "canton": "Montecristi",
-   "grades": {
-    "4": {
-     "seats": 15,
-     "xi_band": 1,
-     "xi_km": -1.0
+     "kind": 0,
+     "xi_band": 2,
+     "xi": -0.0574
     }
    }
   },
   {
    "id": "S62",
+   "school": "S62",
+   "shift": "am",
    "lat": -1.02352,
    "lon": -80.68246,
    "canton": "Montecristi",
+   "x": [
+    -0.2647,
+    -0.1069,
+    1.0287
+   ],
    "grades": {
     "2": {
      "seats": 25,
-     "xi_band": 2,
-     "xi_km": -0.282
+     "kind": 0,
+     "xi_band": 4,
+     "xi": 0.0574
     },
     "3": {
      "seats": 12,
+     "kind": 0,
      "xi_band": 4,
-     "xi_km": 0.296
-    },
-    "4": {
-     "seats": 2,
-     "xi_band": 1,
-     "xi_km": -1.0
+     "xi": 0.0574
     }
    }
   },
   {
    "id": "S63",
+   "school": "S63",
+   "shift": "am",
    "lat": -1.0492,
    "lon": -80.65925,
    "canton": "Montecristi",
+   "x": [
+    0.9424,
+    -0.6408,
+    -0.1151
+   ],
    "grades": {
     "2": {
      "seats": 100,
-     "xi_band": 3,
-     "xi_km": 0.0
+     "kind": 0,
+     "xi_band": 5,
+     "xi": 0.1506
+    }
+   }
+  },
+  {
+   "id": "S63-PM",
+   "school": "S63",
+   "shift": "pm",
+   "lat": -1.0492,
+   "lon": -80.65925,
+   "canton": "Montecristi",
+   "x": [
+    0.9424,
+    -0.6408,
+    -0.1151
+   ],
+   "grades": {
+    "3": {
+     "seats": 50,
+     "kind": 2,
+     "xi_band": 5,
+     "xi": 0.1506
     }
    }
   },
   {
    "id": "S64",
+   "school": "S64",
+   "shift": "am",
    "lat": -0.99003,
    "lon": -80.70009,
    "canton": "Montecristi",
+   "x": [
+    0.4368,
+    -0.3518,
+    -1.4502
+   ],
    "grades": {
     "3": {
      "seats": 30,
+     "kind": 0,
      "xi_band": 1,
-     "xi_km": -0.777
-    },
-    "4": {
-     "seats": 1,
-     "xi_band": 2,
-     "xi_km": -0.381
-    }
-   }
-  },
-  {
-   "id": "S65",
-   "lat": -0.99709,
-   "lon": -80.69133,
-   "canton": "Montecristi",
-   "grades": {
-    "4": {
-     "seats": 70,
-     "xi_band": 4,
-     "xi_km": 0.381
+     "xi": -0.1506
     }
    }
   },
   {
    "id": "S66",
+   "school": "S66",
+   "shift": "am",
    "lat": -1.04471,
    "lon": -80.66272,
    "canton": "Montecristi",
+   "x": [
+    0.4298,
+    1.0594,
+    -1.4964
+   ],
    "grades": {
     "2": {
      "seats": 50,
-     "xi_band": 2,
-     "xi_km": -0.282
+     "kind": 0,
+     "xi_band": 5,
+     "xi": 0.1506
     },
     "3": {
      "seats": 13,
-     "xi_band": 4,
-     "xi_km": 0.296
-    },
-    "4": {
-     "seats": 1,
+     "kind": 0,
      "xi_band": 5,
-     "xi_km": 1.0
-    }
-   }
-  },
-  {
-   "id": "S67",
-   "lat": -1.05095,
-   "lon": -80.661,
-   "canton": "Montecristi",
-   "grades": {
-    "4": {
-     "seats": 75,
-     "xi_band": 2,
-     "xi_km": -0.381
+     "xi": 0.1506
     }
    }
   },
   {
    "id": "S68",
+   "school": "S68",
+   "shift": "am",
    "lat": -0.95892,
    "lon": -80.63872,
    "canton": "Jaramijo",
+   "x": [
+    -0.8567,
+    -0.3395,
+    2.2228
+   ],
    "grades": {
     "2": {
      "seats": 25,
-     "xi_band": 1,
-     "xi_km": -0.741
+     "kind": 0,
+     "xi_band": 4,
+     "xi": 0.0574
     },
     "3": {
      "seats": 1,
-     "xi_band": 1,
-     "xi_km": -0.777
+     "kind": 0,
+     "xi_band": 4,
+     "xi": 0.0574
+    }
+   }
+  },
+  {
+   "id": "S68-PM",
+   "school": "S68",
+   "shift": "pm",
+   "lat": -0.95892,
+   "lon": -80.63872,
+   "canton": "Jaramijo",
+   "x": [
+    -0.8567,
+    -0.3395,
+    2.2228
+   ],
+   "grades": {
+    "2": {
+     "seats": 25,
+     "kind": 1,
+     "xi_band": 4,
+     "xi": 0.0574
     },
-    "4": {
-     "seats": 2,
-     "xi_band": 5,
-     "xi_km": 1.0
+    "3": {
+     "seats": 16,
+     "kind": 1,
+     "xi_band": 4,
+     "xi": 0.0574
     }
    }
   },
   {
    "id": "S69",
+   "school": "S69",
+   "shift": "am",
    "lat": -0.95941,
    "lon": -80.63884,
    "canton": "Jaramijo",
+   "x": [
+    -0.291,
+    -0.5884,
+    1.762
+   ],
    "grades": {
     "2": {
      "seats": 30,
-     "xi_band": 1,
-     "xi_km": -0.741
+     "kind": 0,
+     "xi_band": 3,
+     "xi": 0.0
+    }
+   }
+  },
+  {
+   "id": "S69-PM",
+   "school": "S69",
+   "shift": "pm",
+   "lat": -0.95941,
+   "lon": -80.63884,
+   "canton": "Jaramijo",
+   "x": [
+    -0.291,
+    -0.5884,
+    1.762
+   ],
+   "grades": {
+    "2": {
+     "seats": 30,
+     "kind": 1,
+     "xi_band": 3,
+     "xi": 0.0
     },
-    "4": {
-     "seats": 8,
-     "xi_band": 2,
-     "xi_km": -0.381
+    "3": {
+     "seats": 5,
+     "kind": 2,
+     "xi_band": 3,
+     "xi": 0.0
     }
    }
   },
   {
    "id": "S70",
+   "school": "S70",
+   "shift": "am",
    "lat": -0.95002,
    "lon": -80.6662,
    "canton": "Manta",
+   "x": [
+    -0.8828,
+    0.6586,
+    -0.3744
+   ],
    "grades": {
     "2": {
      "seats": 25,
+     "kind": 0,
      "xi_band": 5,
-     "xi_km": 0.741
+     "xi": 0.1506
     },
     "3": {
      "seats": 0,
-     "xi_band": 3,
-     "xi_km": 0.0
-    },
-    "4": {
-     "seats": 1,
+     "kind": 0,
      "xi_band": 5,
-     "xi_km": 1.0
+     "xi": 0.1506
+    }
+   }
+  },
+  {
+   "id": "S70-PM",
+   "school": "S70",
+   "shift": "pm",
+   "lat": -0.95002,
+   "lon": -80.6662,
+   "canton": "Manta",
+   "x": [
+    -0.8828,
+    0.6586,
+    -0.3744
+   ],
+   "grades": {
+    "2": {
+     "seats": 25,
+     "kind": 1,
+     "xi_band": 5,
+     "xi": 0.1506
+    },
+    "3": {
+     "seats": 7,
+     "kind": 1,
+     "xi_band": 5,
+     "xi": 0.1506
     }
    }
   },
   {
    "id": "S71",
+   "school": "S71",
+   "shift": "am",
    "lat": -0.98148,
    "lon": -80.7193,
    "canton": "Manta",
+   "x": [
+    -0.9457,
+    -0.1699,
+    2.2781
+   ],
    "grades": {
     "2": {
      "seats": 49,
+     "kind": 0,
      "xi_band": 5,
-     "xi_km": 0.741
+     "xi": 0.1506
+    }
+   }
+  },
+  {
+   "id": "S71-PM",
+   "school": "S71",
+   "shift": "pm",
+   "lat": -0.98148,
+   "lon": -80.7193,
+   "canton": "Manta",
+   "x": [
+    -0.9457,
+    -0.1699,
+    2.2781
+   ],
+   "grades": {
+    "3": {
+     "seats": 60,
+     "kind": 2,
+     "xi_band": 5,
+     "xi": 0.1506
     }
    }
   },
   {
    "id": "S72",
+   "school": "S72",
+   "shift": "am",
    "lat": -1.00462,
    "lon": -80.71274,
    "canton": "Montecristi",
+   "x": [
+    -0.6385,
+    -0.3632,
+    -0.7262
+   ],
    "grades": {
     "3": {
      "seats": 30,
-     "xi_band": 2,
-     "xi_km": -0.296
+     "kind": 0,
+     "xi_band": 3,
+     "xi": 0.0
+    }
+   }
+  },
+  {
+   "id": "S72-PM",
+   "school": "S72",
+   "shift": "pm",
+   "lat": -1.00462,
+   "lon": -80.71274,
+   "canton": "Montecristi",
+   "x": [
+    -0.6385,
+    -0.3632,
+    -0.7262
+   ],
+   "grades": {
+    "3": {
+     "seats": 30,
+     "kind": 1,
+     "xi_band": 3,
+     "xi": 0.0
     }
    }
   },
   {
    "id": "S73",
+   "school": "S73",
+   "shift": "am",
    "lat": -0.98613,
    "lon": -80.73001,
    "canton": "Manta",
+   "x": [
+    -1.439,
+    1.962,
+    -0.2765
+   ],
    "grades": {
     "2": {
      "seats": 25,
+     "kind": 0,
      "xi_band": 2,
-     "xi_km": -0.282
-    },
-    "4": {
-     "seats": 5,
-     "xi_band": 4,
-     "xi_km": 0.381
+     "xi": -0.0574
+    }
+   }
+  },
+  {
+   "id": "S73-PM",
+   "school": "S73",
+   "shift": "pm",
+   "lat": -0.98613,
+   "lon": -80.73001,
+   "canton": "Manta",
+   "x": [
+    -1.439,
+    1.962,
+    -0.2765
+   ],
+   "grades": {
+    "3": {
+     "seats": 14,
+     "kind": 2,
+     "xi_band": 2,
+     "xi": -0.0574
     }
    }
   },
   {
    "id": "S74",
+   "school": "S74",
+   "shift": "am",
    "lat": -0.994,
    "lon": -80.69273,
    "canton": "Montecristi",
+   "x": [
+    0.8459,
+    -1.16,
+    1.6921
+   ],
    "grades": {
     "3": {
      "seats": 30,
-     "xi_band": 2,
-     "xi_km": -0.296
-    },
-    "4": {
-     "seats": 3,
-     "xi_band": 3,
-     "xi_km": 0.0
+     "kind": 0,
+     "xi_band": 1,
+     "xi": -0.1506
     }
    }
   },
   {
    "id": "S75",
+   "school": "S75",
+   "shift": "am",
    "lat": -0.99298,
    "lon": -80.68044,
    "canton": "Montecristi",
+   "x": [
+    -1.5671,
+    -1.8558,
+    0.6426
+   ],
    "grades": {
     "3": {
      "seats": 30,
+     "kind": 0,
      "xi_band": 2,
-     "xi_km": -0.296
+     "xi": -0.0574
     }
    }
   },
   {
    "id": "S76",
+   "school": "S76",
+   "shift": "am",
    "lat": -1.00237,
    "lon": -80.67243,
    "canton": "Montecristi",
+   "x": [
+    -1.7347,
+    -1.5308,
+    -0.9041
+   ],
    "grades": {
     "2": {
      "seats": 25,
+     "kind": 0,
      "xi_band": 3,
-     "xi_km": 0.0
+     "xi": 0.0
     },
     "3": {
      "seats": 21,
-     "xi_band": 1,
-     "xi_km": -0.777
-    },
-    "4": {
-     "seats": 7,
-     "xi_band": 1,
-     "xi_km": -1.0
+     "kind": 0,
+     "xi_band": 3,
+     "xi": 0.0
     }
    }
   },
   {
    "id": "S77",
+   "school": "S77",
+   "shift": "am",
    "lat": -0.96682,
    "lon": -80.71399,
    "canton": "Manta",
+   "x": [
+    -0.1375,
+    1.5431,
+    0.3136
+   ],
    "grades": {
     "2": {
      "seats": 25,
+     "kind": 0,
      "xi_band": 4,
-     "xi_km": 0.282
+     "xi": 0.0574
+    }
+   }
+  },
+  {
+   "id": "S77-PM",
+   "school": "S77",
+   "shift": "pm",
+   "lat": -0.96682,
+   "lon": -80.71399,
+   "canton": "Manta",
+   "x": [
+    -0.1375,
+    1.5431,
+    0.3136
+   ],
+   "grades": {
+    "2": {
+     "seats": 25,
+     "kind": 1,
+     "xi_band": 4,
+     "xi": 0.0574
+    },
+    "3": {
+     "seats": 5,
+     "kind": 2,
+     "xi_band": 4,
+     "xi": 0.0574
     }
    }
   },
   {
    "id": "S78",
+   "school": "S78",
+   "shift": "am",
    "lat": -1.00413,
    "lon": -80.69669,
    "canton": "Montecristi",
+   "x": [
+    -1.6264,
+    0.9462,
+    -0.5959
+   ],
    "grades": {
     "2": {
      "seats": 50,
+     "kind": 0,
      "xi_band": 4,
-     "xi_km": 0.282
+     "xi": 0.0574
     },
     "3": {
      "seats": 10,
-     "xi_band": 3,
-     "xi_km": 0.0
-    },
-    "4": {
-     "seats": 1,
-     "xi_band": 5,
-     "xi_km": 1.0
+     "kind": 0,
+     "xi_band": 4,
+     "xi": 0.0574
     }
    }
   },
   {
-   "id": "S79",
-   "lat": -1.0418,
-   "lon": -80.6544,
+   "id": "S78-PM",
+   "school": "S78",
+   "shift": "pm",
+   "lat": -1.00413,
+   "lon": -80.69669,
    "canton": "Montecristi",
+   "x": [
+    -1.6264,
+    0.9462,
+    -0.5959
+   ],
    "grades": {
-    "4": {
-     "seats": 70,
-     "xi_band": 1,
-     "xi_km": -1.0
+    "2": {
+     "seats": 50,
+     "kind": 1,
+     "xi_band": 4,
+     "xi": 0.0574
+    },
+    "3": {
+     "seats": 25,
+     "kind": 1,
+     "xi_band": 4,
+     "xi": 0.0574
     }
    }
   },
   {
    "id": "S80",
+   "school": "S80",
+   "shift": "am",
    "lat": -1.00324,
    "lon": -80.72705,
    "canton": "Manta",
+   "x": [
+    -1.1107,
+    0.8269,
+    0.0431
+   ],
    "grades": {
     "2": {
      "seats": 25,
-     "xi_band": 2,
-     "xi_km": -0.282
+     "kind": 0,
+     "xi_band": 3,
+     "xi": 0.0
+    }
+   }
+  },
+  {
+   "id": "S80-PM",
+   "school": "S80",
+   "shift": "pm",
+   "lat": -1.00324,
+   "lon": -80.72705,
+   "canton": "Manta",
+   "x": [
+    -1.1107,
+    0.8269,
+    0.0431
+   ],
+   "grades": {
+    "2": {
+     "seats": 25,
+     "kind": 1,
+     "xi_band": 3,
+     "xi": 0.0
     },
-    "4": {
-     "seats": 0,
-     "xi_band": 5,
-     "xi_km": 1.0
+    "3": {
+     "seats": 19,
+     "kind": 2,
+     "xi_band": 3,
+     "xi": 0.0
     }
    }
   }

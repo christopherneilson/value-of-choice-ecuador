@@ -104,7 +104,7 @@ function paint() {
 function note() {
   const name = (r, en) => `<span style="color:${RULE_TEXT[r]};font-weight:600">${t(`hero.note.${r}`, en)}</span>`;
   $("#heronote").innerHTML = t("hero.note",
-    "One lottery draw of the synthetic Manta, all three entry grades. The paper's own figures for the same share are {a}% under {dc} and {b}% under {da}.",
+    "One lottery draw of the synthetic Manta, Preschool 1 and Preschool 2. The paper's own figures for the same share in these two grades are {a}% under {dc} and {b}% under {da}.",
     { a: nf(D.paper.dc, 0), b: nf(D.paper.da, 0), dc: name("dc", "the distance rule"), da: name("da", "deferred acceptance") });
 }
 

@@ -54,17 +54,16 @@ def page_checks(pg, base, path, ready, en, es, extra=None):
 # ready-predicate, English phrases that must appear, Spanish phrases that must appear
 PAGES = {
     "": ("() => window.VOC && window.VOC.hero",
-         ["are placed in a school the family asked for", "50% to 78%", "Apply yourself", "between 88.1% and 99.7%", "September 2026 version"],
+         ["are placed in a school the family asked for", "50% to 78%", "Apply yourself", "between 88.1% and 99.7%", "two preschool entry grades"],
          ["queda en una escuela que la familia pidió", "Postula tú mismo", "POSTULA",
-          "entre el 88,1% y el 99,7%", "24 puntos porcentuales", "versión de septiembre de 2026", "Traducción no oficial"]),
+          "entre el 88,1% y el 99,7%", "24 puntos porcentuales", "dos grados de ingreso de inicial", "Traducción no oficial"]),
     "apply/": ("() => window.VOC && window.VOC.ready",
                ["No home yet", "Your application never leaves the browser", "remember your choice of language"],
                ["Todavía no hay casa", "nunca sale del navegador", "recuerda tu elección de idioma"]),
     "gains/": ("() => window.VOC && window.VOC.gains",
-               # defaults to the entry grade, where the paper prints quartile means but reads no gradient
-               ["does not read a gradient here", "0.196", "scopes the finding to Preschool 2",
-                "two reasons for the gradient", "51.8"],
-               ["no lee un gradiente aquí", "acota el hallazgo a Inicial 2", "dos razones para el gradiente"]),
+               # defaults to the entry grade; the paper reads the direction of the quartile contrast in both grades
+               ["the paper reads the direction of that contrast", "0.195", "flatter than the paper's", "53.2"],
+               ["lee la dirección de ese contraste", "más plana que la del artículo", "53,2"]),
     "story/": ("() => window.VOC && window.VOC.story === true",
                ["3.3% of the welfare range", "less than half a percent in Manta", "On this map,"],
                ["3,3%", "En este mapa,"]),
@@ -83,9 +82,9 @@ PAGES = {
                 ["ningún conteo publicado está entre una y cuatro", "55,0%"]),
     "ladder/": (None, ["3.3% of the range"], ["3,3% del rango"]),
     "calibration/": ("() => document.querySelectorAll('#bygrade tr').length > 10",
-                     ["Four gaps", "73% against 65%", "does not reproduce the paper's socio-economic gradient",
-                      "55.4 → 77.4", "50.07 → 78.22", "22 points rather than 28"],
-                     ["Cuatro brechas", "73% frente a 65%", "55,4 → 77,4", "diferencia", "brecha"]),
+                     ["Most gaps share one source", "58% against 64%", "neighbourhood gradient in Preschool 2",
+                      "48.5 → 80.4", "54.0 → 83.5"],
+                     ["La mayoría de las brechas", "58% frente a 64%", "48,5 → 80,4", "54,0 → 83,5", "diferencia", "brecha"]),
     "downloads/": (None, ["Open in Google Colab", "Download the notebook"],
                    ["Abrir en Google Colab", "Descargar el cuaderno"]),
     "appendix/school-imagery/": (None, ["School imagery"], []),
@@ -196,8 +195,8 @@ def logic_checks(pg, base, want):
         # F30: welfare is shown as the gain over the distance rule, zero there, and the deferred-acceptance
         # cell is the gain the note quotes
         rows = pg.evaluate("() => [...document.querySelectorAll('#metrics tr')].map(tr => [...tr.cells].map(c => c.textContent))")
-        rec = re.search(r"gain ([\d.]+) km-equivalent per family", pg.inner_text("#recovered"))
-        check(rows[-1][0].startswith("Gain over the distance rule") and rows[-1][1] == "0.00" and rec and rows[-1][2] == "+" + rec.group(1),
+        rec = re.search(r"gain ([\d.]+) utility units per family", pg.inner_text("#recovered"))
+        check(rows[-1][0].startswith("Gain over the distance rule") and rows[-1][1] == "0.000" and rec and rows[-1][2] == "+" + rec.group(1),
               f"{S} the welfare row is the gain over the distance rule, and its DA cell is the quoted gain ({rows[-1][1:]})")
 
         # F31: each slider reads out what is printed beside it
@@ -229,7 +228,7 @@ def logic_checks(pg, base, want):
         check(wrote and pg.get_attribute("#rules [data-rule=dc]", "aria-pressed") == "true" and pg.input_value("#seats") == "0.6"
               and not pg.is_checked("#lines"), f"{S} rule, sliders and links go into the address and come back from it ({urlparse(pg.url).query})")
 
-        # F29: σγ sits in a closed disclosure unless a link moves it, and its note's claim holds in the engine
+        # F29: σw sits in a closed disclosure unless a link moves it, and its note's claim holds in the engine
         closed = pg.evaluate("() => !document.getElementById('sgam').closest('details').open")
         pg.goto(f"{base}simulator/?sgam=1.5&lang=en", wait_until="load")
         pg.wait_for_function(SIM_READY, timeout=120000)
@@ -238,14 +237,14 @@ def logic_checks(pg, base, want):
             const E = await import(new URL('../engine/engine.js', location.href).href);
             const M = await import(new URL('./market.js', location.href).href);
             const schools = await fetch('../data/schools.json').then(r => r.json()), out = {};
-            for (const g of [2, 3, 4]) {
+            for (const g of [2, 3]) {
               const base = E.buildMarket(schools, await fetch(`../data/applicants_g${g}.json`).then(r => r.json()));
-              const gains = [0, 1, 2].map(s => E.simulate(M.deriveMarket(base, { grade: g, aware: base.baseAware, sxi: 1, seps: 1, sgam: s, seats: 1 }), { draws: 10, seed: 7 }).gainKmDaOverDc);
+              const gains = [0, 1, 2].map(s => E.simulate(M.deriveMarket(base, { grade: g, aware: base.baseAware, sxi: 1, seps: 1, sgam: s, seats: 1 }), { draws: 10, seed: 7 }).gainDaOverDc);
               out[g] = +(Math.max(...gains) - Math.min(...gains)).toFixed(3);
             }
             return out; }""")
-        check(closed and opened and all(v < 0.1 for v in span.values()),
-              f"{S} σγ waits in a closed disclosure (a link that moves it opens it); its note holds: the gain moves {span} km")
+        check(closed and opened and all(v < 0.07 for v in span.values()),
+              f"{S} σw waits in a closed disclosure (a link that moves it opens it); its note holds: the gain moves {span} utility units")
 
         # F34: a message while the market builds; a sentence, not the browser's error, if the data fail
         held = []
@@ -295,21 +294,21 @@ def logic_checks(pg, base, want):
         check(pg.inner_text("#legend").startswith("Families") and "wants another school" in pg.inner_text("#legend"),
               f"{'story/':26s} step 1's key describes step 1's colours")
         for step, head, extra in [("distance", "Distance rule", None), ("da", "Deferred acceptance", None),
-                                  ("congestion", "Deferred acceptance, seats ×0.6", "not placed")]:
+                                  ("congestion", "Deferred acceptance, seats ×0.7", None)]:
             pg.evaluate(f"document.querySelector('[data-step={step}]').scrollIntoView({{block: 'center'}})")
             pg.wait_for_function(f"() => document.querySelector('#legend').innerText.startsWith({head!r})", timeout=15000)
             check(extra is None or extra in pg.inner_text("#legend"), f"{'story/':26s} the {step} step's key names {head!r}" + (f" and lists {extra!r}" if extra else ""))
-        # the who-gains finding is Preschool 2's, but the map draws this model's Preschool 1; both say so
+        # the who-gains finding is the paper's, from its posterior; the map draws this model's Preschool 1, and both say so
         pg.evaluate("document.querySelector('[data-step=whogains]').scrollIntoView({block: 'center'})")
         pg.wait_for_function("() => document.querySelector('#legend').innerText.startsWith('Deferred acceptance, Preschool 1')", timeout=15000)
-        check("does not reproduce the gradient" in pg.inner_text("#readout"),
-              f"{'story/':26s} the who-gains map is keyed as Preschool 1 and the readout says it is not the gradient")
+        check("The map is not this finding" in pg.inner_text("#readout"),
+              f"{'story/':26s} the who-gains map is keyed as Preschool 1 and the readout says it is not the finding")
 
-        # F43: step 6 says its finding in about 60 words; the intervals and tests wait in a closed disclosure
+        # F43: step 6 says its finding in about 60 words; the quartile means wait in a closed disclosure
         words = len(pg.inner_text("[data-step=whogains] [data-i18n='story.s6.p1']").split())
         nums = pg.evaluate("() => { const d = document.querySelector('[data-step=whogains] details'); return d ? [d.open, d.textContent] : [null, '']; }")
-        check(words <= 70 and nums[0] is False and "p = 0.010" in nums[1] and "permutation" not in pg.inner_text("#readout"),
-              f"{'story/':26s} step 6 reads in {words} words, with its intervals and p-values behind a closed disclosure")
+        check(words <= 70 and nums[0] is False and "+0.158, +0.158, +0.110, +0.065" in nums[1] and "no interval" in nums[1],
+              f"{'story/':26s} step 6 reads in {words} words, with the paper's quartile means behind a closed disclosure")
 
         # F42: the engine draws Preschool 1 and the paper's comparison figures pool all grades; the chips say so
         for step in ["distance", "da"]:
@@ -336,30 +335,30 @@ def logic_checks(pg, base, want):
         same = heights() == h0
         ctx.close()
         check(geo["fits"] and geo["g"] <= 0.45 * geo["vh"] and geo["m"] <= 0.40 * geo["vh"] and geo["l"] <= 24 and geo["ro"] == "none"
-              and "seats ×0.6" in geo["card"] and geo["chart"] and same,
+              and "seats ×0.7" in geo["card"] and geo["chart"] and same,
               f"{'story/':26s} at 390 px the congestion step keeps the panel to {geo['g'] / geo['vh']:.0%} of the screen, its readout in the card (heights steady: {same})")
 
     if run("calibration"):
         pg.goto(f"{base}calibration/?lang=en", wait_until="load")
         pg.wait_for_function("() => document.querySelectorAll('#bygrade td.d').length > 10", timeout=30000)
-        cells = pg.evaluate("() => [...document.querySelectorAll('#pooled td.d, #bygrade td.d')].map(td => [td.textContent, td.className])")
+        # each difference cell with its row's label, which names the unit: km, utility units, or percentage points
+        cells = pg.evaluate("() => [...document.querySelectorAll('#pooled td.d, #bygrade td.d')].map(td => [td.textContent, td.className, td.parentElement.cells[0].textContent])")
         off = []
-        for text, cl in cells:
+        for text, cl, label in cells:
             v = num(text)
             if v is None:
                 continue
-            km = "km" in text
-            tol, half = (0.05, 0.005) if km else (5, 0.05)
+            tol, half = (0.05, 0.005) if "km" in text else (0.05, 0.0005) if "utility units" in label else (5, 0.05)
             if abs(abs(v) - tol) <= half:
                 continue                  # too close to the line to judge from the rounded figure
             if (abs(v) > tol) != ("gap" in cl):
                 off.append(text.strip())
-        check(len(cells) > 20 and not off, f"{'calibration/':26s} one rule colours every row: 5 points, 0.05 km" + (f" (off: {off})" if off else ""))
+        check(len(cells) > 20 and not off, f"{'calibration/':26s} one rule colours every row: 5 points, 0.05 km, 0.05 utility units" + (f" (off: {off})" if off else ""))
         dc = pg.evaluate("""() => { const rows = [...document.querySelectorAll('#bygrade tr')];
             const i = rows.findIndex(r => r.classList.contains('g') && /Preschool 1/.test(r.textContent));
             const row = rows.slice(i).find(r => /Distance rule: placed in a listed school/.test(r.textContent));
             return row ? row.querySelector('td.n').className : ''; }""")
-        check("gap" in dc, f"{'calibration/':26s} Preschool 1's distance-rule listed share, the largest miss, is a gap")
+        check("gap" in dc, f"{'calibration/':26s} Preschool 1's distance-rule listed share, a miss the text explains, is a gap")
 
     if run("lang"):
         # The toggle once stamped ?lang=es into every link and never took it out, so after switching
@@ -437,7 +436,7 @@ def logic_checks(pg, base, want):
         check("not your real ranking" in pg.inner_text(".verdict"),
               f"{'apply/':26s} after a swap the verdict names the misreport instead of explaining it by proximity")
         pg.click("#awareness")
-        pg.wait_for_function(idle + " && window.VOC.result.aware === 'all'", timeout=60000)
+        pg.wait_for_function(idle + " && window.VOC.result.aware === 'few'", timeout=60000)
         r = pg.evaluate("() => window.VOC.result")
         check(r["submitted"] == r["truth"] == ["S45", "S48"] and "back to your real ranking" in pg.inner_text("#nextnote"),
               f"{'apply/':26s} the awareness experiment hands in the real ranking, not the swapped one")
@@ -530,8 +529,8 @@ def logic_checks(pg, base, want):
         pg.wait_for_function("() => window.VOC && window.VOC.gains", timeout=120000)
         lede = pg.inner_text("header p")
         cav = pg.evaluate("() => { const c = document.querySelector('.cav'); return c ? [c.closest('.card').contains(document.getElementById('scatter')), c.textContent] : [false, '']; }")
-        check(lede.startswith("The gain from choice is concentrated") and all(x in lede for x in ["51.8%", "1.43", "31.1%", "17.1%"])
-              and len(lede.split()) <= 60 and cav[0] and "does not reproduce" in cav[1],
+        check(lede.startswith("The gain from choice is concentrated") and all(x in lede for x in ["53.2%", "0.385", "33.6%", "13.3%", "28.3%"])
+              and len(lede.split()) <= 60 and cav[0] and "why they differ" in cav[1],
               f"{'gains/':26s} the lede states the paper's split in {len(lede.split())} words; the model's limit sits in the chart's card")
         # F49: while another grade's lotteries run, the old exhibit is dimmed and marked busy
         before = pg.inner_text("#scatnote")
@@ -541,6 +540,15 @@ def logic_checks(pg, base, want):
         after = pg.evaluate("() => document.getElementById('exhibit').classList.contains('busy')")
         check(during == ["true", True] and not after and pg.inner_text("#scatnote") != before,
               f"{'gains/':26s} switching grade dims the old exhibit and marks it busy until the new run lands")
+        # the note's verdict follows its own numbers: flat within two standard errors, else the contrast's sign
+        # against the paper's (which falls from the least- to the most-schooled quartile in both grades)
+        for g, note in [(2, before), (3, pg.inner_text("#scatnote"))]:
+            m = re.search(r"contrast is ([+\u2212-][\d.]+), give or take ([\d.]+): (.+?)\.", note)
+            c, se = (num(m.group(1)), float(m.group(2))) if m else (None, None)
+            want_v = None if c is None else ("not distinguishable" if abs(c) <= se else "the same direction" if c > 0 else "the opposite direction")
+            check(bool(m) and m.group(3).startswith(want_v),
+                  f"{'gains/':26s} Preschool {g - 1}'s verdict follows its numbers ({m.group(1) if m else '?'} ± {m.group(2) if m else '?'}: {m.group(3) if m else note[:60]})")
+        check(pg.locator('#grades [data-grade="4"]').count() == 0, f"{'gains/':26s} only the two entry grades the model covers are offered")
 
     if run("ladder"):
         # F51: the bands are buttons a keyboard can reach and press, and choosing one keeps focus on it
@@ -580,7 +588,7 @@ def logic_checks(pg, base, want):
         check(not st()["playing"], f"{'/':26s} choosing a rule stops the switching")
         # F19: each of the paper's figures is named by its rule
         note = pg.inner_text("#heronote")
-        check("50% under the distance rule and 78% under deferred acceptance" in note, f"{'/':26s} the note names the rule of each paper figure")
+        check("54% under the distance rule and 83% under deferred acceptance" in note, f"{'/':26s} the note names the rule of each paper figure")
         # F18: the switching holds under the pointer, stops on Pause, and ends on deferred acceptance by itself
         pg.goto(f"{base}?lang=en", wait_until="load")
         pg.wait_for_function("() => window.VOC && window.VOC.hero", timeout=60000)
@@ -740,22 +748,28 @@ def main():
 
         # the paper's PDF and every data file the pages fetch must actually be served
         for f in ["value-of-choice-ecuador.pdf", "value-of-choice-ecuador-2026-09.pdf", "data/schools.json", "data/applicants_g2.json",
+                  "data/applicants_g3.json", "data/home_density_cells.json",
                   "data/calibration.json", "data/hero_lines.json", "data/survey_aggregates.json",
                   "data/school_attributes.json", "downloads/value_of_choice_teaching.ipynb",
                   "og/landing.png", "engine/engine.js"]:
             check(pg.request.get(a.base + f).ok, f"{'served':26s} {f}")
 
-        # the exhibits built on the September 2026 version's estimates say so, and link that version
+        # the exhibits run on the December 2026 version's model, so none carries the note that sent readers to
+        # the September version; the downloads page still links that version's PDF, once
+        stale = []
         for vp in ["story", "apply", "gains", "simulator", "planner", "calibration", "downloads"]:
-            for vlg in ("en", "es"):
-                pg.goto(f"{a.base}{vp}/?lang={vlg}", wait_until="load")
-                n = pg.locator('.vernote a[href="../value-of-choice-ecuador-2026-09.pdf"]').count()
-                check(n == 1, f"{vp + '/':26s} {vlg}: names the September 2026 version it runs on")
+            pg.goto(f"{a.base}{vp}/?lang=en", wait_until="load")
+            if pg.locator(".vernote").count():
+                stale.append(vp)
+        check(not stale, f"{'exhibits':26s} no page carries the September-version note" + (f" (still on: {stale})" if stale else ""))
+        check(pg.locator('a[href="../value-of-choice-ecuador-2026-09.pdf"]').count() == 1,
+              f"{'downloads/':26s} links the September 2026 version's PDF")
 
-        # the published parameters must be Table 9, the main specification
-        params = pg.request.get(a.base + "data/applicants_g2.json").json()["params"]
-        check(params["sxi"] == 0.529 and params["seps"] == 1.016 and params["sgam"] == 1.225,
-              f"{'data':26s} entry-grade sigmas are Table 9's, not the no-siblings table's ({params})")
+        # the published parameters must be Table 3's posterior means (R1, pooled over four chains), in both grades
+        for g in (2, 3):
+            params = pg.request.get(a.base + f"data/applicants_g{g}.json").json()["params"]
+            check((params["lam"], params["sxi"], params["seps"], params["sgam"], params["sth"]) == (0.5945, 0.1076, 0.2088, 0.7232, 0.5377),
+                  f"{'data':26s} grade {g}'s parameters are Table 3's posterior means (λ {params['lam']}, σξ {params['sxi']}, σε {params['seps']}, σw {params['sgam']}, σθ {params['sth']})")
 
         for path, (ready, en, es) in PAGES.items():
             if want and path.strip("/") not in want:

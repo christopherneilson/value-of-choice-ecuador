@@ -1,5 +1,9 @@
 {
- "grade": 2,
+ "grades": [
+  2,
+  3
+ ],
+ "seats": "regular entry-grade seats, Preschool 1 and Preschool 2, all of the school's programmes",
  "attributes": [
   "building_footprint_m2",
   "building_count",
@@ -38,35 +42,35 @@
   "open_recreation_space",
   "visible_commercial_activity"
  ],
- "note": "Derived attributes only (no imagery). Six categorical attributes are on the site's documented ordinal scales; the estimation's own encoded design matrix was not available when this was built. Standardized within the in-market schools.",
+ "note": "Derived attributes only (no imagery). Six categorical attributes are on the site's documented ordinal scales; the estimation's own encoded design matrix was not available when this was built. Standardized within the market's schools. Bands: quintiles of the December 2026 model's estimated school effects (posterior means), one per school.",
  "model": {
   "kind": "OLS of desirability band (1-5) on the ten standardized attributes",
-  "n": 55,
-  "r2": 0.304,
-  "r2_loo": -0.189,
-  "within1": 0.691,
-  "exact": 0.2,
-  "chance_within1": 0.6,
-  "chance_exact": 0.2,
+  "n": 73,
+  "r2": 0.368,
+  "r2_loo": 0.132,
+  "within1": 0.726,
+  "exact": 0.288,
+  "chance_within1": 0.603,
+  "chance_exact": 0.192,
   "coef": {
-   "building_footprint_m2": 0.614,
-   "building_count": -0.435,
-   "built_up_density": -0.453,
-   "greenery_ndvi_mean": -0.528,
-   "open_recreation_space": 0.006,
-   "building_condition": 0.048,
-   "sidewalk_quality": 0.279,
-   "road_pavement": 0.138,
-   "street_safety_cues": -0.026,
-   "visible_commercial_activity": -0.032
+   "building_footprint_m2": 1.151,
+   "building_count": -0.733,
+   "built_up_density": -0.892,
+   "greenery_ndvi_mean": -0.089,
+   "open_recreation_space": -0.246,
+   "building_condition": 0.149,
+   "sidewalk_quality": 0.004,
+   "road_pavement": 0.244,
+   "street_safety_cues": 0.245,
+   "visible_commercial_activity": -0.105
   }
  },
  "schools": [
   {
    "id": "S01",
    "canton": "Manta",
-   "seats": 25,
-   "band": 3,
+   "seats": 55,
+   "band": 2,
    "raw": {
     "building_footprint_m2": 1041.4137,
     "building_count": 50.0,
@@ -80,27 +84,61 @@
     "visible_commercial_activity": false
    },
    "z": {
-    "building_footprint_m2": -0.169,
-    "building_count": -0.278,
-    "built_up_density": 0.298,
-    "greenery_ndvi_mean": -1.164,
-    "open_recreation_space": 0.816,
-    "building_condition": -1.082,
-    "sidewalk_quality": 0.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": -1.059
+    "building_footprint_m2": -0.05,
+    "building_count": -0.283,
+    "built_up_density": 0.382,
+    "greenery_ndvi_mean": -1.175,
+    "open_recreation_space": 0.859,
+    "building_condition": -1.068,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": -0.921
    },
    "planner": {
-    "loo": 3.86,
+    "loo": 2.67,
+    "band": 3
+   }
+  },
+  {
+   "id": "S02",
+   "canton": "Manta",
+   "seats": 60,
+   "band": 5,
+   "raw": {
+    "building_footprint_m2": 308.7969,
+    "building_count": 8.0,
+    "built_up_density": 0.0099,
+    "greenery_ndvi_mean": 0.2086,
+    "open_recreation_space": true,
+    "building_condition": null,
+    "sidewalk_quality": null,
+    "road_pavement": null,
+    "street_safety_cues": null,
+    "visible_commercial_activity": null
+   },
+   "z": {
+    "building_footprint_m2": -2.052,
+    "building_count": -2.104,
+    "built_up_density": -2.33,
+    "greenery_ndvi_mean": 2.695,
+    "open_recreation_space": 0.859,
+    "building_condition": 0.0,
+    "sidewalk_quality": 0.0,
+    "road_pavement": 0.0,
+    "street_safety_cues": 0.0,
+    "visible_commercial_activity": 0.0
+   },
+   "planner": {
+    "loo": 3.55,
     "band": 4
    }
   },
   {
    "id": "S03",
    "canton": "Manta",
-   "seats": 25,
-   "band": 2,
+   "seats": 30,
+   "band": 4,
    "raw": {
     "building_footprint_m2": 807.5255,
     "building_count": 56.0,
@@ -114,27 +152,27 @@
     "visible_commercial_activity": false
    },
    "z": {
-    "building_footprint_m2": -0.823,
-    "building_count": 0.003,
-    "built_up_density": -0.498,
-    "greenery_ndvi_mean": 0.492,
-    "open_recreation_space": 0.816,
-    "building_condition": 1.337,
-    "sidewalk_quality": -1.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": -1.059
+    "building_footprint_m2": -0.69,
+    "building_count": -0.023,
+    "built_up_density": -0.381,
+    "greenery_ndvi_mean": 0.398,
+    "open_recreation_space": 0.859,
+    "building_condition": 1.29,
+    "sidewalk_quality": -1.516,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": -0.921
    },
    "planner": {
-    "loo": 2.24,
+    "loo": 2.32,
     "band": 2
    }
   },
   {
    "id": "S04",
    "canton": "Manta",
-   "seats": 25,
-   "band": 3,
+   "seats": 31,
+   "band": 2,
    "raw": {
     "building_footprint_m2": 1667.8728,
     "building_count": 72.0,
@@ -148,27 +186,27 @@
     "visible_commercial_activity": true
    },
    "z": {
-    "building_footprint_m2": 1.583,
-    "building_count": 0.753,
-    "built_up_density": 1.596,
-    "greenery_ndvi_mean": -1.895,
-    "open_recreation_space": -1.225,
-    "building_condition": 1.337,
-    "sidewalk_quality": -1.563,
-    "road_pavement": -1.808,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": 1.018
+    "building_footprint_m2": 1.661,
+    "building_count": 0.671,
+    "built_up_density": 1.627,
+    "greenery_ndvi_mean": -1.871,
+    "open_recreation_space": -1.164,
+    "building_condition": 1.29,
+    "sidewalk_quality": -1.516,
+    "road_pavement": -1.288,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": 1.166
    },
    "planner": {
-    "loo": 3.42,
+    "loo": 3.27,
     "band": 3
    }
   },
   {
    "id": "S05",
    "canton": "Manta",
-   "seats": 50,
-   "band": 4,
+   "seats": 74,
+   "band": 3,
    "raw": {
     "building_footprint_m2": 1191.4867,
     "building_count": 85.0,
@@ -182,26 +220,26 @@
     "visible_commercial_activity": true
    },
    "z": {
-    "building_footprint_m2": 0.251,
-    "building_count": 1.362,
-    "built_up_density": 0.529,
-    "greenery_ndvi_mean": -0.93,
-    "open_recreation_space": -1.225,
-    "building_condition": 1.337,
-    "sidewalk_quality": 1.625,
-    "road_pavement": 0.387,
-    "street_safety_cues": 1.543,
-    "visible_commercial_activity": 1.018
+    "building_footprint_m2": 0.36,
+    "building_count": 1.235,
+    "built_up_density": 0.603,
+    "greenery_ndvi_mean": -0.954,
+    "open_recreation_space": -1.164,
+    "building_condition": 1.29,
+    "sidewalk_quality": 1.672,
+    "road_pavement": 0.429,
+    "street_safety_cues": 1.464,
+    "visible_commercial_activity": 1.166
    },
    "planner": {
-    "loo": 3.15,
+    "loo": 2.83,
     "band": 3
    }
   },
   {
    "id": "S06",
    "canton": "Manta",
-   "seats": 25,
+   "seats": 50,
    "band": 4,
    "raw": {
     "building_footprint_m2": 1514.6746,
@@ -216,26 +254,26 @@
     "visible_commercial_activity": true
    },
    "z": {
-    "building_footprint_m2": 1.155,
-    "building_count": 2.018,
-    "built_up_density": 1.237,
-    "greenery_ndvi_mean": -1.182,
-    "open_recreation_space": 0.816,
-    "building_condition": 1.337,
-    "sidewalk_quality": 0.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": 1.018
+    "building_footprint_m2": 1.243,
+    "building_count": 1.842,
+    "built_up_density": 1.282,
+    "greenery_ndvi_mean": -1.192,
+    "open_recreation_space": 0.859,
+    "building_condition": 1.29,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": 1.166
    },
    "planner": {
-    "loo": 2.92,
-    "band": 3
+    "loo": 1.42,
+    "band": 1
    }
   },
   {
    "id": "S07",
    "canton": "Manta",
-   "seats": 75,
+   "seats": 119,
    "band": 5,
    "raw": {
     "building_footprint_m2": 1370.7698,
@@ -250,26 +288,26 @@
     "visible_commercial_activity": false
    },
    "z": {
-    "building_footprint_m2": 0.752,
-    "building_count": -0.559,
-    "built_up_density": 0.089,
-    "greenery_ndvi_mean": -0.124,
-    "open_recreation_space": 0.816,
-    "building_condition": -1.082,
-    "sidewalk_quality": -0.5,
-    "road_pavement": 0.387,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": -1.059
+    "building_footprint_m2": 0.85,
+    "building_count": -0.543,
+    "built_up_density": 0.182,
+    "greenery_ndvi_mean": -0.187,
+    "open_recreation_space": 0.859,
+    "building_condition": -1.068,
+    "sidewalk_quality": -0.453,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": -0.921
    },
    "planner": {
-    "loo": 3.41,
-    "band": 3
+    "loo": 3.74,
+    "band": 4
    }
   },
   {
    "id": "S08",
    "canton": "Manta",
-   "seats": 25,
+   "seats": 37,
    "band": 1,
    "raw": {
     "building_footprint_m2": 1109.8297,
@@ -284,26 +322,60 @@
     "visible_commercial_activity": true
    },
    "z": {
-    "building_footprint_m2": 0.023,
-    "building_count": 0.987,
-    "built_up_density": -0.221,
-    "greenery_ndvi_mean": 0.495,
-    "open_recreation_space": 0.816,
-    "building_condition": -1.082,
-    "sidewalk_quality": 0.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": 1.018
+    "building_footprint_m2": 0.136,
+    "building_count": 0.888,
+    "built_up_density": -0.116,
+    "greenery_ndvi_mean": 0.401,
+    "open_recreation_space": 0.859,
+    "building_condition": -1.068,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": 1.166
    },
    "planner": {
-    "loo": 2.81,
-    "band": 3
+    "loo": 2.14,
+    "band": 2
+   }
+  },
+  {
+   "id": "S09",
+   "canton": "Manta",
+   "seats": 69,
+   "band": 3,
+   "raw": {
+    "building_footprint_m2": 1236.9858,
+    "building_count": 58.0,
+    "built_up_density": 0.0634,
+    "greenery_ndvi_mean": 0.0808,
+    "open_recreation_space": true,
+    "building_condition": "fair",
+    "sidewalk_quality": "fair",
+    "road_pavement": "paved",
+    "street_safety_cues": "moderate",
+    "visible_commercial_activity": false
+   },
+   "z": {
+    "building_footprint_m2": 0.484,
+    "building_count": 0.064,
+    "built_up_density": 0.269,
+    "greenery_ndvi_mean": -0.453,
+    "open_recreation_space": 0.859,
+    "building_condition": -1.068,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": 1.464,
+    "visible_commercial_activity": -0.921
+   },
+   "planner": {
+    "loo": 3.53,
+    "band": 4
    }
   },
   {
    "id": "S10",
    "canton": "Manta",
-   "seats": 25,
+   "seats": 34,
    "band": 4,
    "raw": {
     "building_footprint_m2": 1416.2492,
@@ -318,27 +390,27 @@
     "visible_commercial_activity": true
    },
    "z": {
-    "building_footprint_m2": 0.88,
-    "building_count": -0.371,
-    "built_up_density": 1.066,
-    "greenery_ndvi_mean": -0.964,
-    "open_recreation_space": -1.225,
-    "building_condition": 1.337,
-    "sidewalk_quality": 0.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": 1.543,
-    "visible_commercial_activity": 1.018
+    "building_footprint_m2": 0.974,
+    "building_count": -0.37,
+    "built_up_density": 1.118,
+    "greenery_ndvi_mean": -0.985,
+    "open_recreation_space": -1.164,
+    "building_condition": 1.29,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": 1.464,
+    "visible_commercial_activity": 1.166
    },
    "planner": {
-    "loo": 3.91,
+    "loo": 4.32,
     "band": 4
    }
   },
   {
    "id": "S11",
    "canton": "Manta",
-   "seats": 25,
-   "band": 2,
+   "seats": 37,
+   "band": 1,
    "raw": {
     "building_footprint_m2": 1209.974,
     "building_count": 75.0,
@@ -352,26 +424,60 @@
     "visible_commercial_activity": false
    },
    "z": {
-    "building_footprint_m2": 0.303,
-    "building_count": 0.893,
-    "built_up_density": 1.835,
-    "greenery_ndvi_mean": 0.748,
-    "open_recreation_space": 0.816,
-    "building_condition": -1.082,
-    "sidewalk_quality": 0.563,
-    "road_pavement": -1.808,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": -1.059
+    "building_footprint_m2": 0.41,
+    "building_count": 0.801,
+    "built_up_density": 1.857,
+    "greenery_ndvi_mean": 0.642,
+    "open_recreation_space": 0.859,
+    "building_condition": -1.068,
+    "sidewalk_quality": 0.61,
+    "road_pavement": -1.288,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": -0.921
    },
    "planner": {
-    "loo": 1.06,
+    "loo": 0.11,
     "band": 1
+   }
+  },
+  {
+   "id": "S12",
+   "canton": "Manta",
+   "seats": 89,
+   "band": 3,
+   "raw": {
+    "building_footprint_m2": 607.7764,
+    "building_count": 46.0,
+    "built_up_density": 0.0417,
+    "greenery_ndvi_mean": 0.1314,
+    "open_recreation_space": true,
+    "building_condition": "good",
+    "sidewalk_quality": "fair",
+    "road_pavement": "paved",
+    "street_safety_cues": "minimal",
+    "visible_commercial_activity": false
+   },
+   "z": {
+    "building_footprint_m2": -1.235,
+    "building_count": -0.456,
+    "built_up_density": -0.786,
+    "greenery_ndvi_mean": 0.794,
+    "open_recreation_space": 0.859,
+    "building_condition": 1.29,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": -0.921
+   },
+   "planner": {
+    "loo": 2.51,
+    "band": 3
    }
   },
   {
    "id": "S13",
    "canton": "Manta",
-   "seats": 25,
+   "seats": 57,
    "band": 1,
    "raw": {
     "building_footprint_m2": 1416.052,
@@ -386,27 +492,27 @@
     "visible_commercial_activity": false
    },
    "z": {
-    "building_footprint_m2": 0.879,
-    "building_count": -1.121,
-    "built_up_density": 0.802,
-    "greenery_ndvi_mean": -0.9,
-    "open_recreation_space": 0.816,
-    "building_condition": -1.082,
-    "sidewalk_quality": -0.5,
-    "road_pavement": -1.808,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": -1.059
+    "building_footprint_m2": 0.973,
+    "building_count": -1.063,
+    "built_up_density": 0.865,
+    "greenery_ndvi_mean": -0.924,
+    "open_recreation_space": 0.859,
+    "building_condition": -1.068,
+    "sidewalk_quality": -0.453,
+    "road_pavement": -1.288,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": -0.921
    },
    "planner": {
-    "loo": 4.37,
+    "loo": 3.89,
     "band": 4
    }
   },
   {
    "id": "S14",
    "canton": "Manta",
-   "seats": 25,
-   "band": 5,
+   "seats": 26,
+   "band": 4,
    "raw": {
     "building_footprint_m2": 2120.2659,
     "building_count": 78.0,
@@ -420,26 +526,26 @@
     "visible_commercial_activity": true
    },
    "z": {
-    "building_footprint_m2": 2.849,
-    "building_count": 1.034,
-    "built_up_density": 2.251,
-    "greenery_ndvi_mean": -1.971,
-    "open_recreation_space": 0.816,
+    "building_footprint_m2": 2.898,
+    "building_count": 0.931,
+    "built_up_density": 2.255,
+    "greenery_ndvi_mean": -1.943,
+    "open_recreation_space": 0.859,
     "building_condition": 0.0,
-    "sidewalk_quality": 0.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": 1.018
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": 1.166
    },
    "planner": {
-    "loo": 4.36,
-    "band": 4
+    "loo": 3.28,
+    "band": 3
    }
   },
   {
    "id": "S15",
    "canton": "Manta",
-   "seats": 25,
+   "seats": 26,
    "band": 4,
    "raw": {
     "building_footprint_m2": 1069.1345,
@@ -454,27 +560,27 @@
     "visible_commercial_activity": true
    },
    "z": {
-    "building_footprint_m2": -0.091,
-    "building_count": -0.559,
-    "built_up_density": 0.055,
-    "greenery_ndvi_mean": 0.052,
-    "open_recreation_space": 0.816,
-    "building_condition": -1.082,
-    "sidewalk_quality": 0.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": 1.018
+    "building_footprint_m2": 0.025,
+    "building_count": -0.543,
+    "built_up_density": 0.149,
+    "greenery_ndvi_mean": -0.02,
+    "open_recreation_space": 0.859,
+    "building_condition": -1.068,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": 1.166
    },
    "planner": {
-    "loo": 3.2,
+    "loo": 2.63,
     "band": 3
    }
   },
   {
    "id": "S16",
    "canton": "Manta",
-   "seats": 25,
-   "band": 3,
+   "seats": 28,
+   "band": 2,
    "raw": {
     "building_footprint_m2": 1607.6249,
     "building_count": 64.0,
@@ -488,27 +594,27 @@
     "visible_commercial_activity": true
    },
    "z": {
-    "building_footprint_m2": 1.415,
-    "building_count": 0.378,
-    "built_up_density": 1.128,
+    "building_footprint_m2": 1.497,
+    "building_count": 0.324,
+    "built_up_density": 1.178,
     "greenery_ndvi_mean": 0.0,
-    "open_recreation_space": 0.816,
-    "building_condition": -1.082,
-    "sidewalk_quality": 0.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": 1.543,
-    "visible_commercial_activity": 1.018
+    "open_recreation_space": 0.859,
+    "building_condition": -1.068,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": 1.464,
+    "visible_commercial_activity": 1.166
    },
    "planner": {
-    "loo": 3.35,
-    "band": 3
+    "loo": 3.6,
+    "band": 4
    }
   },
   {
    "id": "S17",
    "canton": "Manta",
-   "seats": 50,
-   "band": 3,
+   "seats": 72,
+   "band": 2,
    "raw": {
     "building_footprint_m2": 1256.0167,
     "building_count": 68.0,
@@ -522,27 +628,27 @@
     "visible_commercial_activity": true
    },
    "z": {
-    "building_footprint_m2": 0.431,
-    "building_count": 0.565,
-    "built_up_density": 0.432,
-    "greenery_ndvi_mean": -1.262,
-    "open_recreation_space": 0.816,
-    "building_condition": -1.082,
-    "sidewalk_quality": 0.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": 1.543,
-    "visible_commercial_activity": 1.018
+    "building_footprint_m2": 0.536,
+    "building_count": 0.498,
+    "built_up_density": 0.511,
+    "greenery_ndvi_mean": -1.269,
+    "open_recreation_space": 0.859,
+    "building_condition": -1.068,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": 1.464,
+    "visible_commercial_activity": 1.166
    },
    "planner": {
-    "loo": 3.7,
-    "band": 4
+    "loo": 2.96,
+    "band": 3
    }
   },
   {
    "id": "S18",
    "canton": "Manta",
    "seats": 25,
-   "band": 5,
+   "band": 4,
    "raw": {
     "building_footprint_m2": 844.6807,
     "building_count": 43.0,
@@ -556,26 +662,26 @@
     "visible_commercial_activity": false
    },
    "z": {
-    "building_footprint_m2": -0.719,
-    "building_count": -0.606,
-    "built_up_density": -1.126,
+    "building_footprint_m2": -0.588,
+    "building_count": -0.586,
+    "built_up_density": -0.984,
     "greenery_ndvi_mean": 0.0,
-    "open_recreation_space": 0.816,
-    "building_condition": 1.337,
-    "sidewalk_quality": 0.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": -1.059
+    "open_recreation_space": 0.859,
+    "building_condition": 1.29,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": -0.921
    },
    "planner": {
-    "loo": 3.4,
-    "band": 3
+    "loo": 3.6,
+    "band": 4
    }
   },
   {
    "id": "S19",
    "canton": "Manta",
-   "seats": 25,
+   "seats": 27,
    "band": 5,
    "raw": {
     "building_footprint_m2": 1590.9855,
@@ -590,26 +696,26 @@
     "visible_commercial_activity": true
    },
    "z": {
-    "building_footprint_m2": 1.368,
-    "building_count": -0.09,
-    "built_up_density": 1.276,
+    "building_footprint_m2": 1.451,
+    "building_count": -0.109,
+    "built_up_density": 1.32,
     "greenery_ndvi_mean": 0.0,
-    "open_recreation_space": -1.225,
-    "building_condition": -1.082,
-    "sidewalk_quality": 0.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": 1.543,
-    "visible_commercial_activity": 1.018
+    "open_recreation_space": -1.164,
+    "building_condition": -1.068,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": 1.464,
+    "visible_commercial_activity": 1.166
    },
    "planner": {
-    "loo": 2.96,
-    "band": 3
+    "loo": 3.82,
+    "band": 4
    }
   },
   {
    "id": "S20",
    "canton": "Manta",
-   "seats": 25,
+   "seats": 27,
    "band": 5,
    "raw": {
     "building_footprint_m2": 1072.255,
@@ -624,26 +730,26 @@
     "visible_commercial_activity": true
    },
    "z": {
-    "building_footprint_m2": -0.082,
-    "building_count": -0.746,
-    "built_up_density": 0.154,
-    "greenery_ndvi_mean": -0.656,
-    "open_recreation_space": -1.225,
-    "building_condition": 1.337,
-    "sidewalk_quality": 0.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": 1.018
+    "building_footprint_m2": 0.034,
+    "building_count": -0.716,
+    "built_up_density": 0.244,
+    "greenery_ndvi_mean": -0.693,
+    "open_recreation_space": -1.164,
+    "building_condition": 1.29,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": 1.166
    },
    "planner": {
-    "loo": 3.56,
+    "loo": 3.55,
     "band": 4
    }
   },
   {
    "id": "S21",
    "canton": "Manta",
-   "seats": 25,
+   "seats": 80,
    "band": 5,
    "raw": {
     "building_footprint_m2": 571.3688,
@@ -658,19 +764,53 @@
     "visible_commercial_activity": true
    },
    "z": {
-    "building_footprint_m2": -1.483,
-    "building_count": -2.058,
-    "built_up_density": -1.233,
-    "greenery_ndvi_mean": 1.506,
-    "open_recreation_space": 0.816,
+    "building_footprint_m2": -1.335,
+    "building_count": -1.931,
+    "built_up_density": -1.087,
+    "greenery_ndvi_mean": 1.362,
+    "open_recreation_space": 0.859,
     "building_condition": 0.0,
-    "sidewalk_quality": 0.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": 1.543,
-    "visible_commercial_activity": 1.018
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": 1.464,
+    "visible_commercial_activity": 1.166
    },
    "planner": {
-    "loo": 2.4,
+    "loo": 3.64,
+    "band": 4
+   }
+  },
+  {
+   "id": "S22",
+   "canton": "Manta",
+   "seats": 60,
+   "band": 4,
+   "raw": {
+    "building_footprint_m2": 711.5704,
+    "building_count": 49.0,
+    "built_up_density": 0.0422,
+    "greenery_ndvi_mean": 0.1504,
+    "open_recreation_space": false,
+    "building_condition": "good",
+    "sidewalk_quality": "none",
+    "road_pavement": "unpaved",
+    "street_safety_cues": "minimal",
+    "visible_commercial_activity": false
+   },
+   "z": {
+    "building_footprint_m2": -0.952,
+    "building_count": -0.326,
+    "built_up_density": -0.761,
+    "greenery_ndvi_mean": 1.262,
+    "open_recreation_space": -1.164,
+    "building_condition": 1.29,
+    "sidewalk_quality": -1.516,
+    "road_pavement": -3.005,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": -0.921
+   },
+   "planner": {
+    "loo": 1.98,
     "band": 2
    }
   },
@@ -692,27 +832,27 @@
     "visible_commercial_activity": false
    },
    "z": {
-    "building_footprint_m2": 0.33,
-    "building_count": 0.144,
-    "built_up_density": 0.352,
-    "greenery_ndvi_mean": 0.336,
-    "open_recreation_space": 0.816,
-    "building_condition": 1.337,
-    "sidewalk_quality": -1.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": -1.059
+    "building_footprint_m2": 0.437,
+    "building_count": 0.108,
+    "built_up_density": 0.434,
+    "greenery_ndvi_mean": 0.25,
+    "open_recreation_space": 0.859,
+    "building_condition": 1.29,
+    "sidewalk_quality": -1.516,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": -0.921
    },
    "planner": {
-    "loo": 2.68,
+    "loo": 3.21,
     "band": 3
    }
   },
   {
    "id": "S24",
    "canton": "Manta",
-   "seats": 25,
-   "band": 2,
+   "seats": 69,
+   "band": 1,
    "raw": {
     "building_footprint_m2": 1148.2438,
     "building_count": 63.0,
@@ -726,27 +866,61 @@
     "visible_commercial_activity": true
    },
    "z": {
-    "building_footprint_m2": 0.13,
-    "building_count": 0.331,
-    "built_up_density": 0.05,
-    "greenery_ndvi_mean": -0.046,
-    "open_recreation_space": 0.816,
+    "building_footprint_m2": 0.241,
+    "building_count": 0.281,
+    "built_up_density": 0.144,
+    "greenery_ndvi_mean": -0.113,
+    "open_recreation_space": 0.859,
     "building_condition": 0.0,
-    "sidewalk_quality": 0.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": 1.018
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": 1.166
    },
    "planner": {
-    "loo": 3.23,
+    "loo": 2.67,
+    "band": 3
+   }
+  },
+  {
+   "id": "S25",
+   "canton": "Manta",
+   "seats": 30,
+   "band": 1,
+   "raw": {
+    "building_footprint_m2": 1020.7895,
+    "building_count": 69.0,
+    "built_up_density": 0.0567,
+    "greenery_ndvi_mean": 0.0915,
+    "open_recreation_space": false,
+    "building_condition": "good",
+    "sidewalk_quality": "fair",
+    "road_pavement": "paved",
+    "street_safety_cues": "minimal",
+    "visible_commercial_activity": true
+   },
+   "z": {
+    "building_footprint_m2": -0.107,
+    "building_count": 0.541,
+    "built_up_density": -0.056,
+    "greenery_ndvi_mean": -0.191,
+    "open_recreation_space": -1.164,
+    "building_condition": 1.29,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": 1.166
+   },
+   "planner": {
+    "loo": 3.03,
     "band": 3
    }
   },
   {
    "id": "S26",
    "canton": "Manta",
-   "seats": 25,
-   "band": 3,
+   "seats": 57,
+   "band": 2,
    "raw": {
     "building_footprint_m2": 971.7342,
     "building_count": 59.0,
@@ -760,27 +934,27 @@
     "visible_commercial_activity": true
    },
    "z": {
-    "building_footprint_m2": -0.364,
-    "building_count": 0.144,
-    "built_up_density": -0.197,
-    "greenery_ndvi_mean": -0.889,
-    "open_recreation_space": 0.816,
+    "building_footprint_m2": -0.241,
+    "building_count": 0.108,
+    "built_up_density": -0.093,
+    "greenery_ndvi_mean": -0.914,
+    "open_recreation_space": 0.859,
     "building_condition": 0.0,
-    "sidewalk_quality": 0.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": 1.543,
-    "visible_commercial_activity": 1.018
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": 1.464,
+    "visible_commercial_activity": 1.166
    },
    "planner": {
-    "loo": 3.47,
+    "loo": 3.0,
     "band": 3
    }
   },
   {
    "id": "S27",
    "canton": "Manta",
-   "seats": 25,
-   "band": 3,
+   "seats": 31,
+   "band": 2,
    "raw": {
     "building_footprint_m2": 1356.707,
     "building_count": 66.0,
@@ -794,27 +968,61 @@
     "visible_commercial_activity": true
    },
    "z": {
-    "building_footprint_m2": 0.713,
-    "building_count": 0.472,
-    "built_up_density": 1.006,
-    "greenery_ndvi_mean": -0.381,
-    "open_recreation_space": -1.225,
+    "building_footprint_m2": 0.811,
+    "building_count": 0.411,
+    "built_up_density": 1.061,
+    "greenery_ndvi_mean": -0.431,
+    "open_recreation_space": -1.164,
     "building_condition": 0.0,
-    "sidewalk_quality": 1.625,
-    "road_pavement": 0.387,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": 1.018
+    "sidewalk_quality": 1.672,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": 1.166
    },
    "planner": {
-    "loo": 3.53,
-    "band": 4
+    "loo": 2.92,
+    "band": 3
+   }
+  },
+  {
+   "id": "S28",
+   "canton": "Manta",
+   "seats": 60,
+   "band": 4,
+   "raw": {
+    "building_footprint_m2": 1291.4462,
+    "building_count": 64.0,
+    "built_up_density": 0.0696,
+    "greenery_ndvi_mean": 0.0663,
+    "open_recreation_space": false,
+    "building_condition": "fair",
+    "sidewalk_quality": "fair",
+    "road_pavement": "paved",
+    "street_safety_cues": "moderate",
+    "visible_commercial_activity": true
+   },
+   "z": {
+    "building_footprint_m2": 0.633,
+    "building_count": 0.324,
+    "built_up_density": 0.572,
+    "greenery_ndvi_mean": -0.812,
+    "open_recreation_space": -1.164,
+    "building_condition": -1.068,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": 1.464,
+    "visible_commercial_activity": 1.166
+   },
+   "planner": {
+    "loo": 3.43,
+    "band": 3
    }
   },
   {
    "id": "S29",
    "canton": "Manta",
    "seats": 24,
-   "band": 4,
+   "band": 3,
    "raw": {
     "building_footprint_m2": 1526.0673,
     "building_count": 60.0,
@@ -828,27 +1036,27 @@
     "visible_commercial_activity": true
    },
    "z": {
-    "building_footprint_m2": 1.187,
-    "building_count": 0.191,
-    "built_up_density": 1.388,
-    "greenery_ndvi_mean": -0.8,
-    "open_recreation_space": -1.225,
+    "building_footprint_m2": 1.274,
+    "building_count": 0.151,
+    "built_up_density": 1.427,
+    "greenery_ndvi_mean": -0.829,
+    "open_recreation_space": -1.164,
     "building_condition": 0.0,
-    "sidewalk_quality": 0.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": 1.018
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": 1.166
    },
    "planner": {
-    "loo": 3.58,
-    "band": 4
+    "loo": 3.28,
+    "band": 3
    }
   },
   {
    "id": "S30",
    "canton": "Manta",
-   "seats": 25,
-   "band": 4,
+   "seats": 64,
+   "band": 3,
    "raw": {
     "building_footprint_m2": 1486.0831,
     "building_count": 71.0,
@@ -862,26 +1070,60 @@
     "visible_commercial_activity": false
    },
    "z": {
-    "building_footprint_m2": 1.075,
-    "building_count": 0.706,
-    "built_up_density": 1.229,
-    "greenery_ndvi_mean": -1.272,
-    "open_recreation_space": -1.225,
-    "building_condition": -1.082,
-    "sidewalk_quality": 0.563,
-    "road_pavement": -1.808,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": -1.059
+    "building_footprint_m2": 1.165,
+    "building_count": 0.628,
+    "built_up_density": 1.275,
+    "greenery_ndvi_mean": -1.279,
+    "open_recreation_space": -1.164,
+    "building_condition": -1.068,
+    "sidewalk_quality": 0.61,
+    "road_pavement": -1.288,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": -0.921
    },
    "planner": {
-    "loo": 3.21,
+    "loo": 2.54,
+    "band": 3
+   }
+  },
+  {
+   "id": "S31",
+   "canton": "Manta",
+   "seats": 30,
+   "band": 3,
+   "raw": {
+    "building_footprint_m2": 1390.0427,
+    "building_count": 63.0,
+    "built_up_density": 0.0762,
+    "greenery_ndvi_mean": 0.0187,
+    "open_recreation_space": true,
+    "building_condition": null,
+    "sidewalk_quality": "fair",
+    "road_pavement": "paved",
+    "street_safety_cues": "moderate",
+    "visible_commercial_activity": true
+   },
+   "z": {
+    "building_footprint_m2": 0.902,
+    "building_count": 0.281,
+    "built_up_density": 0.894,
+    "greenery_ndvi_mean": -1.985,
+    "open_recreation_space": 0.859,
+    "building_condition": 0.0,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": 1.464,
+    "visible_commercial_activity": 1.166
+   },
+   "planner": {
+    "loo": 3.36,
     "band": 3
    }
   },
   {
    "id": "S32",
    "canton": "Manta",
-   "seats": 25,
+   "seats": 38,
    "band": 5,
    "raw": {
     "building_footprint_m2": 1155.3409,
@@ -896,26 +1138,26 @@
     "visible_commercial_activity": true
    },
    "z": {
-    "building_footprint_m2": 0.15,
-    "building_count": -0.606,
-    "built_up_density": 0.071,
-    "greenery_ndvi_mean": -0.677,
-    "open_recreation_space": 0.816,
-    "building_condition": -1.082,
-    "sidewalk_quality": 0.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": 1.018
+    "building_footprint_m2": 0.261,
+    "building_count": -0.586,
+    "built_up_density": 0.165,
+    "greenery_ndvi_mean": -0.713,
+    "open_recreation_space": 0.859,
+    "building_condition": -1.068,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": 1.166
    },
    "planner": {
-    "loo": 3.67,
-    "band": 4
+    "loo": 2.9,
+    "band": 3
    }
   },
   {
    "id": "S33",
    "canton": "Manta",
-   "seats": 25,
+   "seats": 31,
    "band": 1,
    "raw": {
     "building_footprint_m2": 1116.5161,
@@ -930,27 +1172,27 @@
     "visible_commercial_activity": false
    },
    "z": {
-    "building_footprint_m2": 0.041,
-    "building_count": 0.706,
-    "built_up_density": -0.148,
-    "greenery_ndvi_mean": -0.031,
-    "open_recreation_space": -1.225,
-    "building_condition": -1.082,
-    "sidewalk_quality": -1.563,
-    "road_pavement": -1.808,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": -1.059
+    "building_footprint_m2": 0.155,
+    "building_count": 0.628,
+    "built_up_density": -0.046,
+    "greenery_ndvi_mean": -0.099,
+    "open_recreation_space": -1.164,
+    "building_condition": -1.068,
+    "sidewalk_quality": -1.516,
+    "road_pavement": -1.288,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": -0.921
    },
    "planner": {
-    "loo": 2.34,
-    "band": 2
+    "loo": 2.66,
+    "band": 3
    }
   },
   {
    "id": "S34",
    "canton": "Manta",
-   "seats": 25,
-   "band": 5,
+   "seats": 56,
+   "band": 4,
    "raw": {
     "building_footprint_m2": 1165.9232,
     "building_count": 70.0,
@@ -964,27 +1206,27 @@
     "visible_commercial_activity": false
    },
    "z": {
-    "building_footprint_m2": 0.179,
-    "building_count": 0.659,
-    "built_up_density": -0.564,
-    "greenery_ndvi_mean": -0.023,
-    "open_recreation_space": 0.816,
-    "building_condition": -1.082,
-    "sidewalk_quality": -1.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": -2.711,
-    "visible_commercial_activity": -1.059
+    "building_footprint_m2": 0.29,
+    "building_count": 0.585,
+    "built_up_density": -0.445,
+    "greenery_ndvi_mean": -0.092,
+    "open_recreation_space": 0.859,
+    "building_condition": -1.068,
+    "sidewalk_quality": -1.516,
+    "road_pavement": 0.429,
+    "street_safety_cues": -2.599,
+    "visible_commercial_activity": -0.921
    },
    "planner": {
-    "loo": 1.91,
+    "loo": 2.02,
     "band": 2
    }
   },
   {
    "id": "S35",
    "canton": "Manta",
-   "seats": 50,
-   "band": 4,
+   "seats": 71,
+   "band": 3,
    "raw": {
     "building_footprint_m2": 902.4613,
     "building_count": 46.0,
@@ -998,27 +1240,27 @@
     "visible_commercial_activity": false
    },
    "z": {
-    "building_footprint_m2": -0.557,
-    "building_count": -0.465,
-    "built_up_density": -0.319,
-    "greenery_ndvi_mean": -0.346,
-    "open_recreation_space": 0.816,
-    "building_condition": -1.082,
-    "sidewalk_quality": 0.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": 1.543,
-    "visible_commercial_activity": -1.059
+    "building_footprint_m2": -0.43,
+    "building_count": -0.456,
+    "built_up_density": -0.21,
+    "greenery_ndvi_mean": -0.398,
+    "open_recreation_space": 0.859,
+    "building_condition": -1.068,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": 1.464,
+    "visible_commercial_activity": -0.921
    },
    "planner": {
-    "loo": 3.22,
+    "loo": 3.25,
     "band": 3
    }
   },
   {
    "id": "S36",
    "canton": "Manta",
-   "seats": 25,
-   "band": 3,
+   "seats": 34,
+   "band": 2,
    "raw": {
     "building_footprint_m2": 1446.6575,
     "building_count": 103.0,
@@ -1032,27 +1274,27 @@
     "visible_commercial_activity": false
    },
    "z": {
-    "building_footprint_m2": 0.965,
-    "building_count": 2.205,
-    "built_up_density": 1.278,
-    "greenery_ndvi_mean": -1.466,
-    "open_recreation_space": -1.225,
-    "building_condition": 1.337,
-    "sidewalk_quality": 0.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": -1.059
+    "building_footprint_m2": 1.057,
+    "building_count": 2.016,
+    "built_up_density": 1.322,
+    "greenery_ndvi_mean": -1.463,
+    "open_recreation_space": -1.164,
+    "building_condition": 1.29,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": -0.921
    },
    "planner": {
-    "loo": 3.18,
-    "band": 3
+    "loo": 2.24,
+    "band": 2
    }
   },
   {
    "id": "S37",
    "canton": "Manta",
-   "seats": 25,
-   "band": 3,
+   "seats": 55,
+   "band": 5,
    "raw": {
     "building_footprint_m2": 760.6346,
     "building_count": 72.0,
@@ -1066,26 +1308,26 @@
     "visible_commercial_activity": true
    },
    "z": {
-    "building_footprint_m2": -0.954,
-    "building_count": 0.753,
-    "built_up_density": -1.31,
-    "greenery_ndvi_mean": 0.899,
-    "open_recreation_space": 0.816,
-    "building_condition": 1.337,
-    "sidewalk_quality": 0.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": 1.543,
-    "visible_commercial_activity": 1.018
+    "building_footprint_m2": -0.818,
+    "building_count": 0.671,
+    "built_up_density": -1.161,
+    "greenery_ndvi_mean": 0.786,
+    "open_recreation_space": 0.859,
+    "building_condition": 1.29,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": 1.464,
+    "visible_commercial_activity": 1.166
    },
    "planner": {
-    "loo": 2.24,
+    "loo": 2.38,
     "band": 2
    }
   },
   {
    "id": "S38",
    "canton": "Manta",
-   "seats": 25,
+   "seats": 61,
    "band": 5,
    "raw": {
     "building_footprint_m2": 1378.6061,
@@ -1100,27 +1342,129 @@
     "visible_commercial_activity": false
    },
    "z": {
-    "building_footprint_m2": 0.774,
-    "building_count": -0.652,
-    "built_up_density": 0.673,
-    "greenery_ndvi_mean": 0.16,
-    "open_recreation_space": -1.225,
+    "building_footprint_m2": 0.871,
+    "building_count": -0.63,
+    "built_up_density": 0.742,
+    "greenery_ndvi_mean": 0.082,
+    "open_recreation_space": -1.164,
     "building_condition": 0.0,
-    "sidewalk_quality": 0.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": -1.059
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": -0.921
    },
    "planner": {
-    "loo": 3.38,
+    "loo": 3.98,
+    "band": 4
+   }
+  },
+  {
+   "id": "S39",
+   "canton": "Manta",
+   "seats": 30,
+   "band": 2,
+   "raw": {
+    "building_footprint_m2": 483.897,
+    "building_count": 28.0,
+    "built_up_density": 0.0244,
+    "greenery_ndvi_mean": 0.0957,
+    "open_recreation_space": false,
+    "building_condition": "fair",
+    "sidewalk_quality": "none",
+    "road_pavement": "unpaved",
+    "street_safety_cues": "minimal",
+    "visible_commercial_activity": false
+   },
+   "z": {
+    "building_footprint_m2": -1.574,
+    "building_count": -1.237,
+    "built_up_density": -1.627,
+    "greenery_ndvi_mean": -0.087,
+    "open_recreation_space": -1.164,
+    "building_condition": -1.068,
+    "sidewalk_quality": -1.516,
+    "road_pavement": -3.005,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": -0.921
+   },
+   "planner": {
+    "loo": 3.14,
     "band": 3
+   }
+  },
+  {
+   "id": "S40",
+   "canton": "Manta",
+   "seats": 67,
+   "band": 1,
+   "raw": {
+    "building_footprint_m2": 1212.8822,
+    "building_count": 120.0,
+    "built_up_density": 0.0599,
+    "greenery_ndvi_mean": 0.1044,
+    "open_recreation_space": false,
+    "building_condition": "fair",
+    "sidewalk_quality": "poor",
+    "road_pavement": "paved",
+    "street_safety_cues": "minimal",
+    "visible_commercial_activity": false
+   },
+   "z": {
+    "building_footprint_m2": 0.418,
+    "building_count": 2.753,
+    "built_up_density": 0.099,
+    "greenery_ndvi_mean": 0.126,
+    "open_recreation_space": -1.164,
+    "building_condition": -1.068,
+    "sidewalk_quality": -0.453,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": -0.921
+   },
+   "planner": {
+    "loo": 1.67,
+    "band": 2
+   }
+  },
+  {
+   "id": "S41",
+   "canton": "Manta",
+   "seats": 60,
+   "band": 1,
+   "raw": {
+    "building_footprint_m2": 851.6125,
+    "building_count": 47.0,
+    "built_up_density": 0.0467,
+    "greenery_ndvi_mean": 0.096,
+    "open_recreation_space": true,
+    "building_condition": "good",
+    "sidewalk_quality": "poor",
+    "road_pavement": "paved",
+    "street_safety_cues": "moderate",
+    "visible_commercial_activity": false
+   },
+   "z": {
+    "building_footprint_m2": -0.569,
+    "building_count": -0.413,
+    "built_up_density": -0.54,
+    "greenery_ndvi_mean": -0.08,
+    "open_recreation_space": 0.859,
+    "building_condition": 1.29,
+    "sidewalk_quality": -0.453,
+    "road_pavement": 0.429,
+    "street_safety_cues": 1.464,
+    "visible_commercial_activity": -0.921
+   },
+   "planner": {
+    "loo": 3.94,
+    "band": 4
    }
   },
   {
    "id": "S42",
    "canton": "Manta",
-   "seats": 25,
-   "band": 2,
+   "seats": 71,
+   "band": 1,
    "raw": {
     "building_footprint_m2": 1116.1796,
     "building_count": 76.0,
@@ -1134,26 +1478,26 @@
     "visible_commercial_activity": false
    },
    "z": {
-    "building_footprint_m2": 0.04,
-    "building_count": 0.94,
-    "built_up_density": 0.134,
-    "greenery_ndvi_mean": 0.13,
-    "open_recreation_space": -1.225,
-    "building_condition": 1.337,
-    "sidewalk_quality": 0.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": -1.059
+    "building_footprint_m2": 0.154,
+    "building_count": 0.845,
+    "built_up_density": 0.225,
+    "greenery_ndvi_mean": 0.054,
+    "open_recreation_space": -1.164,
+    "building_condition": 1.29,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": -0.921
    },
    "planner": {
-    "loo": 2.92,
+    "loo": 3.06,
     "band": 3
    }
   },
   {
    "id": "S43",
    "canton": "Montecristi",
-   "seats": 25,
+   "seats": 30,
    "band": 2,
    "raw": {
     "building_footprint_m2": 1226.178,
@@ -1168,26 +1512,60 @@
     "visible_commercial_activity": false
    },
    "z": {
-    "building_footprint_m2": 0.348,
-    "building_count": 0.425,
-    "built_up_density": 0.218,
-    "greenery_ndvi_mean": -0.01,
-    "open_recreation_space": 0.816,
-    "building_condition": -1.082,
-    "sidewalk_quality": -1.563,
-    "road_pavement": -4.003,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": -1.059
+    "building_footprint_m2": 0.454,
+    "building_count": 0.368,
+    "built_up_density": 0.305,
+    "greenery_ndvi_mean": -0.079,
+    "open_recreation_space": 0.859,
+    "building_condition": -1.068,
+    "sidewalk_quality": -1.516,
+    "road_pavement": -3.005,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": -0.921
    },
    "planner": {
-    "loo": 1.92,
+    "loo": 1.76,
     "band": 2
+   }
+  },
+  {
+   "id": "S44",
+   "canton": "Manta",
+   "seats": 120,
+   "band": 5,
+   "raw": {
+    "building_footprint_m2": 1398.9963,
+    "building_count": 90.0,
+    "built_up_density": 0.0739,
+    "greenery_ndvi_mean": 0.0357,
+    "open_recreation_space": false,
+    "building_condition": "good",
+    "sidewalk_quality": "good",
+    "road_pavement": "paved",
+    "street_safety_cues": "moderate",
+    "visible_commercial_activity": false
+   },
+   "z": {
+    "building_footprint_m2": 0.927,
+    "building_count": 1.452,
+    "built_up_density": 0.783,
+    "greenery_ndvi_mean": -1.564,
+    "open_recreation_space": -1.164,
+    "building_condition": 1.29,
+    "sidewalk_quality": 1.672,
+    "road_pavement": 0.429,
+    "street_safety_cues": 1.464,
+    "visible_commercial_activity": -0.921
+   },
+   "planner": {
+    "loo": 3.14,
+    "band": 3
    }
   },
   {
    "id": "S45",
    "canton": "Manta",
-   "seats": 50,
+   "seats": 73,
    "band": 3,
    "raw": {
     "building_footprint_m2": 1146.5788,
@@ -1202,19 +1580,19 @@
     "visible_commercial_activity": false
    },
    "z": {
-    "building_footprint_m2": 0.125,
-    "building_count": 1.783,
-    "built_up_density": 0.501,
-    "greenery_ndvi_mean": -0.506,
-    "open_recreation_space": -1.225,
-    "building_condition": 1.337,
-    "sidewalk_quality": 1.625,
-    "road_pavement": 0.387,
-    "street_safety_cues": 1.543,
-    "visible_commercial_activity": -1.059
+    "building_footprint_m2": 0.237,
+    "building_count": 1.625,
+    "built_up_density": 0.576,
+    "greenery_ndvi_mean": -0.551,
+    "open_recreation_space": -1.164,
+    "building_condition": 1.29,
+    "sidewalk_quality": 1.672,
+    "road_pavement": 0.429,
+    "street_safety_cues": 1.464,
+    "visible_commercial_activity": -0.921
    },
    "planner": {
-    "loo": 2.86,
+    "loo": 2.56,
     "band": 3
    }
   },
@@ -1222,7 +1600,7 @@
    "id": "S47",
    "canton": "Manta",
    "seats": 50,
-   "band": 4,
+   "band": 5,
    "raw": {
     "building_footprint_m2": 781.6384,
     "building_count": 50.0,
@@ -1236,27 +1614,27 @@
     "visible_commercial_activity": false
    },
    "z": {
-    "building_footprint_m2": -0.895,
-    "building_count": -0.278,
-    "built_up_density": -0.736,
-    "greenery_ndvi_mean": -0.338,
-    "open_recreation_space": 0.816,
-    "building_condition": -1.082,
-    "sidewalk_quality": -1.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": 1.543,
-    "visible_commercial_activity": -1.059
+    "building_footprint_m2": -0.76,
+    "building_count": -0.283,
+    "built_up_density": -0.61,
+    "greenery_ndvi_mean": -0.391,
+    "open_recreation_space": 0.859,
+    "building_condition": -1.068,
+    "sidewalk_quality": -1.516,
+    "road_pavement": 0.429,
+    "street_safety_cues": 1.464,
+    "visible_commercial_activity": -0.921
    },
    "planner": {
-    "loo": 2.18,
-    "band": 2
+    "loo": 2.64,
+    "band": 3
    }
   },
   {
    "id": "S48",
    "canton": "Manta",
-   "seats": 25,
-   "band": 4,
+   "seats": 50,
+   "band": 3,
    "raw": {
     "building_footprint_m2": 1269.6525,
     "building_count": 76.0,
@@ -1270,20 +1648,20 @@
     "visible_commercial_activity": true
    },
    "z": {
-    "building_footprint_m2": 0.47,
-    "building_count": 0.94,
-    "built_up_density": 0.824,
-    "greenery_ndvi_mean": -0.445,
-    "open_recreation_space": -1.225,
-    "building_condition": -1.082,
-    "sidewalk_quality": 0.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": 1.018
+    "building_footprint_m2": 0.573,
+    "building_count": 0.845,
+    "built_up_density": 0.886,
+    "greenery_ndvi_mean": -0.493,
+    "open_recreation_space": -1.164,
+    "building_condition": -1.068,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": 1.166
    },
    "planner": {
-    "loo": 2.74,
-    "band": 3
+    "loo": 2.17,
+    "band": 2
    }
   },
   {
@@ -1304,26 +1682,60 @@
     "visible_commercial_activity": false
    },
    "z": {
-    "building_footprint_m2": -0.662,
-    "building_count": 0.706,
-    "built_up_density": -0.969,
-    "greenery_ndvi_mean": 1.672,
-    "open_recreation_space": 0.816,
-    "building_condition": 1.337,
-    "sidewalk_quality": -1.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": -1.059
+    "building_footprint_m2": -0.532,
+    "building_count": 0.628,
+    "built_up_density": -0.833,
+    "greenery_ndvi_mean": 1.52,
+    "open_recreation_space": 0.859,
+    "building_condition": 1.29,
+    "sidewalk_quality": -1.516,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": -0.921
    },
    "planner": {
-    "loo": 1.74,
-    "band": 2
+    "loo": 2.84,
+    "band": 3
+   }
+  },
+  {
+   "id": "S50",
+   "canton": "Manta",
+   "seats": 120,
+   "band": 4,
+   "raw": {
+    "building_footprint_m2": 956.4085,
+    "building_count": 49.0,
+    "built_up_density": 0.05,
+    "greenery_ndvi_mean": 0.126,
+    "open_recreation_space": true,
+    "building_condition": "fair",
+    "sidewalk_quality": "fair",
+    "road_pavement": "paved",
+    "street_safety_cues": "moderate",
+    "visible_commercial_activity": false
+   },
+   "z": {
+    "building_footprint_m2": -0.283,
+    "building_count": -0.326,
+    "built_up_density": -0.381,
+    "greenery_ndvi_mean": 0.66,
+    "open_recreation_space": 0.859,
+    "building_condition": -1.068,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": 1.464,
+    "visible_commercial_activity": -0.921
+   },
+   "planner": {
+    "loo": 3.29,
+    "band": 3
    }
   },
   {
    "id": "S51",
    "canton": "Montecristi",
-   "seats": 25,
+   "seats": 43,
    "band": 1,
    "raw": {
     "building_footprint_m2": 875.1763,
@@ -1338,26 +1750,60 @@
     "visible_commercial_activity": true
    },
    "z": {
-    "building_footprint_m2": -0.634,
-    "building_count": 0.097,
-    "built_up_density": -1.007,
-    "greenery_ndvi_mean": 2.223,
-    "open_recreation_space": 0.816,
-    "building_condition": -1.082,
-    "sidewalk_quality": 0.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": 1.018
+    "building_footprint_m2": -0.505,
+    "building_count": 0.064,
+    "built_up_density": -0.87,
+    "greenery_ndvi_mean": 2.043,
+    "open_recreation_space": 0.859,
+    "building_condition": -1.068,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": 1.166
    },
    "planner": {
-    "loo": 2.25,
+    "loo": 2.66,
+    "band": 3
+   }
+  },
+  {
+   "id": "S52",
+   "canton": "Montecristi",
+   "seats": 30,
+   "band": 2,
+   "raw": {
+    "building_footprint_m2": 1231.3617,
+    "building_count": 71.0,
+    "built_up_density": 0.0727,
+    "greenery_ndvi_mean": 0.1225,
+    "open_recreation_space": false,
+    "building_condition": "fair",
+    "sidewalk_quality": "none",
+    "road_pavement": "unpaved",
+    "street_safety_cues": "minimal",
+    "visible_commercial_activity": false
+   },
+   "z": {
+    "building_footprint_m2": 0.469,
+    "building_count": 0.628,
+    "built_up_density": 0.722,
+    "greenery_ndvi_mean": 0.575,
+    "open_recreation_space": -1.164,
+    "building_condition": -1.068,
+    "sidewalk_quality": -1.516,
+    "road_pavement": -3.005,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": -0.921
+   },
+   "planner": {
+    "loo": 1.63,
     "band": 2
    }
   },
   {
    "id": "S53",
    "canton": "Montecristi",
-   "seats": 25,
+   "seats": 47,
    "band": 1,
    "raw": {
     "building_footprint_m2": 619.7048,
@@ -1372,26 +1818,26 @@
     "visible_commercial_activity": true
    },
    "z": {
-    "building_footprint_m2": -1.348,
-    "building_count": -0.606,
-    "built_up_density": -0.821,
-    "greenery_ndvi_mean": 0.857,
-    "open_recreation_space": 0.816,
+    "building_footprint_m2": -1.203,
+    "building_count": -0.586,
+    "built_up_density": -0.691,
+    "greenery_ndvi_mean": 0.745,
+    "open_recreation_space": 0.859,
     "building_condition": 0.0,
-    "sidewalk_quality": -0.5,
-    "road_pavement": 0.387,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": 1.018
+    "sidewalk_quality": -0.453,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": 1.166
    },
    "planner": {
-    "loo": 2.48,
+    "loo": 2.34,
     "band": 2
    }
   },
   {
    "id": "S54",
    "canton": "Montecristi",
-   "seats": 25,
+   "seats": 36,
    "band": 1,
    "raw": {
     "building_footprint_m2": 1075.2857,
@@ -1406,27 +1852,61 @@
     "visible_commercial_activity": true
    },
    "z": {
-    "building_footprint_m2": -0.074,
-    "building_count": 1.643,
-    "built_up_density": -0.123,
-    "greenery_ndvi_mean": 0.847,
-    "open_recreation_space": -1.225,
-    "building_condition": -1.082,
-    "sidewalk_quality": 0.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": 1.018
+    "building_footprint_m2": 0.042,
+    "building_count": 1.495,
+    "built_up_density": -0.022,
+    "greenery_ndvi_mean": 0.736,
+    "open_recreation_space": -1.164,
+    "building_condition": -1.068,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": 1.166
    },
    "planner": {
-    "loo": 2.19,
+    "loo": 1.98,
     "band": 2
+   }
+  },
+  {
+   "id": "S55",
+   "canton": "Jaramijo",
+   "seats": 25,
+   "band": 3,
+   "raw": {
+    "building_footprint_m2": 256.1647,
+    "building_count": 18.0,
+    "built_up_density": 0.0127,
+    "greenery_ndvi_mean": 0.1683,
+    "open_recreation_space": true,
+    "building_condition": "fair",
+    "sidewalk_quality": "fair",
+    "road_pavement": "paved",
+    "street_safety_cues": "minimal",
+    "visible_commercial_activity": false
+   },
+   "z": {
+    "building_footprint_m2": -2.196,
+    "building_count": -1.671,
+    "built_up_density": -2.195,
+    "greenery_ndvi_mean": 1.702,
+    "open_recreation_space": 0.859,
+    "building_condition": -1.068,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": -0.921
+   },
+   "planner": {
+    "loo": 3.2,
+    "band": 3
    }
   },
   {
    "id": "S56",
    "canton": "Montecristi",
-   "seats": 25,
-   "band": 1,
+   "seats": 39,
+   "band": 2,
    "raw": {
     "building_footprint_m2": 716.1332,
     "building_count": 60.0,
@@ -1440,27 +1920,27 @@
     "visible_commercial_activity": false
    },
    "z": {
-    "building_footprint_m2": -1.078,
-    "building_count": 0.191,
-    "built_up_density": -1.397,
-    "greenery_ndvi_mean": 2.9,
-    "open_recreation_space": -1.225,
-    "building_condition": -1.082,
-    "sidewalk_quality": -1.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": -1.059
+    "building_footprint_m2": -0.939,
+    "building_count": 0.151,
+    "built_up_density": -1.244,
+    "greenery_ndvi_mean": 2.687,
+    "open_recreation_space": -1.164,
+    "building_condition": -1.068,
+    "sidewalk_quality": -1.516,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": -0.921
    },
    "planner": {
-    "loo": 0.95,
-    "band": 1
+    "loo": 3.09,
+    "band": 3
    }
   },
   {
    "id": "S58",
    "canton": "Montecristi",
-   "seats": 50,
-   "band": 2,
+   "seats": 73,
+   "band": 4,
    "raw": {
     "building_footprint_m2": 1179.9318,
     "building_count": 67.0,
@@ -1474,11 +1954,11 @@
     "visible_commercial_activity": null
    },
    "z": {
-    "building_footprint_m2": 0.219,
-    "building_count": 0.519,
-    "built_up_density": -0.198,
-    "greenery_ndvi_mean": -0.254,
-    "open_recreation_space": -1.225,
+    "building_footprint_m2": 0.328,
+    "building_count": 0.454,
+    "built_up_density": -0.094,
+    "greenery_ndvi_mean": -0.311,
+    "open_recreation_space": -1.164,
     "building_condition": 0.0,
     "sidewalk_quality": 0.0,
     "road_pavement": 0.0,
@@ -1486,15 +1966,15 @@
     "visible_commercial_activity": 0.0
    },
    "planner": {
-    "loo": 3.23,
+    "loo": 3.38,
     "band": 3
    }
   },
   {
    "id": "S59",
    "canton": "Montecristi",
-   "seats": 25,
-   "band": 1,
+   "seats": 48,
+   "band": 2,
    "raw": {
     "building_footprint_m2": 871.3782,
     "building_count": 48.0,
@@ -1508,11 +1988,11 @@
     "visible_commercial_activity": null
    },
    "z": {
-    "building_footprint_m2": -0.644,
-    "building_count": -0.371,
-    "built_up_density": 0.042,
-    "greenery_ndvi_mean": 1.107,
-    "open_recreation_space": 0.816,
+    "building_footprint_m2": -0.515,
+    "building_count": -0.37,
+    "built_up_density": 0.136,
+    "greenery_ndvi_mean": 0.983,
+    "open_recreation_space": 0.859,
     "building_condition": 0.0,
     "sidewalk_quality": 0.0,
     "road_pavement": 0.0,
@@ -1520,15 +2000,15 @@
     "visible_commercial_activity": 0.0
    },
    "planner": {
-    "loo": 2.34,
+    "loo": 2.25,
     "band": 2
    }
   },
   {
    "id": "S62",
    "canton": "Montecristi",
-   "seats": 25,
-   "band": 2,
+   "seats": 37,
+   "band": 4,
    "raw": {
     "building_footprint_m2": 986.1411,
     "building_count": 29.0,
@@ -1542,11 +2022,11 @@
     "visible_commercial_activity": null
    },
    "z": {
-    "building_footprint_m2": -0.323,
-    "building_count": -1.261,
-    "built_up_density": 0.082,
-    "greenery_ndvi_mean": 0.708,
-    "open_recreation_space": -1.225,
+    "building_footprint_m2": -0.202,
+    "building_count": -1.193,
+    "built_up_density": 0.174,
+    "greenery_ndvi_mean": 0.604,
+    "open_recreation_space": -1.164,
     "building_condition": 0.0,
     "sidewalk_quality": 0.0,
     "road_pavement": 0.0,
@@ -1554,15 +2034,15 @@
     "visible_commercial_activity": 0.0
    },
    "planner": {
-    "loo": 3.08,
-    "band": 3
+    "loo": 3.66,
+    "band": 4
    }
   },
   {
    "id": "S63",
    "canton": "Montecristi",
-   "seats": 100,
-   "band": 3,
+   "seats": 150,
+   "band": 5,
    "raw": {
     "building_footprint_m2": 1425.4731,
     "building_count": 74.0,
@@ -1576,27 +2056,61 @@
     "visible_commercial_activity": false
    },
    "z": {
-    "building_footprint_m2": 0.905,
-    "building_count": 0.847,
-    "built_up_density": 0.935,
-    "greenery_ndvi_mean": -0.276,
-    "open_recreation_space": -1.225,
+    "building_footprint_m2": 0.999,
+    "building_count": 0.758,
+    "built_up_density": 0.993,
+    "greenery_ndvi_mean": -0.331,
+    "open_recreation_space": -1.164,
     "building_condition": 0.0,
-    "sidewalk_quality": 0.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": -1.059
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": -0.921
    },
    "planner": {
-    "loo": 3.18,
+    "loo": 2.88,
     "band": 3
+   }
+  },
+  {
+   "id": "S64",
+   "canton": "Montecristi",
+   "seats": 30,
+   "band": 1,
+   "raw": {
+    "building_footprint_m2": 1264.7516,
+    "building_count": 109.0,
+    "built_up_density": 0.0677,
+    "greenery_ndvi_mean": 0.1489,
+    "open_recreation_space": true,
+    "building_condition": "fair",
+    "sidewalk_quality": "fair",
+    "road_pavement": "paved",
+    "street_safety_cues": "minimal",
+    "visible_commercial_activity": false
+   },
+   "z": {
+    "building_footprint_m2": 0.56,
+    "building_count": 2.276,
+    "built_up_density": 0.478,
+    "greenery_ndvi_mean": 1.226,
+    "open_recreation_space": 0.859,
+    "building_condition": -1.068,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": -0.921
+   },
+   "planner": {
+    "loo": 1.13,
+    "band": 1
    }
   },
   {
    "id": "S66",
    "canton": "Montecristi",
-   "seats": 50,
-   "band": 2,
+   "seats": 63,
+   "band": 5,
    "raw": {
     "building_footprint_m2": 1709.1999,
     "building_count": 23.0,
@@ -1610,27 +2124,27 @@
     "visible_commercial_activity": false
    },
    "z": {
-    "building_footprint_m2": 1.699,
-    "building_count": -1.542,
-    "built_up_density": 0.775,
+    "building_footprint_m2": 1.774,
+    "building_count": -1.454,
+    "built_up_density": 0.84,
     "greenery_ndvi_mean": 0.0,
-    "open_recreation_space": 0.816,
-    "building_condition": 1.337,
-    "sidewalk_quality": 0.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": 1.543,
-    "visible_commercial_activity": -1.059
+    "open_recreation_space": 0.859,
+    "building_condition": 1.29,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": 1.464,
+    "visible_commercial_activity": -0.921
    },
    "planner": {
-    "loo": 6.13,
+    "loo": 6.26,
     "band": 5
    }
   },
   {
    "id": "S68",
    "canton": "Jaramijo",
-   "seats": 25,
-   "band": 1,
+   "seats": 67,
+   "band": 4,
    "raw": {
     "building_footprint_m2": 733.8732,
     "building_count": 38.0,
@@ -1644,27 +2158,27 @@
     "visible_commercial_activity": true
    },
    "z": {
-    "building_footprint_m2": -1.029,
-    "building_count": -0.84,
-    "built_up_density": -1.1,
-    "greenery_ndvi_mean": 1.016,
-    "open_recreation_space": -1.225,
+    "building_footprint_m2": -0.891,
+    "building_count": -0.803,
+    "built_up_density": -0.959,
+    "greenery_ndvi_mean": 0.896,
+    "open_recreation_space": -1.164,
     "building_condition": 0.0,
-    "sidewalk_quality": -1.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": 1.018
+    "sidewalk_quality": -1.516,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": 1.166
    },
    "planner": {
-    "loo": 2.54,
+    "loo": 3.35,
     "band": 3
    }
   },
   {
    "id": "S69",
    "canton": "Jaramijo",
-   "seats": 30,
-   "band": 1,
+   "seats": 65,
+   "band": 3,
    "raw": {
     "building_footprint_m2": 982.3623,
     "building_count": 47.0,
@@ -1678,26 +2192,26 @@
     "visible_commercial_activity": true
    },
    "z": {
-    "building_footprint_m2": -0.334,
-    "building_count": -0.418,
-    "built_up_density": -0.586,
-    "greenery_ndvi_mean": 0.341,
-    "open_recreation_space": -1.225,
-    "building_condition": -1.082,
-    "sidewalk_quality": -1.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": 1.018
+    "building_footprint_m2": -0.212,
+    "building_count": -0.413,
+    "built_up_density": -0.466,
+    "greenery_ndvi_mean": 0.255,
+    "open_recreation_space": -1.164,
+    "building_condition": -1.068,
+    "sidewalk_quality": -1.516,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": 1.166
    },
    "planner": {
-    "loo": 2.9,
+    "loo": 3.45,
     "band": 3
    }
   },
   {
    "id": "S70",
    "canton": "Manta",
-   "seats": 25,
+   "seats": 57,
    "band": 5,
    "raw": {
     "building_footprint_m2": 1104.817,
@@ -1712,26 +2226,26 @@
     "visible_commercial_activity": false
    },
    "z": {
-    "building_footprint_m2": 0.009,
-    "building_count": -1.683,
-    "built_up_density": -0.905,
-    "greenery_ndvi_mean": 1.404,
-    "open_recreation_space": 0.816,
-    "building_condition": 1.337,
-    "sidewalk_quality": 0.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": -1.059
+    "building_footprint_m2": 0.123,
+    "building_count": -1.584,
+    "built_up_density": -0.772,
+    "greenery_ndvi_mean": 1.265,
+    "open_recreation_space": 0.859,
+    "building_condition": 1.29,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": -0.921
    },
    "planner": {
-    "loo": 3.26,
-    "band": 3
+    "loo": 4.87,
+    "band": 5
    }
   },
   {
    "id": "S71",
    "canton": "Manta",
-   "seats": 49,
+   "seats": 109,
    "band": 5,
    "raw": {
     "building_footprint_m2": 696.2929,
@@ -1746,26 +2260,60 @@
     "visible_commercial_activity": true
    },
    "z": {
-    "building_footprint_m2": -1.134,
-    "building_count": -1.449,
-    "built_up_density": -1.696,
-    "greenery_ndvi_mean": -0.11,
-    "open_recreation_space": -1.225,
+    "building_footprint_m2": -0.994,
+    "building_count": -1.367,
+    "built_up_density": -1.531,
+    "greenery_ndvi_mean": -0.174,
+    "open_recreation_space": -1.164,
     "building_condition": 0.0,
-    "sidewalk_quality": -1.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": 1.018
+    "sidewalk_quality": -1.516,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": 1.166
    },
    "planner": {
-    "loo": 2.85,
-    "band": 3
+    "loo": 4.18,
+    "band": 4
+   }
+  },
+  {
+   "id": "S72",
+   "canton": "Montecristi",
+   "seats": 60,
+   "band": 3,
+   "raw": {
+    "building_footprint_m2": 811.4873,
+    "building_count": 68.0,
+    "built_up_density": 0.0457,
+    "greenery_ndvi_mean": 0.0922,
+    "open_recreation_space": true,
+    "building_condition": "good",
+    "sidewalk_quality": "none",
+    "road_pavement": "paved",
+    "street_safety_cues": "minimal",
+    "visible_commercial_activity": false
+   },
+   "z": {
+    "building_footprint_m2": -0.679,
+    "building_count": 0.498,
+    "built_up_density": -0.589,
+    "greenery_ndvi_mean": -0.172,
+    "open_recreation_space": 0.859,
+    "building_condition": 1.29,
+    "sidewalk_quality": -1.516,
+    "road_pavement": 0.429,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": -0.921
+   },
+   "planner": {
+    "loo": 2.31,
+    "band": 2
    }
   },
   {
    "id": "S73",
    "canton": "Manta",
-   "seats": 25,
+   "seats": 39,
    "band": 2,
    "raw": {
     "building_footprint_m2": 327.28,
@@ -1780,26 +2328,94 @@
     "visible_commercial_activity": false
    },
    "z": {
-    "building_footprint_m2": -2.166,
-    "building_count": -1.261,
-    "built_up_density": -2.053,
-    "greenery_ndvi_mean": 0.93,
-    "open_recreation_space": 0.816,
-    "building_condition": 1.337,
-    "sidewalk_quality": 1.625,
-    "road_pavement": 0.387,
-    "street_safety_cues": 1.543,
-    "visible_commercial_activity": -1.059
+    "building_footprint_m2": -2.002,
+    "building_count": -1.193,
+    "built_up_density": -1.873,
+    "greenery_ndvi_mean": 0.814,
+    "open_recreation_space": 0.859,
+    "building_condition": 1.29,
+    "sidewalk_quality": 1.672,
+    "road_pavement": 0.429,
+    "street_safety_cues": 1.464,
+    "visible_commercial_activity": -0.921
    },
    "planner": {
-    "loo": 3.68,
+    "loo": 4.06,
     "band": 4
+   }
+  },
+  {
+   "id": "S74",
+   "canton": "Montecristi",
+   "seats": 30,
+   "band": 1,
+   "raw": {
+    "building_footprint_m2": 1175.9161,
+    "building_count": 52.0,
+    "built_up_density": 0.0901,
+    "greenery_ndvi_mean": 0.0665,
+    "open_recreation_space": false,
+    "building_condition": null,
+    "sidewalk_quality": "poor",
+    "road_pavement": "paved",
+    "street_safety_cues": "none",
+    "visible_commercial_activity": true
+   },
+   "z": {
+    "building_footprint_m2": 0.317,
+    "building_count": -0.196,
+    "built_up_density": 1.57,
+    "greenery_ndvi_mean": -0.806,
+    "open_recreation_space": -1.164,
+    "building_condition": 0.0,
+    "sidewalk_quality": -0.453,
+    "road_pavement": 0.429,
+    "street_safety_cues": -2.599,
+    "visible_commercial_activity": 1.166
+   },
+   "planner": {
+    "loo": 2.14,
+    "band": 2
+   }
+  },
+  {
+   "id": "S75",
+   "canton": "Montecristi",
+   "seats": 30,
+   "band": 2,
+   "raw": {
+    "building_footprint_m2": 564.3303,
+    "building_count": 41.0,
+    "built_up_density": 0.029,
+    "greenery_ndvi_mean": 0.1255,
+    "open_recreation_space": false,
+    "building_condition": "good",
+    "sidewalk_quality": "none",
+    "road_pavement": "unpaved",
+    "street_safety_cues": "minimal",
+    "visible_commercial_activity": false
+   },
+   "z": {
+    "building_footprint_m2": -1.354,
+    "building_count": -0.673,
+    "built_up_density": -1.404,
+    "greenery_ndvi_mean": 0.648,
+    "open_recreation_space": -1.164,
+    "building_condition": 1.29,
+    "sidewalk_quality": -1.516,
+    "road_pavement": -3.005,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": -0.921
+   },
+   "planner": {
+    "loo": 3.0,
+    "band": 3
    }
   },
   {
    "id": "S76",
    "canton": "Montecristi",
-   "seats": 25,
+   "seats": 46,
    "band": 3,
    "raw": {
     "building_footprint_m2": 597.7615,
@@ -1814,26 +2430,26 @@
     "visible_commercial_activity": false
    },
    "z": {
-    "building_footprint_m2": -1.41,
-    "building_count": 0.003,
-    "built_up_density": -1.469,
-    "greenery_ndvi_mean": 1.49,
-    "open_recreation_space": 0.816,
+    "building_footprint_m2": -1.263,
+    "building_count": -0.023,
+    "built_up_density": -1.313,
+    "greenery_ndvi_mean": 1.347,
+    "open_recreation_space": 0.859,
     "building_condition": 0.0,
-    "sidewalk_quality": -1.563,
-    "road_pavement": -4.003,
-    "street_safety_cues": -0.584,
-    "visible_commercial_activity": -1.059
+    "sidewalk_quality": -1.516,
+    "road_pavement": -3.005,
+    "street_safety_cues": -0.568,
+    "visible_commercial_activity": -0.921
    },
    "planner": {
-    "loo": -0.26,
+    "loo": 1.25,
     "band": 1
    }
   },
   {
    "id": "S77",
    "canton": "Manta",
-   "seats": 25,
+   "seats": 55,
    "band": 4,
    "raw": {
     "building_footprint_m2": 1050.8218,
@@ -1848,26 +2464,26 @@
     "visible_commercial_activity": true
    },
    "z": {
-    "building_footprint_m2": -0.142,
-    "building_count": -0.652,
-    "built_up_density": -0.212,
-    "greenery_ndvi_mean": 0.932,
-    "open_recreation_space": 0.816,
-    "building_condition": 1.337,
-    "sidewalk_quality": 0.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": 1.543,
-    "visible_commercial_activity": 1.018
+    "building_footprint_m2": -0.025,
+    "building_count": -0.63,
+    "built_up_density": -0.107,
+    "greenery_ndvi_mean": 0.816,
+    "open_recreation_space": 0.859,
+    "building_condition": 1.29,
+    "sidewalk_quality": 0.61,
+    "road_pavement": 0.429,
+    "street_safety_cues": 1.464,
+    "visible_commercial_activity": 1.166
    },
    "planner": {
-    "loo": 2.83,
-    "band": 3
+    "loo": 3.72,
+    "band": 4
    }
   },
   {
    "id": "S78",
    "canton": "Montecristi",
-   "seats": 50,
+   "seats": 135,
    "band": 4,
    "raw": {
     "building_footprint_m2": 251.9332,
@@ -1882,27 +2498,27 @@
     "visible_commercial_activity": false
    },
    "z": {
-    "building_footprint_m2": -2.377,
-    "building_count": -2.292,
-    "built_up_density": -1.471,
-    "greenery_ndvi_mean": -0.953,
-    "open_recreation_space": 0.816,
+    "building_footprint_m2": -2.208,
+    "building_count": -2.148,
+    "built_up_density": -1.315,
+    "greenery_ndvi_mean": -0.975,
+    "open_recreation_space": 0.859,
     "building_condition": 0.0,
-    "sidewalk_quality": -1.563,
-    "road_pavement": 0.387,
-    "street_safety_cues": 1.543,
-    "visible_commercial_activity": -1.059
+    "sidewalk_quality": -1.516,
+    "road_pavement": 0.429,
+    "street_safety_cues": 1.464,
+    "visible_commercial_activity": -0.921
    },
    "planner": {
-    "loo": 2.91,
+    "loo": 3.43,
     "band": 3
    }
   },
   {
    "id": "S80",
    "canton": "Manta",
-   "seats": 25,
-   "band": 2,
+   "seats": 69,
+   "band": 3,
    "raw": {
     "building_footprint_m2": 474.2595,
     "building_count": 21.0,
@@ -1916,11 +2532,11 @@
     "visible_commercial_activity": null
    },
    "z": {
-    "building_footprint_m2": -1.755,
-    "building_count": -1.636,
-    "built_up_density": -1.946,
-    "greenery_ndvi_mean": -1.374,
-    "open_recreation_space": 0.816,
+    "building_footprint_m2": -1.6,
+    "building_count": -1.54,
+    "built_up_density": -1.77,
+    "greenery_ndvi_mean": -1.376,
+    "open_recreation_space": 0.859,
     "building_condition": 0.0,
     "sidewalk_quality": 0.0,
     "road_pavement": 0.0,
@@ -1928,8 +2544,8 @@
     "visible_commercial_activity": 0.0
    },
    "planner": {
-    "loo": 5.14,
-    "band": 5
+    "loo": 3.96,
+    "band": 4
    }
   }
  ]

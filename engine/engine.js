@@ -7,12 +7,19 @@
 //   stableImprovementCycles(mu, prefs, prio)    Erdil–Ergin refinement over coarse priorities
 //   distanceRule(market, lot)                   the status-quo rule: DA over distance order, one lottery per applicant
 //   buildMarket(schools, applicants)            data → typed arrays (distances, lists, utilities, ε)
-//   rescale(market, params)                     new σξ, σε, σγ, λ → new utilities and re-formed lists
+//   rescale(market, params)                     new σξ, σε, σw, λ → new utilities and re-formed lists
 //   simulate(market, options)                   K lottery draws → the paper's headline metrics
 //
-// Deployed DA: the reported list, then every other in-market school appended in distance order;
-// priorities sibling 0 < reported 2 < appended 3; one lottery in [0, 0.5) per (applicant, school).
-// Distance rule: all schools in distance order; sibling 0, else 2; one lottery per applicant.
+// Units: utilities are in the paper's utility units (December 2026 model, Section 5.1): the median
+// family's disutility of one unit of travel cost, log(1 + k·km), is 1.
+// The market is one entry grade's PROGRAMMES: a school's morning programme and, where it runs one, its
+// afternoon programme (an afternoon "twin" of a morning programme, or an afternoon-only school), each with
+// its own seats. A sibling's priority, and the taste for a sibling's school, hold at every programme of
+// that school.
+// Deployed DA: the reported list, then every other programme appended in distance order (a school's
+// programmes in data order, so morning before afternoon); priorities sibling 0 < reported 2 < appended 3;
+// one lottery in [0, 0.5) per (applicant, programme).
+// Distance rule: all programmes in distance order; sibling 0, else 2; one lottery per applicant.
 // No dependencies. ES module. Validated by test_engine.mjs against Python-generated fixtures.
 
 export const R_EARTH = 6371.0088;
@@ -25,51 +32,72 @@ export function haversineKm(lat1, lon1, lat2, lon2) {
 }
 
 // ------------------------------------------------------------------------------ market
+// The model (paper, eq. 1), as make_synthetic_manta_v5.py draws it:
+//   u_ij = ξ_j + pen_j + x_s'(Π z_i + b_i e1) − exp(g_i) c_ij + λ S_ij + θ_i a_j + ε_ij
+//   g_i = ψ'z_i + σ_w w_i,  c_ij = log(1 + k d_ij),  pen_j = μ_twin·twin + μ_ao·afternoon-only (+ τ in Preschool 2),
+//   a_j = 0 morning / 1 afternoon twin / κ afternoon-only,  z_i = the home cell's two standardized neighbourhood measures.
 export function buildMarket(schoolsJson, appJson) {
   const grade = String(appJson.grade);
-  const ids = appJson.schools;
+  const ids = appJson.schools;                  // programme ids in column order ("S12", "S12-PM")
   const J = ids.length;
   const byId = new Map(schoolsJson.schools.map(s => [s.id, s]));
   const idx = new Map(ids.map((id, j) => [id, j]));
-  const sLat = Float64Array.from(ids, id => byId.get(id).lat);
-  const sLon = Float64Array.from(ids, id => byId.get(id).lon);
-  const caps = Int32Array.from(ids, id => byId.get(id).grades[grade].seats);
-  const xi = Float64Array.from(ids, id => byId.get(id).grades[grade].xi_km);
+  const E = ids.map(id => byId.get(id));
+  const sLat = Float64Array.from(E, e => e.lat);
+  const sLon = Float64Array.from(E, e => e.lon);
+  const caps = Int32Array.from(E, e => e.grades[grade].seats);
+  const xi = Float64Array.from(E, e => e.grades[grade].xi);
+  const kind = Int8Array.from(E, e => e.grades[grade].kind);
+  const schools = [];                          // anonymised school ids, first-seen order
+  const schoolOf = Int32Array.from(E, e => { let s = schools.indexOf(e.school); if (s < 0) { s = schools.length; schools.push(e.school); } return s; });
+  const P = appJson.params;
+  const k = P.k;
+  const pen = Float64Array.from(kind, q => (q === 1 ? P.mu_twin : q === 2 ? P.mu_ao : 0) + (grade === "3" ? P.tau : 0));
+  const aload = Float64Array.from(kind, q => (q === 1 ? 1 : q === 2 ? P.kappa : 0));
   const apps = appJson.applicants;
   const n = apps.length;
   const aLat = Float64Array.from(apps, a => a.lat);
   const aLon = Float64Array.from(apps, a => a.lon);
-  const gamma = Float64Array.from(apps, a => a.gamma);
+  const z1 = Float64Array.from(apps, a => (a.ses == null ? 0 : (a.ses - P.z_mean[0]) / P.z_sd[0]));
+  const z2 = Float64Array.from(apps, a => (a.nbi == null ? 0 : (a.nbi - P.z_mean[1]) / P.z_sd[1]));
+  const w = Float64Array.from(apps, a => a.w);
+  const th = Float64Array.from(apps, a => a.th);
+  const psiz = Float64Array.from(z1, (v, i) => P.psi[0] * v + P.psi[1] * z2[i]);
   const K = Int32Array.from(apps, a => a.K);
-  const M = Int32Array.from(apps, a => a.M);
-  const sib = Int32Array.from(apps, a => (a.sib ? idx.get(a.sib) : -1));
-  const d = new Float64Array(n * J);
-  const u = new Float64Array(n * J);
+  const sib = Int32Array.from(apps, a => (a.sib ? schools.indexOf(a.sib) : -1));
+  const d = new Float64Array(n * J), c = new Float64Array(n * J), attr = new Float64Array(n * J);
+  const u = new Float64Array(n * J), eps = new Float64Array(n * J);
   const distOrder = new Int32Array(n * J);
   const rol = new Array(n);
   const tmp = new Array(J);
   for (let i = 0; i < n; i++) {
+    // taste for the school's traits: x_s'(Π z_i) + b_i x_s1
+    const t0 = P.Pi[0][0] * z1[i] + P.Pi[0][1] * z2[i] + apps[i].b;
+    const t1 = P.Pi[1][0] * z1[i] + P.Pi[1][1] * z2[i];
+    const t2 = P.Pi[2][0] * z1[i] + P.Pi[2][1] * z2[i];
+    const wc = Math.exp(psiz[i] + P.sgam * w[i]);
     for (let j = 0; j < J; j++) {
-      d[i * J + j] = haversineKm(aLat[i], aLon[i], sLat[j], sLon[j]);
-      u[i * J + j] = apps[i].u[j];
+      const q = i * J + j, x = E[j].x;
+      d[q] = haversineKm(aLat[i], aLon[i], sLat[j], sLon[j]);
+      c[q] = Math.log1p(k * d[q]);
+      attr[q] = x[0] * t0 + x[1] * t1 + x[2] * t2;
+      u[q] = apps[i].u[j];
+      eps[q] = u[q] - xi[j] - pen[j] - attr[q] + wc * c[q] - (sib[i] === schoolOf[j] ? P.lam : 0) - th[i] * aload[j];
       tmp[j] = j;
     }
-    tmp.sort((x, y) => d[i * J + x] - d[i * J + y]);
+    tmp.sort((x, y) => d[i * J + x] - d[i * J + y]);     // stable: a school's programmes in column order
     for (let j = 0; j < J; j++) distOrder[i * J + j] = tmp[j];
     rol[i] = Int32Array.from(apps[i].rol, id => idx.get(id));
   }
-  const P = appJson.params;
-  const eps = new Float64Array(n * J);          // ε recovered from the published utilities
-  for (let i = 0; i < n; i++)
-    for (let j = 0; j < J; j++)
-      eps[i * J + j] = u[i * J + j] - xi[j] - (-1 + gamma[i]) * d[i * J + j] - (sib[i] === j ? P.lam : 0);
-  // rank of each school in the PUBLISHED list (J = unlisted): the tie-breaker when re-forming lists,
-  // because utilities ship at 3 decimals and the generator ordered them at full precision.
+  // rank of each programme in the PUBLISHED list (J = unlisted): the tie-breaker when re-forming lists,
+  // because utilities ship at 4 decimals and the generator ordered them at full precision.
   const rank0 = new Int32Array(n * J).fill(J);
-  for (let i = 0; i < n; i++) rol[i].forEach((j, k) => { rank0[i * J + j] = k; });
-  return { grade: appJson.grade, name: appJson.name, n, J, ids, sLat, sLon, caps, xi, aLat, aLon,
-           gamma, K, M, sib, d, u, eps, distOrder, rol, rank0, params: { ...P }, base: { ...P },
-           gammaCap: appJson.gamma_cap ?? 1.0, aware: appJson.aware ?? 1.5, baseAware: appJson.aware ?? 1.5 };
+  for (let i = 0; i < n; i++) rol[i].forEach((j, q) => { rank0[i * J + j] = q; });
+  const nS = schools.length;
+  const aware = appJson.aware ?? null;
+  return { grade: appJson.grade, name: appJson.name, n, J, nS, ids, schools, schoolOf, kind, sLat, sLon, caps, xi, pen, aload,
+           aLat, aLon, z1, z2, w, th, psiz, K, M: Int32Array.from(apps, a => a.M), know: new Int32Array(n).fill(nS), sib,
+           d, c, attr, u, eps, distOrder, rol, rank0, params: { ...P }, base: { ...P }, aware, baseAware: aware };
 }
 
 // Poisson CDF table F[p] = P(X <= p), p = 0..maxP
@@ -81,85 +109,104 @@ function poissonCdf(lambda, maxP) {
   return F;
 }
 
-// Awareness: how many schools a family considers. The generator drew M_i = max(K_i, 1 + Poisson(1.5)).
-// To move that with a slider without a discontinuity, give each family a uniform u_i inside the CDF
-// bin of its generated draw; then M_i(aware) = max(K_i, 1 + F_aware^{-1}(u_i)) is monotone in `aware`
-// and reproduces the generated M exactly at the default. aware = null means every school is considered.
-// Call rescale() afterwards to re-form the lists inside the new consideration sets.
-export function withAwareness(market, aware, seed = 11) {
-  const { n, J, K, M, baseAware } = market;
-  const rng = mulberry32(seed);
-  const Fb = poissonCdf(baseAware, J + 1);
-  const newM = new Int32Array(n);
-  const F = aware === null ? null : poissonCdf(aware, J + 1);
-  for (let i = 0; i < n; i++) {
-    const p0 = Math.max(0, M[i] - 1);
-    const lo = p0 > 0 ? Fb[p0 - 1] : 0, hi = Fb[p0];
-    const u = lo + rng() * (hi - lo);
-    if (F === null) { newM[i] = J; continue; }
-    let p = 0;
-    while (p < F.length - 1 && F[p] < u) p++;
-    newM[i] = Math.min(J, Math.max(K[i], 1 + p));
-  }
-  return { ...market, M: newM, aware };
+// The school each family's p-th nearest programme belongs to, in order, without repeats.
+function schoolOrder(market, i) {
+  const { J, nS, distOrder, schoolOf } = market;
+  const seen = new Uint8Array(nS), out = [];
+  for (let q = 0; q < J && out.length < nS; q++) { const s = schoolOf[distOrder[i * J + q]]; if (!seen[s]) { seen[s] = 1; out.push(s); } }
+  return out;
 }
 
-// New parameters → new utilities, and lists re-formed within each family's consideration set
-// (its M nearest schools plus the sibling's), exactly as the generator formed them.
-export function rescale(market, p) {
-  const { n, J, d, eps, xi, gamma, sib, base, distOrder, K, M, gammaCap, rank0, rol: rol0 } = market;
+// Awareness: how many schools a family knows. The paper's model, and the published market, give every
+// family every programme of its grade (aware = null). For the "what if families knew fewer schools"
+// experiment, family i knows its 1 + F_aware^{-1}(u_i) nearest schools (plus a sibling's), with u_i a
+// fixed uniform per family, so the known set grows monotonically with `aware`; a family always knows
+// enough programmes to fill its list. Call rescale() afterwards to re-form the lists.
+export function withAwareness(market, aware, seed = 11) {
+  const { n, nS } = market;
+  const know = new Int32Array(n);
+  if (aware === null) { know.fill(nS); return { ...market, know, aware }; }
+  const rng = mulberry32(seed);
+  const F = poissonCdf(aware, nS + 1);
+  for (let i = 0; i < n; i++) {
+    const v = rng();
+    let p = 0;
+    while (p < F.length - 1 && F[p] < v) p++;
+    know[i] = Math.min(nS, 1 + p);
+  }
+  return { ...market, know, aware };
+}
+
+// New parameters → new utilities, and lists re-formed within each family's consideration set, exactly
+// as the generator formed them: the top K_i programmes by utility. Slider keys: sxi (σ_ξ: scales the
+// school effects), seps (σ_ε), sgam (σ_w: the spread of distaste for travel across families), lam (λ).
+// { reform: true } re-forms the lists even at the estimates (a check that ε was recovered exactly).
+export function rescale(market, p, { reform = false } = {}) {
+  const { n, J, nS, c, eps, xi, pen, attr, aload, psiz, w, th, sib, schoolOf, base, K, know, rank0, d, rol: rol0 } = market;
   const sxi = p.sxi ?? base.sxi, seps = p.seps ?? base.seps, sgam = p.sgam ?? base.sgam, lam = p.lam ?? base.lam;
-  const fx = sxi / base.sxi, fe = seps / base.seps, fg = sgam / base.sgam;
-  const atBase = fx === 1 && fe === 1 && fg === 1 && lam === base.lam;
-  // At the generated awareness the published list is ground truth: return it untouched when tastes are
-  // at their estimates, and keep the listed schools inside the known set when only tastes move (the
-  // generator floored M at K, and two schools at equal distance can straddle the M-th slot differently
-  // here than in numpy's ordering). Away from the default awareness the known set is exactly the M
-  // nearest schools plus the sibling's, so the slider's low end really is "the nearest few".
-  const keepListed = market.aware === market.baseAware;
+  const fx = sxi / base.sxi, fe = seps / base.seps;
+  const atBase = fx === 1 && fe === 1 && sgam === base.sgam && lam === base.lam;
   const u = new Float64Array(n * J);
   const rol = new Array(n);
+  const M = new Int32Array(n);
   const cons = [];
+  const inSet = new Uint8Array(nS);
   for (let i = 0; i < n; i++) {
-    const g = Math.min(gamma[i] * fg, gammaCap);
-    for (let j = 0; j < J; j++)
-      u[i * J + j] = xi[j] * fx + (-1 + g) * d[i * J + j] + (sib[i] === j ? lam : 0) + eps[i * J + j] * fe;
-    if (atBase && keepListed) { rol[i] = rol0[i]; continue; }
+    const wc = Math.exp(psiz[i] + sgam * w[i]);
+    for (let j = 0; j < J; j++) {
+      const q = i * J + j;
+      u[q] = xi[j] * fx + pen[j] + attr[q] - wc * c[q] + (sib[i] === schoolOf[j] ? lam : 0) + th[i] * aload[j] + eps[q] * fe;
+    }
     cons.length = 0;
-    const m = Math.min(M[i], J);
-    for (let k = 0; k < m; k++) cons.push(distOrder[i * J + k]);
-    if (sib[i] >= 0 && !cons.includes(sib[i])) cons.push(sib[i]);
-    if (keepListed) for (const k of rol0[i]) { if (!cons.includes(k)) cons.push(k); }
-    // utility descending; exact ties (3-decimal publication) resolved by the published list, then distance
+    if (know[i] >= nS) { for (let j = 0; j < J; j++) cons.push(j); }
+    else {
+      inSet.fill(0);
+      const so = schoolOrder(market, i);
+      let m = know[i];
+      for (let q = 0; q < m; q++) inSet[so[q]] = 1;
+      if (sib[i] >= 0) inSet[sib[i]] = 1;
+      for (;;) {
+        cons.length = 0;
+        for (let j = 0; j < J; j++) if (inSet[schoolOf[j]]) cons.push(j);
+        if (cons.length >= K[i] || m >= nS) break;
+        inSet[so[m++]] = 1;                        // floor: enough programmes for the list
+      }
+    }
+    M[i] = cons.length;
+    if (atBase && !reform && know[i] >= nS) { rol[i] = rol0[i]; continue; }
+    // utility descending; exact ties (4-decimal publication) resolved by the published list, then distance
     cons.sort((x, y) => (u[i * J + y] - u[i * J + x]) || (rank0[i * J + x] - rank0[i * J + y]) || (d[i * J + x] - d[i * J + y]));
     rol[i] = Int32Array.from(cons.slice(0, Math.min(K[i], cons.length)));
   }
-  return { ...market, u, rol, params: { sxi, seps, sgam, lam } };
+  return { ...market, u, rol, M, params: { ...market.params, sxi, seps, sgam, lam } };
 }
 
 // One extra applicant appended to a market: a visitor who states a ranking of their own. They compete
 // for the same seats as everyone else, so their outcome is a real outcome of this market.
-//   list  school ids (or column indices) best first; sib  the school a sibling attends, or null.
+//   list  programme ids (or column indices) best first; sib  the school a sibling attends ("S12"), or null.
 // A visitor states an ORDER, not a scale, so their utility vector is a placeholder consistent with that
-// order (descending over the list, below every listed school elsewhere) on the market's km scale. It is
-// enough for the mechanisms and for "which of my choices did I get", and never a welfare number: do not
-// read metricsOf().utility off a market that contains a visitor. Add the visitor LAST — rescale() and
-// withAwareness() would recompute their utilities from ξ, γ and ε and discard the stated order.
+// order (descending over the list, below every listed programme elsewhere). It is enough for the
+// mechanisms and for "which of my choices did I get", and never a welfare number: do not read
+// metricsOf().utility off a market that contains a visitor. Add the visitor LAST — rescale() and
+// withAwareness() would recompute their utilities from the model and discard the stated order.
 export function withApplicant(market, { lat, lon, list, sib: sibId = null }) {
-  const { n, J, ids, sLat, sLon } = market;
+  const { n, J, ids, sLat, sLon, schools } = market;
   const i = n;
   const growJ = (A, C) => { const B = new C((n + 1) * J); B.set(A); return B; };
   const grow1 = (A, C) => { const B = new C(n + 1); B.set(A); return B; };
   const d = growJ(market.d, Float64Array), u = growJ(market.u, Float64Array), eps = growJ(market.eps, Float64Array);
+  const c = growJ(market.c, Float64Array), attr = growJ(market.attr, Float64Array);
   const distOrder = growJ(market.distOrder, Int32Array), rank0 = growJ(market.rank0, Int32Array);
-  const aLat = grow1(market.aLat, Float64Array), aLon = grow1(market.aLon, Float64Array), gamma = grow1(market.gamma, Float64Array);
-  const K = grow1(market.K, Int32Array), M = grow1(market.M, Int32Array), sib = grow1(market.sib, Int32Array);
+  const aLat = grow1(market.aLat, Float64Array), aLon = grow1(market.aLon, Float64Array);
+  const z1 = grow1(market.z1, Float64Array), z2 = grow1(market.z2, Float64Array), w = grow1(market.w, Float64Array);
+  const th = grow1(market.th, Float64Array), psiz = grow1(market.psiz, Float64Array);
+  const K = grow1(market.K, Int32Array), M = grow1(market.M, Int32Array), know = grow1(market.know, Int32Array), sib = grow1(market.sib, Int32Array);
   const idx = new Map(ids.map((id, j) => [id, j]));
   const col = x => (typeof x === "number" ? x : (idx.has(x) ? idx.get(x) : -1));
   const listed = [];
   for (const x of list) { const j = col(x); if (j >= 0 && j < J && !listed.includes(j)) listed.push(j); }
 
-  aLat[i] = lat; aLon[i] = lon; gamma[i] = 0;
+  aLat[i] = lat; aLon[i] = lon;
   const order = [];
   for (let j = 0; j < J; j++) { d[i * J + j] = haversineKm(lat, lon, sLat[j], sLon[j]); order.push(j); }
   order.sort((a, b) => d[i * J + a] - d[i * J + b]);
@@ -167,37 +214,38 @@ export function withApplicant(market, { lat, lon, list, sib: sibId = null }) {
   rank0.fill(J, i * J, (i + 1) * J);
   const floor = -0.5 * listed.length;
   for (let j = 0; j < J; j++) u[i * J + j] = floor - d[i * J + j];
-  listed.forEach((j, k) => { rank0[i * J + j] = k; u[i * J + j] = -0.5 * k; });
-  sib[i] = sibId == null ? -1 : col(sibId);
-  K[i] = listed.length; M[i] = J;
+  listed.forEach((j, q) => { rank0[i * J + j] = q; u[i * J + j] = -0.5 * q; });
+  sib[i] = sibId == null ? -1 : (typeof sibId === "number" ? sibId : schools.indexOf(sibId));
+  K[i] = listed.length; M[i] = J; know[i] = market.nS;
   const rol = market.rol.slice();
   rol.push(Int32Array.from(listed));
-  return { ...market, n: n + 1, aLat, aLon, gamma, K, M, sib, d, u, eps, distOrder, rank0, rol, visitor: i };
+  return { ...market, n: n + 1, aLat, aLon, z1, z2, w, th, psiz, K, M, know, sib, d, c, attr, u, eps, distOrder, rank0, rol, visitor: i };
 }
 
 // Everything the "walk a mile" panel needs about one family, given the last draw's assignments.
+// `loss`: how far the placement falls short of the family's first choice, in utility units.
 export function familyCard(market, i, last) {
-  const { J, d, u, rol, sib, K, M, distOrder, ids } = market;
+  const { J, d, u, rol, sib, K, M, distOrder, ids, schools, kind } = market;
   const jn = distOrder[i * J];
   const first = rol[i][0];
   const out = {
-    id: i, nearest: { school: ids[jn], km: d[i * J + jn] }, K: K[i], M: M[i], sib: sib[i] >= 0 ? ids[sib[i]] : null,
-    list: Array.from(rol[i], j => ({ school: ids[j], km: d[i * J + j], u: u[i * J + j] })),
+    id: i, nearest: { school: ids[jn], km: d[i * J + jn] }, K: K[i], M: M[i], sib: sib[i] >= 0 ? schools[sib[i]] : null,
+    list: Array.from(rol[i], j => ({ school: ids[j], km: d[i * J + j], u: u[i * J + j], pm: kind[j] !== 0 })),
     outcomes: {},
   };
   for (const r of Object.keys(last)) {
     const p = last[r][i];
     if (p < 0) { out.outcomes[r] = { school: null }; continue; }
     const rank = rol[i].indexOf(p);
-    out.outcomes[r] = { school: ids[p], km: d[i * J + p], rank: rank < 0 ? null : rank + 1,
-                        lossKm: u[i * J + first] - u[i * J + p] };   // km-equivalent short of the first choice
+    out.outcomes[r] = { school: ids[p], km: d[i * J + p], rank: rank < 0 ? null : rank + 1, pm: kind[p] !== 0,
+                        loss: u[i * J + first] - u[i * J + p] };
   }
   return out;
 }
 
 // DA structure: prefs[i] = reported list then the rest in distance order; coarse priority per pair.
 export function daStructure(market) {
-  const { n, J, rol, distOrder, sib } = market;
+  const { n, J, rol, distOrder, sib, schoolOf } = market;
   const prefs = new Array(n);
   const prio = new Float64Array(n * J);
   const listed = new Uint8Array(J);
@@ -207,7 +255,7 @@ export function daStructure(market) {
     let k = 0;
     for (const j of rol[i]) { p[k++] = j; listed[j] = 1; prio[i * J + j] = 2; }
     for (let q = 0; q < J; q++) { const j = distOrder[i * J + q]; if (!listed[j]) { p[k++] = j; prio[i * J + j] = 3; } }
-    if (sib[i] >= 0) prio[i * J + sib[i]] = 0;
+    if (sib[i] >= 0) for (let j = 0; j < J; j++) if (schoolOf[j] === sib[i]) prio[i * J + j] = 0;
     prefs[i] = p;
   }
   return { prefs, prio };
@@ -368,12 +416,12 @@ export function stableImprovementCycles(mu0, prefs, prio, J) {
 
 // ------------------------------------------------------------------- distance rule
 export function distanceRule(market, lot) {
-  const { n, J, distOrder, sib, caps } = market;
+  const { n, J, distOrder, sib, caps, schoolOf } = market;
   const prefs = new Array(n);
   const score = new Float64Array(n * J);
   for (let i = 0; i < n; i++) {
     prefs[i] = distOrder.subarray(i * J, (i + 1) * J);
-    for (let j = 0; j < J; j++) score[i * J + j] = (j === sib[i] ? 0 : 2) + lot[i];
+    for (let j = 0; j < J; j++) score[i * J + j] = (schoolOf[j] === sib[i] ? 0 : 2) + lot[i];
   }
   return deferredAcceptance(prefs, score, caps, J);
 }
@@ -407,9 +455,9 @@ function mulberry32(seed) {
 // K lottery draws of the three mechanisms; means over draws, plus the last draw's assignments.
 // With perFamily, also returns res.perFamily[rule] = each family's MEAN utility over the draws in
 // which it was seated (NaN if never seated). da minus dc is the family's gain from acting on
-// preferences, in km-equivalents — the "who gains" object.
+// preferences, in utility units — the "who gains" object.
 export function simulate(market, { draws = 10, seed = 7, rules = ["dc", "da", "sic"], perFamily = false } = {}) {
-  const { n, J, caps, d, rol, u } = market;
+  const { n, J, caps, d, rol, u, distOrder, schoolOf, kind } = market;
   const rng = mulberry32(seed);
   const { prefs, prio } = daStructure(market);
   const score = new Float64Array(n * J);
@@ -440,14 +488,18 @@ export function simulate(market, { draws = 10, seed = 7, rules = ["dc", "da", "s
   }
   if (acc.dc && acc.da && acc.sic) {
     res.recoveredShare = 100 * (acc.da.utility - acc.dc.utility) / (acc.sic.utility - acc.dc.utility);
-    res.gainKmDaOverDc = acc.da.utility - acc.dc.utility;
+    res.gainDaOverDc = acc.da.utility - acc.dc.utility;
   }
-  let nearFirst = 0; const extra = [];
+  // descriptive: who ranks the nearest SCHOOL first (either of its programmes), how much farther the
+  // others' first choices are, and who ranks an afternoon programme first
+  let nearFirst = 0, pmFirst = 0; const extra = [];
   for (let i = 0; i < n; i++) {
-    let jn = 0; for (let j = 1; j < J; j++) if (d[i * J + j] < d[i * J + jn]) jn = j;
-    if (rol[i][0] === jn) nearFirst++; else extra.push(d[i * J + rol[i][0]] - d[i * J + jn]);
+    const jn = distOrder[i * J], f = rol[i][0];
+    if (kind[f] !== 0) pmFirst++;
+    if (schoolOf[f] === schoolOf[jn]) nearFirst++; else extra.push(d[i * J + f] - d[i * J + jn]);
   }
   res.nearestFirst = nearFirst / n;
+  res.afternoonFirst = pmFirst / n;
   extra.sort((a, b) => a - b);
   res.medianExtraKm = extra.length ? extra[Math.floor(extra.length / 2)] : 0;
   return res;

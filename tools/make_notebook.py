@@ -28,7 +28,7 @@ md(f"""
 A teaching companion to *The Value of Choice in Centralized School Assignment* (Elacqua, Jacas, Krussig, Méndez & Neilson) and its
 [project website]({BASE}). In this notebook you
 
-1. load the website's synthetic Manta — real schools and seats, families drawn from the paper's estimated demand model;
+1. load the website's synthetic Manta — real schools, shifts and seats, families drawn from the paper's estimated demand model;
 2. write applicant-proposing **deferred acceptance** in a few lines of plain Python;
 3. check it family by family against the site's engine, which is itself validated against the paper's pipeline;
 4. run the two rules the paper compares — the old **distance rule** and the new **preference-based** assignment — and reproduce the simulator's numbers;
@@ -53,21 +53,26 @@ def load(name):
 
 schools = load("data/schools.json")["schools"]
 G = load("data/applicants_g2.json")            # Preschool 1, the entry grade
-print(G["name"], "-", len(G["applicants"]), "synthetic families,", len(G["schools"]), "in-market schools")
-print("estimated parameters (paper, Table 9):", G["params"])
+print(G["name"], "-", len(G["applicants"]), "synthetic families,", len(G["schools"]), "programmes of",
+      len(set(s["school"] for s in schools if s["id"] in G["schools"])), "in-market schools")
+print("estimated parameters (paper, Table 3, posterior means):", G["params"])
 """)
 
 md("""
 ## 1. The market
 
-Each family $i$ values school $j$ at
+The market is one entry grade's **programmes**: a school's morning programme (id `S12`) and, where it runs one, its afternoon
+programme (`S12-PM`), each with its own seats. Each family $i$ values programme $j$ of school $s$ at
 
-$$u_{ij} = \\xi_j + (-1 + \\gamma_i)\\, d_{ij} + \\lambda\\, S_{ij} + \\varepsilon_{ij}$$
+$$u_{ij} = \\xi_s + \\text{pen}_j + x_s'(\\Pi z_i + b_i e_1) - e^{g_i}\\, c_{ij} + \\lambda\\, S_{is} + \\theta_i a_j + \\varepsilon_{ij}$$
 
-in **kilometre-equivalents**: $\\xi_j$ is the school's desirability (published as a quintile band, so the value here is the band's
-expected value), $d_{ij}$ the distance, $\\gamma_i$ a family-specific taste for distance, $S_{ij}$ a sibling already enrolled, and
-$\\varepsilon_{ij}$ an idiosyncratic taste. The site publishes, for every family, its home (synthetic), its list `rol` (the schools it
-applied to, in order), and its utility for every school `u`. The engine needs distances and each family's distance ordering.
+in the paper's **utility units**: $\\xi_s$ is the school's desirability (published as a quintile band, so the value here is the
+band's expected value), $\\text{pen}_j$ the penalty on an afternoon programme, $x_s$ the school's three imagery components,
+$c_{ij} = \\log(1 + k\\, d_{ij})$ the cost of the distance $d_{ij}$ (straight line, in km), $g_i$ a family-specific distaste for travel,
+$S_{is}$ a sibling already at the school, $\\theta_i a_j$ the family's taste for afternoon programmes, $z_i$ its neighbourhood's
+schooling and poverty, and $\\varepsilon_{ij}$ an idiosyncratic taste. The site publishes, for every family, its home (synthetic), its
+list `rol` (the programmes it applied to, in order), and its utility for every programme `u`. The engine needs distances and each
+family's distance ordering.
 """)
 
 code("""
@@ -80,18 +85,19 @@ def km(lat1, lon1, lat2, lon2):
 ids = G["schools"]; J = len(ids); idx = {s: j for j, s in enumerate(ids)}
 byid = {s["id"]: s for s in schools}
 grade = str(G["grade"])
-caps = [byid[s]["grades"][grade]["seats"] for s in ids]          # regular seats in this grade
+caps = [byid[s]["grades"][grade]["seats"] for s in ids]          # regular seats of each programme in this grade
+school_of = [byid[s]["school"] for s in ids]                      # S12 and S12-PM are both school S12
 apps = G["applicants"]; n = len(apps)
 d = [[km(a["lat"], a["lon"], byid[s]["lat"], byid[s]["lon"]) for s in ids] for a in apps]
 dist_order = [sorted(range(J), key=lambda j: d[i][j]) for i in range(n)]
-rol = [[idx[s] for s in a["rol"]] for a in apps]                  # the reported list, as school indices
-sib = [idx[a["sib"]] if a["sib"] else -1 for a in apps]
+rol = [[idx[s] for s in a["rol"]] for a in apps]                  # the reported list, as programme indices
+sibs = [{j for j in range(J) if school_of[j] == a["sib"]} for a in apps]   # a sibling's school: both of its programmes
 u = [a["u"] for a in apps]
 
 nearest = sorted(d[i][dist_order[i][0]] for i in range(n))
 print(f"{sum(caps)} seats for {n} families; nearest school at {nearest[n // 2]:.2f} km for the median family")
-print(f"{100 * sum(rol[i][0] == dist_order[i][0] for i in range(n)) / n:.0f}% rank their nearest school first; "
-      f"{100 * sum(len(r) == 1 for r in rol) / n:.0f}% list a single school")
+print(f"{100 * sum(school_of[rol[i][0]] == school_of[dist_order[i][0]] for i in range(n)) / n:.0f}% rank their nearest school first; "
+      f"{100 * sum(len(r) == 1 for r in rol) / n:.0f}% list a single programme")
 """)
 
 md("""
@@ -129,12 +135,12 @@ def deferred_acceptance(prefs, score, caps):
 md("""
 ## 3. The two rules Manta used
 
-**Preference-based assignment (2021).** The reported list, then every other in-market school appended in distance order so that
-nobody is left unassigned. Priority classes: a sibling already at the school (0) beats a reported school (2) beats an appended
-one (3); ties within a class are broken by one lottery number per family and school, uniform on $[0, 0.5)$.
+**Preference-based assignment (2021).** The reported list, then every other in-market programme appended in distance order so
+that nobody is left unassigned. Priority classes: a sibling already at the school, in either shift (0), beats a reported programme
+(2) beats an appended one (3); ties within a class are broken by one lottery number per family and programme, uniform on $[0, 0.5)$.
 
-**The distance rule (the status quo).** The same algorithm, but on a list the family never wrote: every school in distance order,
-with one lottery number per family. Preferences enter nowhere.
+**The distance rule (the status quo).** The same algorithm, but on a list the family never wrote: every programme in distance
+order, with one lottery number per family. Preferences enter nowhere.
 
 The site ships one lottery draw per grade together with the assignment the paper's pipeline produced for it, as a fixture. If the
 function above is right, it reproduces that assignment for every family.
@@ -146,7 +152,7 @@ def deployed(i):
     prefs = rol[i] + [j for j in dist_order[i] if j not in listed]
     prio = [3] * J
     for j in rol[i]: prio[j] = 2
-    if sib[i] >= 0: prio[sib[i]] = 0
+    for j in sibs[i]: prio[j] = 0
     return prefs, prio
 
 PREFS, PRIO = map(list, zip(*(deployed(i) for i in range(n))))
@@ -158,7 +164,7 @@ mu_da = deferred_acceptance(PREFS, score, caps)
 print("preference-based assignment: identical to the paper's engine for",
       sum(mu_da.get(i, -1) == expected("assign_da", i) for i in range(n)), "of", n, "families")
 
-dc_score = [[(0 if j == sib[i] else 2) + F["lot_dc"][i] for j in range(J)] for i in range(n)]
+dc_score = [[(0 if j in sibs[i] else 2) + F["lot_dc"][i] for j in range(J)] for i in range(n)]
 mu_dc = deferred_acceptance(dist_order, dc_score, caps)
 print("distance rule:               identical to the paper's engine for",
       sum(mu_dc.get(i, -1) == expected("assign_dc", i) for i in range(n)), "of", n, "families")
@@ -168,7 +174,7 @@ md("""
 ## 4. What each rule delivers
 
 Four numbers summarise an assignment: the share of families placed in a school they listed, the share placed in their first
-choice, the mean distance travelled, and mean utility in kilometre-equivalents — the welfare metric. Utility is *higher* under the
+choice, the mean distance travelled, and mean utility in utility units — the welfare metric. Utility is *higher* under the
 preference-based rule even though families travel *further*: they are trading distance for schools they want.
 """)
 
@@ -178,7 +184,7 @@ def metrics(mu):
     return {"listed %": 100 * sum(mu[i] in rol[i] for i in A) / n,
             "first choice %": 100 * sum(mu[i] == rol[i][0] for i in A) / n,
             "mean km": sum(d[i][mu[i]] for i in A) / len(A),
-            "utility (km-eq)": sum(u[i][mu[i]] for i in A) / len(A)}
+            "utility": sum(u[i][mu[i]] for i in A) / len(A)}
 
 for name, mu in (("distance rule", mu_dc), ("preference-based", mu_da)):
     print(f"{name:>18}: " + "   ".join(f"{k} {v:6.2f}" for k, v in metrics(mu).items()))
@@ -200,7 +206,7 @@ def average(draws=20, caps=caps, prefs=PREFS, prio=PRIO):
         lot = [[rng.random() * 0.5 for _ in range(J)] for _ in range(n)]
         out = {"da": deferred_acceptance(prefs, [[prio[i][j] + lot[i][j] for j in range(J)] for i in range(n)], caps)}
         l1 = [rng.random() * 0.5 for _ in range(n)]
-        out["dc"] = deferred_acceptance(dist_order, [[(0 if j == sib[i] else 2) + l1[i] for j in range(J)] for i in range(n)], caps)
+        out["dc"] = deferred_acceptance(dist_order, [[(0 if j in sibs[i] else 2) + l1[i] for j in range(J)] for i in range(n)], caps)
         for r in acc:
             for k, v in metrics(out[r]).items():
                 acc[r][k] = acc[r].get(k, 0) + v / draws
@@ -210,18 +216,20 @@ res = average()
 C = load("data/calibration.json")["per_grade"][G["name"]]
 print(f"{'':>38}{'notebook':>10}{'site':>8}")
 for r, lab in (("dc", "distance rule"), ("da", "preference-based")):
-    for k, ck in (("listed %", "listed"), ("first choice %", "first"), ("mean km", "km"), ("utility (km-eq)", "utility")):
+    for k, ck in (("listed %", "listed"), ("first choice %", "first"), ("mean km", "km"), ("utility", "utility")):
         print(f"{lab + ' - ' + k:>38}{res[r][k]:>10.2f}{C[r][ck]:>8.2f}")
-gain = res["da"]["utility (km-eq)"] - res["dc"]["utility (km-eq)"]
-print(f"\\nvalue of choice: +{gain:.3f} km-equivalents per family (site {C['gain_km_da_over_dc']:.3f}; paper, Preschool 1: +0.69)")
+gain = res["da"]["utility"] - res["dc"]["utility"]
+print(f"\\nvalue of choice: +{gain:.3f} utility units per family (site {C['gain_da_over_dc']:.3f}; paper, Preschool 1: +0.188)")
 """)
 
 md("""
 ## 6. Change the market
 
-**Congestion.** Take 30% of the seats away. Fewer families get their first choice under either rule, and the gain from acting on
-preferences shrinks: with nothing to choose among, choice is worth little. This is the paper's explanation for why the crowded
-Primary 1 market gains so much less than the entry grade.
+**Congestion.** Take 30% of the seats away. Fewer families get their first choice under either rule, yet the value of choice per
+family barely moves: each family still gains from being placed by its list rather than by proximity. What congestion limits is
+how close a stable rule can get to what families want. In the paper, Preschool 2, where seats are scarcer, recovers 88.6% of the
+range from the distance rule to the constrained-efficient benchmark, against 99.7% in Preschool 1; exercise 1 below lets you
+compute that benchmark here.
 """)
 
 code("""
@@ -230,7 +238,7 @@ r70 = average(draws=5, caps=tight)
 print(f"seats {sum(caps)} -> {sum(tight)}")
 for r, lab in (("dc", "distance rule"), ("da", "preference-based")):
     print(f"{lab:>18}: first choice {res[r]['first choice %']:.0f}% -> {r70[r]['first choice %']:.0f}%")
-print(f"value of choice: +{gain:.3f} -> +{r70['da']['utility (km-eq)'] - r70['dc']['utility (km-eq)']:.3f} km-equivalents")
+print(f"value of choice: +{gain:.3f} -> +{r70['da']['utility'] - r70['dc']['utility']:.3f} utility units")
 """)
 
 md("""
@@ -246,7 +254,7 @@ rol = [dist_order[i][:len(rol_true[i])] for i in range(n)]          # proximity-
 PREFS_p, PRIO_p = map(list, zip(*(deployed(i) for i in range(n))))
 rol = rol_true                                                      # metrics are judged on the TRUE lists and utilities
 rp = average(draws=5, prefs=PREFS_p, prio=PRIO_p)
-print(f"value of choice with proximity-only lists: {rp['da']['utility (km-eq)'] - rp['dc']['utility (km-eq)']:+.3f} km-equivalents "
+print(f"value of choice with proximity-only lists: {rp['da']['utility'] - rp['dc']['utility']:+.3f} utility units "
       f"(with the reported lists: +{gain:.3f})")
 """)
 
@@ -255,12 +263,14 @@ md("""
 
 1. **Stable improvement cycles.** Deferred acceptance with coarse priorities can leave welfare on the table: two families may both
    prefer each other's seat while holding the same priority there. Implement the Erdil–Ergin cycle search and check that it changes
-   very few assignments here (the site's engine finds it moves the entry grade's utility by about 0.006 km-equivalents).
-2. **Awareness.** Each family's `M` is the number of nearest schools it considered when forming its list. Restrict every list to the
-   family's three nearest schools and rerun: how much of the value of choice survives? The simulator's awareness slider does this
-   continuously.
-3. **Another grade.** Load `data/applicants_g4.json` (Primary 1, the congested market) and repeat sections 3-5. Which of the two
-   rules changes more when the market is tight?
+   very few assignments here (in the site's calibration it moves Preschool 1's mean utility by less than 0.001 utility units, and
+   Preschool 2's, where seats are scarcer, by about 0.02).
+2. **Awareness.** In the paper's model every family considers every programme of its grade. Suppose instead that each family knew
+   only its three nearest schools: rebuild each list as the family's `K` best programmes, by `u`, among those schools' programmes,
+   and rerun. How much of the value of choice survives? The simulator's awareness control does this with a random number of
+   nearby schools.
+3. **Another grade.** Load `data/applicants_g3.json` (Preschool 2, where seats are scarcer) and repeat sections 3-5 with its
+   fixture. Which of the two rules changes more when the market is tight?
 4. **Your own city.** Everything above needs only school coordinates and seats, and either family lists or a model to generate
    them. What would you have to assume to run this where you live?
 """)

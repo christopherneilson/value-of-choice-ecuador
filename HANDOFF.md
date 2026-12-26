@@ -1,7 +1,7 @@
 # Handoff and roadmap — *The Value of Choice* project website
 
-*Started 2026-09-04, current as of 2026-09-13. Everything below is built, verified and pushed
-unless it says otherwise.*
+*Started 2026-09-04; the synthetic market and the exhibits rebuilt on the paper's December 2026
+model on 2026-12-26 (§3.1). Everything below is built, verified and pushed unless it says otherwise.*
 
 The website turns the paper's mechanism comparison into something policymakers and students can run
 themselves. Three layers underpin it — a **synthetic Manta** generated from the paper's estimated
@@ -47,22 +47,24 @@ redirects there. Every push to `main` redeploys in about 30 s. The repo contains
 All commands from the research repo root unless noted. The private data root is set by
 `ECUADOR_DATA_ROOT` (currently `C:/Users/chris/ecuador-data-merged`).
 
-### 2.1 Synthetic population (≈1 min)
+### 2.1 Synthetic population (a few minutes)
 ```
-python code/7_site/make_synthetic_manta.py                  # grid homes, aware 1.5, 20 draws, seed 7
+python code/7_site/make_synthetic_manta_v5.py --v5-work <dir with v5_runs/>   # R1 posterior means, all programmes considered, 20 draws, seed 7
 python code/7_site/check_site_data.py                       # must print RESULT: CLEAN
 python code/7_site/make_fixture.py                          # one lottery draw per grade + Python assignments
 ```
-Copy `output/site_data/{schools,applicants_g2,applicants_g3,applicants_g4,calibration,home_density_cells}.json`
-to the site's `data/` and `output/site_data/fixture_g*.json` to `engine/fixtures/`.
+`make_synthetic_manta_v5.py` reads the four R1 chains, checks every posterior mean it uses against
+the release's Table 3 macros, and stops if one differs. Copy
+`output/site_data/{schools,applicants_g2,applicants_g3,calibration,home_density_cells}.json` to the
+site's `data/` and `output/site_data/fixture_g*.json` to `engine/fixtures/`. The September generator,
+`make_synthetic_manta.py`, is kept in the research repo for the record and no longer feeds the site.
 
 Two further data files have their own generators, run the same way (generate → `check_site_data.py`
 → copy to `data/`): `python code/7_site/make_school_attributes.py` (planner game) and
 `python code/7_site/make_survey_aggregates.py` (survey explorer).
 
-Useful variants: `--calibrate 1.0 --aware-list 1 1.5 2 all` sweeps the calibration knob without
-writing files (seconds); `--homes kernel` builds from public inputs only; `--scale-n 1.5` is the
-congestion dial at generation time; `--skip-ttc` if you only need DA/SIC.
+`make_school_attributes.py` takes `--v5-work` too: the planner game's bands are the December
+school effects' quintiles.
 
 ### 2.2 Engine validation (≈2 s)
 ```
@@ -80,8 +82,8 @@ Then the pages themselves, in a real browser (needs `pip install playwright` and
 python tools/verify_site.py                  # all eleven pages, English and Spanish
 python tools/verify_site.py --only gains,apply
 ```
-81 assertions: every data file and the PDF are served, the published sigmas are Table 9's, each
-page renders its load-bearing numbers in both languages, and no page logs a console error. These
+Every data file and the PDF are served, the published parameters are Table 3's, each page renders
+its load-bearing numbers in both languages, and no page logs a console error. These
 checks used to live in a temp directory and were lost when it was cleaned; keep them in the repo.
 
 ### 2.3 Landing page
@@ -115,50 +117,56 @@ repo); if the domain ever changes, change it there, regenerate, and update READM
 
 ## 3. What was built, and the decisions behind it
 
-### 3.1 Synthetic Manta (`code/7_site/make_synthetic_manta.py`)
-- **Real:** school locations, cantons, per-grade regular seats (in-market programmes, `id_program.csv`
-  joined to `ProgramsInfo.csv` and `Vacancies.csv`). Two zero-seat programmes per later grade are kept,
-  as the deployed DA keeps them.
-- **Published parameters:** λ, σ_ξ, σ_ε, σ_γ from Table 9 of the September 2026 version (Table 26 in Appendix E
-  of the December 2026 revision), the **main** specification (3.043/0.529/1.016/1.225
-  for Preschool 1, etc.), list-length histograms, sibling rate and the sibling school's distance rank,
-  canton mix from Table 1. *Do not read parameters from `sim_results/*/estimated_parameters_*.csv`* —
-  those are the legacy MATLAB run.
-- **Desirability ξ_j:** backed out from the posterior-mean utilities behind Table 7 (mean over students
-  of u + d − λS, school ordering confirmed against the legacy per-school file at r = 0.85–0.99), then
-  **published only as a quintile band**; the simulated value is the band's expected value under
-  N(0, σ_ξ²). Nobody gets a continuous quality score. Coordinates are exact and the appendix already
-  shows school names, so the band is the only thing anonymised — by design.
-- **Homes:** a 300 m density grid of the *estimation sample's* homes (2,372 applicants; cells with
-  fewer than five households dropped; 187 cells, 72% coverage); synthetic homes are uniform inside a
-  cell, never a real point. Building the grid from all applicants over-dispersed homes (out-of-market
-  applicants live farther from in-market schools). Per-grade grids lose too much (Primary 1 keeps 13%).
-  `--homes kernel` needs no private input but clusters homes around schools too tightly.
-- **Model:** u_ij = ξ_j + (−1+γ_i)d_ij + λS_ij + ε_ij, γ truncated above at 1 (nobody strictly
-  prefers farther). Lists: K_i from the empirical histogram, top-K by utility.
-- **The one calibrated parameter — awareness.** Drawn over all 55 schools, the model puts the
-  nearest school first for ~40% of families against 65% observed; the best of 54 i.i.d. taste draws
-  beats a 0.25 km proximity edge. Scaling σ_ε or σ_γ does not fix it without wrecking welfare (sweeps
-  in `--calibrate`). A consideration set of the `1 + Poisson(1.5)` nearest schools plus the sibling's
-  does, and it is what the paper's survey says families know. With it the synthetic reproduces the
-  paper by grade (PS1/PS2/P1): DA first choice 92/58/34 vs 93/58/33; DA listed 95/66/45 vs 96/70/46;
-  distance rule 73/46/26 vs 65/43/26; nearest-first 58/63/57 vs 65/63/54; pooled access numbers land
-  on the paper's. Full table in `output/site_data/SYNTHETIC_REPORT.md`.
+### 3.1 Synthetic Manta (`code/7_site/make_synthetic_manta_v5.py`, December 2026)
+- **Scope: the two preschool entry grades.** The December revision estimates its demand model jointly
+  on Preschool 1 and Preschool 2 only, so the synthetic market covers those two grades and Primary 1
+  is no longer in the model-driven pages (it stays in the survey explorer, which is real survey data,
+  and in the paper's access tables). The September market, with Primary 1, is in this repo's history.
+- **Real:** school locations, cantons, and the regular seats of every in-market programme: a school's
+  morning programme (`S12`) and, where it runs one, its afternoon programme (`S12-PM`), 73 schools and
+  104 school × shift entries over the two grades (72 programmes in Preschool 1, 85 in Preschool 2).
+  September's anonymised ids are kept; schools new to the December market are numbered after them.
+- **Published parameters:** the R1 model of Table 3, posterior means pooled over its four chains
+  (200,000 kept draws), every one checked against the release macros and published at four decimals:
+  λ 0.595, σ_ε 0.209, σ_ξ 0.108, σ_w 0.723, σ_θ 0.538, κ 0.166, the afternoon penalties, the
+  Preschool 2 shift τ, the imagery valuations β̄ and their spread, and ψ, π, Π, how neighbourhood
+  schooling and poverty shift the tastes. Utilities are in the paper's utility units.
+- **Desirability:** the school effect's posterior mean, published only as a quintile band among the 73
+  schools, one band per school; the simulated value is the band's expected value under N(0, σ_ξ²).
+- **Travel cost:** the paper's `log(1 + s_g w)` on walking-route km is replaced by `log(1 + k d)` on
+  straight-line km, `k` fitted per grade on the real home–programme pairs within 3 km (1.061 / 1.059,
+  residual SD 0.07), so the browser needs only coordinates.
+- **Homes:** a 300 m density grid of the December estimation sample's homes, both grades pooled
+  (cells with fewer than five households dropped; 224 cells, 78% coverage; published counts rounded to
+  the nearest five, so two versions of the grid cannot be differenced); each cell carries the mean
+  schooling and poverty of its households' census blocks, so the SES terms act as in the paper.
+  Synthetic homes are uniform inside a cell, rounded to 5 dp, and redrawn if within 2 m of any real
+  home (closest 2.5 m).
+- **Consideration: nothing is calibrated.** Every family considers every programme of its grade, the
+  paper's convention. Consideration sets of about six nearest schools (`withAwareness(market, 5)`) bring
+  the nearest-first share to the data's (64% / 61%) and lower the welfare gain by about a tenth (it
+  halves only near awareness 0, where nearest-first is 88% / 85%). That would be a calibration the paper
+  does not make, so they are offered only as the simulator's awareness experiment.
+- **How close it lands** (20 draws; `calibration/` and `output/site_data/SYNTHETIC_REPORT.md`): share of
+  the range recovered 99.7 / 85.1 vs the paper's 99.7 / 88.6; gain 0.164 / 0.130 vs 0.188 / 0.128
+  utility units; pooled listed 48.5 → 80.4 vs 54.0 → 83.5, first choice 38.7 → 71.1 vs 46.0 → 75.8.
 - **Mechanisms** are the pipeline's own (`code/2_assignment/matching.py`): DA over the reported list
-  with the rest appended in distance order (priorities sibling 0 < reported 2 < appended 3, one lottery
-  per pair), distance rule = DA over distance order with one lottery per applicant, benchmark = Erdil–
-  Ergin stable improvement cycles over DA (TTC computed for three draws as a cross-check, Prop. 2).
+  with the rest appended in distance order (priorities sibling 0 < reported 2 < appended 3, a
+  sibling's priority holding at both shifts of the school, one lottery per pair), distance rule = DA
+  over distance order with one lottery per applicant, benchmark = Erdil–Ergin stable improvement
+  cycles over DA (TTC as a cross-check, Prop. 2).
 
 ### 3.2 Engine (`engine/engine.js`)
 Dependency-free ES module; `engine/package.json` is `{"type":"module"}` so Node runs it. Ports DA
 with the Python heap's tie semantics (evict the highest score, ties to the smaller id) and keeps the
 Python dict's insertion order via `Map`, so SIC sees the same structure. Recovers ε per family at load;
-`rescale()` re-composes utilities under new σ_ξ/σ_ε/σ_γ/λ and re-forms each list inside the family's
+`rescale()` re-composes utilities under new σ_ξ/σ_ε/σ_w/λ and re-forms each list inside the family's
 consideration set exactly as the generator did. `simulate()` uses mulberry32 seeded draws. Timings on
 the largest grade: DA ≈ 2 ms, SIC ≤ 85 ms, ten draws of all three rules < 0.4 s.
 
 **Validation logic worth understanding.** DA and the distance rule have unique outcomes given the
-lottery numbers, so the fixture test demands an exact match (achieved: 2,372/2,372). Stable improvement
+lottery numbers, so the fixture test demands an exact match (achieved: 2,953/2,953 on the December
+market). Stable improvement
 cycles are *not* unique — which cycle a DFS finds first depends on iteration order Python and JS
 cannot share — so the JS benchmark is judged by the Python engine instead: Pareto-improves DA within
 capacity, no justified envy under coarse priorities, no cycle left. It happened to coincide with
@@ -170,7 +178,7 @@ requires an API key — that switch happened mid-build). Palette follows the pap
 rule, teal DA, green benchmark, viridis bands for desirability. Families are coloured by outcome under
 the selected rule; a sample of ~160 home→school links is drawn. Ten draws per run, four while a slider
 is being dragged; the paper's real-data numbers for the grade sit under the synthetic ones on purpose.
-Seats dial scales capacities; the three taste dials multiply Table 9's estimates. Strings are gathered
+Seats dial scales capacities; the three taste dials multiply Table 3's estimates (σ_ξ, σ_ε, σ_w). Strings are gathered
 in `app.js` (`RULE`, `PAPER`, labels in `index.html`) for a later Spanish toggle.
 
 ### 3.4 Landing page and appendix
@@ -186,8 +194,9 @@ person; only low-resolution thumbnails are embedded.
 
 Never published: real home coordinates, applicant identifiers, per-family survey answers, a
 continuous desirability value per school, Google imagery tiles. Published: school locations and
-seats (public facts), quintile bands, a 300 m density grid with ≥5 households per cell (a reviewed
-decision — switch to `--homes kernel` if the authors prefer no aggregate of real homes at all),
+seats (public facts), quintile bands, a 300 m density grid with ≥5 households per cell, each cell's
+mean neighbourhood schooling and poverty (census-block averages over ≥5 households), synthetic homes
+kept more than 2 m from every real home,
 synthetic families, face-blurred project photos, Mapillary and Sentinel-2 imagery under their
 licences, per-school imagery-derived attributes (never the imagery), and survey *tabulations* (no
 group below 20 respondents, no count between 1 and 4). `check_site_data.py` re-verifies all of this
@@ -197,28 +206,24 @@ against the private inputs on every regeneration; keep it in the loop.
 
 ## 5. Known gaps and limitations
 
-- Preschool 1 nearest-first is 58% vs 65% observed; the km welfare gain is ~70% of the paper's;
-  families who choose a non-nearest school go ~0.25 km out of their way, not 0.6. All three are the
-  price of small consideration sets and are documented in `code/7_site/README.md`. They do not affect
-  the access story, which is the exhibit's headline.
-- **Which sliders move anything.** In the synthetic world σ_ε is the lever: ×0.2 collapses the gain
-  from choice (0.48 → 0.10 km, 70% pick their nearest school), ×3 triples it. σ_ξ barely matters
-  (identical schools: distance-rule first choice 54.9 → 53.7%) because families compare only their
-  ~2.5 nearest schools, where band differences are small next to ε; σ_γ does nothing visible. The
-  "Try" cards were written to this, not to the intuition that school differences drive the result
-  (the first draft said so and was wrong). Check with the engine before promising an effect in text.
-- Primary 1's "share of the range recovered" is not comparable to the paper's 3.9% (a convention-
-  dependent, near-undefined ratio there; a well-defined one in the synthetic world). The congestion
-  story is told by the first-choice share, which matches.
-- **The socio-economic layer is a cell average, and the gradient it produces is flat.** Synthetic
-  families inherit the mean block schooling of their 300 m cell, so there is no within-cell variation,
-  and because tastes are drawn independently of location the model reproduces the paper's *incidence*
-  but not its *progressivity* (roadmap item 6 has the numbers and the reason). The census-block
-  GeoPackage (`Blocks_Manta_Census2022_wgs84.gpkg`) is still absent, so homes cannot be sampled from
-  block populations and no household-level measure exists.
-- The awareness parameter is baked into each family's `M` at generation time. A live awareness slider
-  can be done client-side — resample `M_i = max(K_i, 1 + Poisson(aware))` with a seeded RNG and let
-  `rescale()` re-form the lists — without regenerating data.
+- **Gaps against the paper** (December market; the calibration page explains each). With every
+  programme considered, model families spread their first choices more than real ones: nearest-first
+  58% vs 64% in Preschool 1, and the distance rule gives fewer families their first choice (48% vs 56%;
+  30% vs 36% in Preschool 2). Deferred acceptance then has more to put right in Preschool 1: more
+  families gain (64% vs 53%), each by less (0.28 vs 0.39). Distances travelled run short (DA 0.78 vs
+  0.85 km in Preschool 1, 1.19 vs 1.37 in Preschool 2) because the density grid drops the sparsest
+  cells. The welfare headline (recovered share, gain) matches.
+- **The gradient by neighbourhood.** The model carries neighbourhood SES in every taste, but the
+  terms are small, and the synthetic families' tastes come from the estimates alone (the paper's come
+  from each real family's list). The synthetic market reproduces the direction the paper reads in
+  Preschool 1 and is flat in Preschool 2, against the paper's clear fall; `gains/` explains why.
+- **Which sliders move anything** (engine, 10 draws, Preschool 1): σ_ε ×0.2 → gain 0.065, ×3 → 0.70
+  utility units; σ_ξ ×0 → 0.18 (barely moves); σ_w ×0 / ×2 → 0.14 / 0.20; awareness 0 (each family
+  knows its nearest school or so) → nearest-first 88%, gain 0.074. Check with the engine before
+  promising an effect in text.
+- **Seats.** The gain per family is not monotone in the seat dial (families left unplaced drop out of
+  the mean once seats fall below the number of families); the congestion story is told by the first-
+  choice share and the share of the range recovered, which fall steadily.
 - Tiles: OSM's usage policy is fine for a small academic site; if traffic grows, move to a keyed
   provider (MapTiler, Stadia) or self-hosted tiles.
 - Mobile layout has CSS breakpoints and passes a headless 375 px sweep (no overflow, no console
@@ -232,6 +237,9 @@ against the private inputs on every regeneration; keep it in the loop.
 ## 6. Roadmap
 
 Phases are ordered by pedagogical value per hour of work; each item has a definition of done.
+
+The phases below were built on the September market (three grades, km-equivalents, Table 9); their
+numbers are that market's and are kept as a record. The December rebuild is §3.1.
 
 ### Phase 1 — done
 Synthetic Manta · validated engine · "Choose the rule" with the seats dial and three taste dials ·
@@ -341,6 +349,10 @@ landing page and appendix publication-ready · privacy checks.
    and the simulator's paper shares are the September version's and stay so until the synthetic
    market is rebuilt on the revision's model (the joint ranking and enrollment model, walking-time
    cost, imagery attributes), which is a separate piece of work.
+   *Rebuilt 2026-12-26* (the author's "Yes, build it"): the synthetic market and every exhibit now
+   run on the December model (§3.1), on Preschool 1 and Preschool 2 only, since Primary 1 is not in
+   the estimated model. `ver.sep` is gone from every page; the September PDF stays on the site,
+   linked once from downloads, so that old links still resolve.
 10. **Survey explorer.** *Done 2026-09-05* (`survey/`). The pre-results parent survey as aggregates
     sliced by two lenses — application-list length (all / one school / two or more) × entry grade —
     with eight cards: reasons for not listing more (the one information-friction answer highlighted),
