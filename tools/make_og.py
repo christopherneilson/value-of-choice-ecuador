@@ -52,9 +52,12 @@ GENERATED = {"landing": "index.html", "appendix": os.path.join("appendix", "scho
 
 def dots(accent):
     """The real school locations as an SVG dot field, trimmed to the core of the market."""
-    schools = json.load(io.open(os.path.join(SITE, "data", "schools.json"), encoding="utf-8"))["schools"]
-    pts = [(s["lat"], s["lon"], max(g["seats"] for g in s["grades"].values()),
-            max(g["xi_band"] for g in s["grades"].values())) for s in schools]
+    entries = json.load(io.open(os.path.join(SITE, "data", "schools.json"), encoding="utf-8"))["schools"]
+    by = {}                                   # one dot per school: its morning and afternoon programmes share a location
+    for e in entries:
+        by.setdefault(e["school"], []).append(e)
+    seats = lambda es: max(sum(e["grades"].get(g, {}).get("seats", 0) for e in es) for g in {g for e in es for g in e["grades"]})
+    pts = [(es[0]["lat"], es[0]["lon"], seats(es), max(g["xi_band"] for e in es for g in e["grades"].values())) for es in by.values()]
     la = sorted(p[0] for p in pts); lo = sorted(p[1] for p in pts)
     q = lambda v, p: v[round(p * (len(v) - 1))]
     la0, la1, lo0, lo1 = q(la, .02), q(la, .98), q(lo, .02), q(lo, .98)

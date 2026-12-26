@@ -8,75 +8,113 @@ files are generated in the research repository (`ecuador-cambio-algo/code/7_site
 `check_site_data.py` — which compares them against the private inputs — before they are copied here.
 Cite the paper when you use them.
 
-Distances are great-circle kilometres; utilities are in **kilometre-equivalents** (the paper's
-welfare unit: one unit is what one kilometre of extra travel costs a family with the average taste
-for distance).
+Distances are great-circle kilometres; utilities are in the paper's **utility units**: one unit is
+the median family's disutility, at mean neighbourhood status, of one unit of travel cost (the model
+has no kilometre unit). Everything model-based follows the December 2026 revision of the paper: its
+demand model is estimated jointly on the two preschool entry grades, Preschool 1 and Preschool 2, so
+the files cover those two grades. Primary 1, which that model does not include, is not here.
 
 ## `schools.json`
 ```
-{ "note": ..., "schools": [ { "id": "S01", "lat": -0.96424, "lon": -80.69697, "canton": "Manta",
-    "grades": { "2": { "seats": 25, "xi_band": 3, "xi_km": 0.0 }, ... } } ] }
+{ "note": ..., "schools": [
+  { "id": "S01", "school": "S01", "shift": "am", "lat": -0.96424, "lon": -80.69697, "canton": "Manta",
+    "x": [0.2089, 0.1754, -1.271], "grades": { "2": { "seats": 25, "kind": 0, "xi_band": 2, "xi": -0.0574 } } },
+  { "id": "S01-PM", "school": "S01", "shift": "pm", ...,
+    "grades": { "3": { "seats": 30, "kind": 2, "xi_band": 2, "xi": -0.0574 } } }, ... ] }
 ```
-One entry per school; `grades` has a key for every entry grade the school offers (`2` Preschool 1,
-`3` Preschool 2, `4` Primary 1). `seats` are the regular seats offered in the pilot (real).
-`xi_band` is the quintile of the school's estimated desirability among in-market schools in that
-grade (1 = least desirable fifth, 5 = most); `xi_km` is the value the simulator uses for it, the
-band's expected value under N(0, σ_ξ²) with the paper's σ_ξ for that grade. Coordinates are real
-(school locations are public facts); ids are anonymised and stable across files.
+One entry per school and shift: `S01` is school S01's morning programme, `S01-PM` its afternoon one
+(73 schools, 104 entries). `grades` has a key for every entry grade the programme offers (`2`
+Preschool 1, `3` Preschool 2). `seats` are the regular seats offered in the pilot (real); `kind` is 0
+for a morning programme, 1 for an afternoon programme whose school also runs a morning one in that
+grade, 2 for an afternoon-only offer. `x` are the school's first three principal components of the
+ten imagery attributes, standardised, as the model enters them. `xi_band` is the quintile of the
+school's estimated effect among the 73 in-market schools (1 = least desirable fifth, 5 = most), one
+band per school; `xi` is the value the simulator uses for it, the band's expected value under
+N(0, σ_ξ²) with the paper's σ_ξ. Coordinates are real (school locations are public facts); ids are
+anonymised and stable across files. September's ids are kept; schools new to the December market are
+numbered after them.
 
-## `applicants_g2.json`, `applicants_g3.json`, `applicants_g4.json`
+## `applicants_g2.json`, `applicants_g3.json`
 ```
 { "grade": 2, "name": "Preschool 1",
-  "params": { "lam": 3.043, "sxi": 0.529, "seps": 1.016, "sgam": 1.225, "N": 1098, "sib": 0.056 },
-  "gamma_cap": 1.0, "eps_scale": 1.0, "gamma_scale": 1.0, "aware": 1.5,
-  "schools": ["S01", "S03", ...],                       # the in-market schools of this grade, in column order
-  "applicants": [ { "id": "g2-0001", "lat": ..., "lon": ..., "gamma": -1.9122, "K": 2, "M": 2,
-                    "sib": null, "rol": ["S56", "S63"], "u": [ ...one value per school in `schools` order... ] } ] }
+  "params": { "model": ..., "lam": 0.5945, "sxi": 0.1076, "seps": 0.2088, "sgam": 0.7232, "sth": 0.5377,
+              "kappa": 0.1665, "mu_twin": -0.5392, "mu_ao": 0.0066, "tau": -0.986,
+              "beta_bar": [...], "sd_b": 0.0416, "psi": [...], "pi": [...], "Pi": [[...], [...], [...]],
+              "z_mean": [11.3109, 40.4691], "z_sd": [2.2264, 29.8458], "N": 1431, "sib": 0.0636,
+              "k": 1.061, "s_g": 0.05877 },
+  "aware": null,
+  "schools": ["S01", "S03", ...],                        # the programmes of this grade, in column order
+  "applicants": [ { "id": "g2-0001", "lat": ..., "lon": ..., "K": 1, "M": 72, "sib": null,
+                    "rol": ["S41-PM"], "w": 0.4872, "th": 0.6195, "b": -0.0271, "ses": 8.86, "nbi": 50.3,
+                    "u": [ ...one value per programme in `schools` order... ] } ] }
 ```
-The synthetic families of one grade. `params` are the published estimates from Table 9 of the paper's September 2026 version (Table 26,
-Appendix E, of the December 2026 revision), the main specification (not from either robustness table):
-sibling premium λ, and the standard deviations of school desirability σ_ξ, idiosyncratic taste
-σ_ε and the taste-for-distance heterogeneity σ_γ; `sib` is the sibling rate. Per family: a synthetic
-home (drawn uniformly inside a cell of the density grid, never a real point); `gamma`, its draw of
-the taste for distance (utility falls by `1 − gamma` per km; capped so that nobody prefers farther);
-`K`, the length of its list; `M`, the number of nearest schools it compared when forming the list
-(`max(K, 1 + Poisson(aware))`, plus the sibling's school); `sib`, the school where a sibling is
-enrolled, or `null`; `rol`, the list it submitted, best first; `ses`, the mean adult schooling of the census blocks in
-its 300 m cell where that is published (see below); and `u`, its utility for every
-in-market school, from which the browser engine recovers the idiosyncratic ε and re-scales the
-parameters without a random-number generator:
+The synthetic families of one grade (1,431 in Preschool 1, 1,522 in Preschool 2). `params` are the
+paper's estimates, Table 3 of the December 2026 revision: posterior means pooled over its four
+chains, at four decimals. `lam` is the sibling premium λ; `sxi`, `seps` the standard deviations of
+school effects σ_ξ and idiosyncratic taste σ_ε; `sgam` the spread σ_w of the distaste for travel;
+`sth` the spread σ_θ of the taste for afternoon programmes and `kappa` κ its loading on an
+afternoon-only offer; `mu_twin`, `mu_ao` the afternoon penalties and `tau` the Preschool 2 shift;
+`beta_bar`, `sd_b` the mean valuation of the three imagery components and the spread of the first;
+`psi`, `pi`, `Pi` how neighbourhood schooling and poverty `z` shift the distaste for travel, the
+afternoon taste and the imagery valuations; `z_mean`, `z_sd` standardise `z`; `sib` is the sibling
+rate; `k` the straight-line travel-cost scale (below) and `s_g` the paper's walking-route scale it
+replaces. `aware: null` means every family considers every programme of its grade, the paper's
+convention.
 
-    u_ij = xi_j + (−1 + gamma_i) · d_ij + lam · S_ij + eps_ij
+Per family: a synthetic home (drawn uniformly inside a cell of the density grid and kept more than
+2 m from every real home); `K`, the length of its list; `M`, the number of programmes it considered
+(all of them); `sib`, the school where a sibling is enrolled (its priority and premium hold at both
+shifts), or `null`; `rol`, the list it submitted, best first; `w`, `th`, `b`, its standardised
+distaste for travel, its afternoon taste and its valuation of the first imagery component; `ses`,
+`nbi`, the mean adult schooling and poverty rate of the census blocks in its 300 m cell, where those
+are published (see below); and `u`, its utility for every programme, from which the browser engine
+recovers the idiosyncratic ε and re-scales the parameters without a random-number generator:
+
+    u_ij = xi_s + pen_j + x_s'(Pi z_i + b_i e1) − exp(g_i) · log(1 + k d_ij) + lam · S_is + th_i · a_j + eps_ij
+    g_i = psi'z_i + sgam · w_i,   pen_j = mu_twin [kind 1] + mu_ao [kind 2] + tau [Preschool 2],
+    a_j = [kind 1] + kappa [kind 2],   z_i = standardised (ses, nbi), 0 where not published
+
+The cost `log(1 + k d)` replaces the paper's `log(1 + s_g w)` on walking-route kilometres `w` with a
+curve on straight-line kilometres `d`, `k` fitted per grade on the real home–programme pairs within
+3 km (residual SD 0.07).
 
 ## `home_density_cells.json`
 ```
-{ "meta": { "cell_m": 300.0, "min_count": 5, "ses": "...", ... },
-  "grids": { "0": [ { "lat": ..., "lon": ..., "n": 7, "ses": 11.4 }, ... ] } }
+{ "meta": { "cell_m": 300.0, "min_count": 5, "ses": "...", "nbi": "...", ... },
+  "grids": { "0": [ { "lat": ..., "lon": ..., "n": 38, "ses": 10.65, "nbi": 22.3 }, ... ] } }
 ```
-The 300 m grid of applicant homes from which synthetic homes are drawn: cell centres and counts,
-cells with fewer than `min_count` households removed. `grids["0"]` is the single pooled grid.
-`ses` is the mean years of schooling among adults 25+ in the census blocks of that cell's real
-households, the paper's socio-economic proxy; it appears only on cells where at least `min_count`
-households carry it, so it is an aggregate of an aggregate. Each synthetic family's `ses` in the
-applicant files is the value of the cell it was drawn from.
+The 300 m grid of the estimation sample's homes (both entry grades) from which synthetic homes are
+drawn: cell centres and counts, cells with fewer than `min_count` households removed (224 cells,
+covering 78% of the sample). `grids["0"]` is the single pooled grid. `ses` is the mean years of
+schooling among adults 25+ and `nbi` the mean poverty rate (unmet basic needs, %) in the census
+blocks of that cell's real households, the paper's two neighbourhood measures; they appear only on
+cells where at least `min_count` households carry them, so each is an aggregate of an aggregate.
+Each synthetic family's `ses` and `nbi` are the values of the cell it was drawn from.
 
 ## `calibration.json`
-Synthetic-market moments beside their paper targets: `pooled` (all grades) and `per_grade`
+Synthetic-market moments beside their paper targets: `pooled` (the two grades) and `per_grade`
 (`dc` distance rule, `da` deferred acceptance, `sic` benchmark, `ttc`: `listed`, `first`, `km`,
-`utility`, `assigned`; plus `recovered_share`, `gain_km_da_over_dc`, `nearest_first`, nearest-school
-distance percentiles), `targets` (the paper's numbers), and the generator settings (`draws`, `seed`,
-`grid`). Rendered on `calibration/`.
+`utility`, `assigned`; plus `recovered_share`, `gain_da_over_dc`, `incidence`, `quartile_gain` by
+neighbourhood schooling, `nearest_first` (by school), `afternoon_first`,
+`median_extra_km_nonnearest`, nearest-school distance percentiles), `targets` (the paper's numbers
+and the estimation sample's descriptives, with their `source`), and the generator settings
+(`draws`, `seed`, `cost`, `grid`). Rendered on `calibration/`.
+
+## `hero_lines.json`
+One lottery draw of both rules over the two grades, sampled for the landing page's picture (written
+by `tools/make_hero.mjs`).
 
 ## `school_attributes.json`
 ```
-{ "grade": 2, "attributes": [ ...ten names... ], "encoding": {...}, "booleans": [...], "note": ...,
-  "model": { "kind": ..., "n": 55, "r2": 0.304, "r2_loo": -0.189, "within1": 0.691, "coef": {...} },
-  "schools": [ { "id": "S01", "canton": "Manta", "seats": 25, "band": 3, "raw": {...}, "z": {...},
-                 "planner": { "loo": 3.86, "band": 4 } } ] }
+{ "grades": [2, 3], "seats": ..., "attributes": [ ...ten names... ], "encoding": {...}, "booleans": [...], "note": ...,
+  "model": { "kind": ..., "n": 73, "r2": 0.368, "r2_loo": 0.132, "within1": 0.726, "coef": {...} },
+  "schools": [ { "id": "S01", "canton": "Manta", "seats": 55, "band": 2, "raw": {...}, "z": {...},
+                 "planner": { "loo": 2.67, "band": 3 } } ] }
 ```
-The ten imagery-derived attributes the paper measures for each in-market Preschool 1 school (raw
-values and within-market z-scores; categorical attributes on the documented ordinal scales in
-`encoding`), the school's desirability band, and the "planner model": an OLS of the band on the ten
+The ten imagery-derived attributes the paper measures for each of the 73 in-market entry-grade
+schools (raw values and within-market z-scores; categorical attributes on the documented ordinal
+scales in `encoding`), the school's desirability band (as in `schools.json`), its regular seats over
+both entry grades and both shifts, and the "planner model": an OLS of the band on the ten
 standardised attributes, with its leave-one-out prediction per school. Derived values only; the
 imagery itself is not redistributed.
 
@@ -113,14 +151,15 @@ desirability measure is attached here.
 `school_id` (as `point_id` above), `n_photos` (six per school) and `img_pc1` … `img_pc8`: the
 standardised principal components of per-school mean CLIP ViT-B/32 image features over the
 school's facade and interior photographs, for the 107 schools with photographs. These are the
-"learned image dimensions" the paper enters in the prior on school desirability.
+image embeddings the paper sets beside the ten attributes.
 
 ## `school_characteristics_codebook.yaml`
 The codebook the extraction pipeline ran against: each attribute's source, method, radius, type,
 allowed values and, for the coded attributes, the prompt and extraction hints.
 
 ## Regenerating
-In the research repository: `make_synthetic_manta.py` (schools, applicants, grid, calibration),
+In the research repository: `make_synthetic_manta_v5.py` (schools, applicants, grid, calibration;
+`make_synthetic_manta.py` is the September generator, kept for the record),
 `make_school_attributes.py`, `make_survey_aggregates.py`; then `check_site_data.py` must print
 `RESULT: CLEAN`; then copy to this directory and run `node engine/test_engine.mjs`. Details in
 `HANDOFF.md` §2.

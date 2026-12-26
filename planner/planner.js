@@ -42,7 +42,7 @@ function renderRound() {
   const s = data.schools[order[k]];
   $("#round").textContent = k + 1; $("#total").textContent = ROUNDS;
   $("#school").textContent = t("pl.school", "School {id}", { id: s.id });
-  $("#schoolsub").textContent = t("pl.school.sub", "{canton} · {seats} seats in Preschool 1", { canton: s.canton, seats: s.seats });
+  $("#schoolsub").textContent = t("pl.school.sub", "{canton} · {seats} entry-grade seats", { canton: s.canton, seats: s.seats });
   $("#attrs").innerHTML = data.attributes.map(c => {
     const z = s.z[c], w = Math.min(50, Math.abs(z) * 20);       // ±2.5 SD spans the bar
     const left = z >= 0 ? 50 : 50 - w;

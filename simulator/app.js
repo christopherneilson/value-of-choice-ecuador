@@ -89,7 +89,8 @@ const fmt = (x, d = 1) => nf(x, d);
 function renderMetrics(m, res) {
   const r = res.rules, cur = state.rule;
   const f1 = x => fmt(x, 1), f2 = x => fmt(x, 2);
-  const signed = x => { const v = Math.abs(x) < 0.005 ? 0 : x; return (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v), 2); };
+  // three decimals: in utility units two would show deferred acceptance and the benchmark as the same gain
+  const signed = x => { const v = Math.abs(x) < 0.0005 ? 0 : x; return (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v), 3); };
   const rows = [
     [t("sim.row.listed", "Placed in a listed school, %"), r.dc.listed, r.da.listed, r.sic.listed, f1],
     [t("sim.row.first", "Placed in first choice, %"), r.dc.first, r.da.first, r.sic.first, f1],
