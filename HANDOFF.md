@@ -353,6 +353,14 @@ landing page and appendix publication-ready · privacy checks.
    run on the December model (§3.1), on Preschool 1 and Preschool 2 only, since Primary 1 is not in
    the estimated model. `ver.sep` is gone from every page; the September PDF stays on the site,
    linked once from downloads, so that old links still resolve.
+   *Republished 2027-01-01* (the author's "Update the site"): the PDF is the release of 27 December
+   2026 (`853353e`, 184 pp, md5 `49ac08b9`). Two rows of the held-out fit table (image embeddings;
+   imagery attributes and embeddings) and one online appendix figure (welfare robustness) are redone
+   on corrected school-photo links. The abstract is unchanged, no page here quotes those rows or
+   that figure, and the landing page moves only its date. The generator on the release branch (`57cd84d`)
+   still has the landing wording from before the 26 December rebuild: run as it is, it would put the
+   September note back under Interactive. This page came from a copy with the live wording and the
+   new date; the generator needs both before it is next run.
 10. **Survey explorer.** *Done 2026-09-05* (`survey/`). The pre-results parent survey as aggregates
     sliced by two lenses — application-list length (all / one school / two or more) × entry grade —
     with eight cards: reasons for not listing more (the one information-friction answer highlighted),
