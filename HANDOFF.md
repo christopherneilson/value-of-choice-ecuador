@@ -357,10 +357,11 @@ landing page and appendix publication-ready · privacy checks.
    2026 (`853353e`, 184 pp, md5 `49ac08b9`). Two rows of the held-out fit table (image embeddings;
    imagery attributes and embeddings) and one online appendix figure (welfare robustness) are redone
    on corrected school-photo links. The abstract is unchanged, no page here quotes those rows or
-   that figure, and the landing page moves only its date. The generator on the release branch (`57cd84d`)
-   still has the landing wording from before the 26 December rebuild: run as it is, it would put the
-   September note back under Interactive. This page came from a copy with the live wording and the
-   new date; the generator needs both before it is next run.
+   that figure, and the landing page moves only its date. This page came from a copy of the generator
+   with the live wording and the new date, because `make_landing.py` still had the wording from before
+   the 26 December rebuild. It has both since 2 January (`bdae3de3`, the research repo's release
+   branch) and writes the live page byte for byte. Run it from that branch: it copies the PDF and
+   abstract of whichever branch is checked out.
 10. **Survey explorer.** *Done 2026-09-05* (`survey/`). The pre-results parent survey as aggregates
     sliced by two lenses — application-list length (all / one school / two or more) × entry grade —
     with eight cards: reasons for not listing more (the one information-friction answer highlighted),
